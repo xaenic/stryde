@@ -1,0 +1,85 @@
+package com.dailyactive.platform.tracking
+
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.ContextCompat
+import com.dailyactive.domain.TrackStats
+import com.dailyactive.domain.distanceUnit
+import com.dailyactive.domain.fromMeters
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.Locale
+import kotlin.math.roundToInt
+
+data class LiveTrack(
+    val typeId: String,
+    val name: String,
+    val stats: TrackStats = TrackStats(),
+    val paused: Boolean = false,
+    val autoPause: Boolean = true,
+    val accuracy: Double? = null,
+    val locating: Boolean = true,
+    val saving: Boolean = false,
+    val error: String? = null,
+)
+
+internal const val TRACK_URI = "dailyactive://tracking"
+internal const val TRACK_LOG_URI = "dailyactive://tracking/log"
+
+object Tracking {
+    private val current = MutableStateFlow<LiveTrack?>(null)
+    val live = current.asStateFlow()
+    private val completion = MutableStateFlow<Long?>(null)
+    val completed = completion.asStateFlow()
+    private val startupError = MutableStateFlow<String?>(null)
+    val error = startupError.asStateFlow()
+
+    internal fun update(track: LiveTrack?) { current.value = track }
+    internal fun finished(id: Long) { completion.value = id }
+    internal fun reportError(message: String?) { startupError.value = message }
+
+    fun consumeCompletion(context: Context, id: Long) {
+        if (completion.compareAndSet(id, null)) TrackNotifications.dismissFinished(context)
+    }
+
+    fun start(context: Context, typeId: String, name: String, autoPause: Boolean, miles: Boolean) {
+        reportError(null)
+        val intent = Intent(context, TrackingService::class.java)
+            .setAction(TrackingService.START)
+            .putExtra(TrackingService.TYPE, typeId)
+            .putExtra(TrackingService.NAME, name)
+            .putExtra(TrackingService.AUTO_PAUSE_ENABLED, autoPause)
+            .putExtra(TrackingService.MILES, miles)
+        try {
+            ContextCompat.startForegroundService(context, intent)
+        } catch (_: SecurityException) {
+            reportError("Allow precise location to start tracking.")
+        } catch (_: IllegalStateException) {
+            reportError("Open Daily Active to start tracking.")
+        }
+    }
+
+    fun togglePause(context: Context) = command(context, TrackingService.TOGGLE)
+    fun toggleAutoPause(context: Context) = command(context, TrackingService.AUTO_PAUSE)
+    fun stop(context: Context) = command(context, TrackingService.STOP)
+
+    private fun command(context: Context, action: String) {
+        if (current.value != null) context.startService(Intent(context, TrackingService::class.java).setAction(action))
+    }
+}
+
+internal fun trackingClock(ms: Long): String {
+    val seconds = ms / 1000
+    return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+}
+
+internal fun trackingPace(speed: Double, miles: Boolean): String {
+    if (speed <= 0) return "—"
+    val seconds = (1 / fromMeters(speed, miles)).roundToInt()
+    return String.format(Locale.ROOT, "%d:%02d /%s", seconds / 60, seconds % 60, distanceUnit(miles))
+}
+
+internal fun trackingRate(speed: Double, miles: Boolean, rides: Boolean): String {
+    if (!rides) return trackingPace(speed, miles)
+    return String.format(Locale.ROOT, "%.1f %s/h", fromMeters(speed * 3600, miles), distanceUnit(miles))
+}

@@ -1,5 +1,7 @@
 package com.dailyactive.ui.session
 
+import com.dailyactive.ui.track.RouteCard
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -219,12 +221,9 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
     }
 }
 
-/**
- * Slot for features that hang extra cards off a session (the GPS route map goes here).
- * Renders nothing for now.
- */
 @Composable
 fun SessionExtras(sessionId: Long) {
+    RouteCard(sessionId)
 }
 
 @Composable

@@ -55,6 +55,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import androidx.navigation.navDeepLink
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.ui.platform.LocalContext
+import com.dailyactive.platform.tracking.TRACK_LOG_URI
+import com.dailyactive.platform.tracking.TRACK_URI
+import com.dailyactive.platform.tracking.Tracking
 import com.dailyactive.ui.achievements.AchievementsScreen
 import com.dailyactive.ui.celebrate.CelebrationHost
 import com.dailyactive.ui.challenges.ChallengesScreen
@@ -69,6 +77,7 @@ import com.dailyactive.ui.session.SessionDetailScreen
 import com.dailyactive.ui.session.SessionSnackbarHost
 import com.dailyactive.ui.session.TemplatesScreen
 import com.dailyactive.ui.timer.TimerScreen
+import com.dailyactive.ui.track.TrackScreen
 import com.dailyactive.ui.types.ActivityTypesScreen
 import com.dailyactive.ui.types.EditActivityTypeScreen
 import com.dailyactive.ui.theme.DA
@@ -77,6 +86,7 @@ import com.dailyactive.ui.theme.MoveEasing
 import com.dailyactive.ui.theme.ms
 import com.dailyactive.ui.theme.pop
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.flow.filterNotNull
 import kotlin.reflect.KClass
 
 /*
@@ -110,6 +120,7 @@ object Routes {
     /** Weekly plan and per-activity goals. */
     @Serializable data object Goals
     @Serializable data class Calendar(val year: Int)
+    @Serializable data class Track(val typeId: String? = null)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -157,6 +168,16 @@ class Nav(private val controller: NavHostController) {
     fun templates() = controller.navigate(Routes.Templates)
     fun activityTypes() = controller.navigate(Routes.ActivityTypes)
     fun editActivityType(id: String = "") = controller.navigate(Routes.EditActivityType(id))
+    fun track(typeId: String?) = controller.navigate(Routes.Track(typeId)) { launchSingleTop = true }
+
+    fun finishTracking(id: Long) {
+        val entry = controller.currentBackStackEntry
+        if (entry?.destination?.hasRoute(Routes.LogSession::class) == true &&
+            entry.toRoute<Routes.LogSession>().sessionId == id
+        ) return
+        if (entry?.destination?.hasRoute(Routes.Track::class) == true) controller.popBackStack()
+        editSession(id)
+    }
 }
 
 @Composable
@@ -168,6 +189,16 @@ fun AppNav() {
     val destination = entry?.destination
     val onTab = tabs.any { destination?.hasRoute(it.cls) == true }
     val logRequest = LocalLogRequest.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+    LaunchedEffect(lifecycleOwner, destination != null) {
+        if (destination != null) lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            Tracking.completed.filterNotNull().collect { id ->
+                nav.finishTracking(id)
+                Tracking.consumeCompletion(context, id)
+            }
+        }
+    }
     LaunchedEffect(logRequest, destination != null) {
         if (logRequest != null && destination != null) {
             nav.logSession(logRequest.typeId)
@@ -202,7 +233,12 @@ fun AppNav() {
             composable<Routes.History> { HistoryScreen(nav) }
             composable<Routes.Stats> { StatsScreen(nav) }
             composable<Routes.Settings> { SettingsScreen(nav) }
-            composable<Routes.LogSession> { LogSessionScreen(nav, it.toRoute<Routes.LogSession>()) }
+            composable<Routes.LogSession>(deepLinks = listOf(navDeepLink { uriPattern = "$TRACK_LOG_URI/{sessionId}" })) {
+                LogSessionScreen(nav, it.toRoute<Routes.LogSession>())
+            }
+            composable<Routes.Track>(deepLinks = listOf(navDeepLink { uriPattern = TRACK_URI })) {
+                TrackScreen(nav, it.toRoute<Routes.Track>())
+            }
             composable<Routes.SessionDetail> { SessionDetailScreen(nav, it.toRoute<Routes.SessionDetail>().id) }
             composable<Routes.LogPrefill> { LogSessionScreen(nav, Routes.LogSession(), prefill = it.toRoute<Routes.LogPrefill>()) }
             composable<Routes.Timer> { TimerScreen(nav) }

@@ -1,5 +1,7 @@
 package com.dailyactive.ui.home
 
+import com.dailyactive.ui.track.StartTrackingButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -83,6 +85,7 @@ fun HomeScreen(nav: Nav) {
     ) {
         item("greeting") { Greeting(state, Modifier.slideUp("greeting")) }
         if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
+        item("start-tracking") { StartTrackingButton(nav) }
         item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
         item("plan") { PlanCard(state, nav, Modifier.scaleUp("plan")) }
         item("level") { LevelCard(Modifier.scaleUp("level")) }
