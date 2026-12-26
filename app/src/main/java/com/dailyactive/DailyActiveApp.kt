@@ -34,6 +34,7 @@ class AppGraph(app: Application) {
     val cloud = com.dailyactive.cloud.CloudService(app, this)
     val zepp = com.dailyactive.zepp.ZeppBridge(app, this)
     val health by lazy { com.dailyactive.health.HealthSync(app, db, sessions, types) }
+    val wear = com.dailyactive.wear.WearSync(app, this)
 }
 
 class DailyActiveApp : Application() {
@@ -49,5 +50,6 @@ class DailyActiveApp : Application() {
         graph.scope.launch { graph.types.ensureBuiltIns() }
         graph.zepp.install()
         com.dailyactive.garage.installGarage(this)
+        graph.wear.install()
     }
 }

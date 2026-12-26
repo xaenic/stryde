@@ -1,0 +1,4 @@
+{
+  "summary": {"v":1,"app":"Stryde","generatedAt":1798790400000,"today":{"minutes":18,"goalMinutes":30},"streak":12,"week":{"days":[true,true,false,true,false,false,false],"todayIndex":3},"useMiles":false,"types":[{"id":"hiking","name":"Hiking","color":8116367,"tracksDistance":true,"countsAsActive":true},{"id":"motorcycle","name":"Motorcycle ride","color":16747069,"tracksDistance":true,"countsAsActive":false}]},
+  "workout": {"id":"3f2c8a90-1b7e-4c55-9f0e-6a1d2b3c4d5e","typeId":"hiking","startAt":1798783200000,"endAt":1798786800000,"durationSec":3480,"distanceM":5230.5,"avgHr":128,"maxHr":161,"calories":410}
+}
