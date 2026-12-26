@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "DailyActive"
 include(":app")
+include(":wear")
