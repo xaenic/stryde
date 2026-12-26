@@ -109,6 +109,9 @@ fun StatsScreen(nav: Nav) {
                 }
             }
         }
+        item("review-$year") {
+            com.dailyactive.ui.review.YearReviewEntryCard(year, stats.sessionCount, state.today, nav, Modifier.scaleUp("review"))
+        }
         item("totals-1") {
             TileRow {
                 StatTile("${stats.activeDayCount}", "active days", Modifier.weight(1f).scaleUp("active-days"), DA.volt)

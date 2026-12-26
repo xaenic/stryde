@@ -135,6 +135,9 @@ object Routes {
     @Serializable data object Trails
     @Serializable data class TrailTrack(val trailId: Long, val typeId: String)
     @Serializable data class Cloud(val invite: String? = null)
+
+    /** The Wrapped-style story of one year (ui/review/). */
+    @Serializable data class YearReview(val year: Int)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -288,6 +291,7 @@ fun AppNav() {
             composable<Routes.Cloud>(deepLinks = listOf(navDeepLink { uriPattern = "stryde://friend/{invite}" })) {
                 com.dailyactive.ui.social.SocialScreen(nav, it.toRoute<Routes.Cloud>().invite)
             }
+            composable<Routes.YearReview> { com.dailyactive.ui.review.YearReviewScreen(nav, it.toRoute<Routes.YearReview>().year) }
         }
 
         AnimatedVisibility(
