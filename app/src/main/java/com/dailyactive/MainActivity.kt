@@ -21,6 +21,7 @@ import com.dailyactive.platform.LOG_TYPE
 import com.dailyactive.platform.LocalLogRequest
 import com.dailyactive.platform.LogRequest
 import com.dailyactive.ui.nav.AppNav
+import com.dailyactive.ui.onboarding.OnboardingHost
 import com.dailyactive.ui.splash.Intro
 import com.dailyactive.ui.splash.SplashOverlay
 import com.dailyactive.ui.theme.DailyActiveTheme
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
                     CompositionLocalProvider(LocalLogRequest provides logRequest) {
                         AppNav()
                     }
+                    OnboardingHost(introPlaying = intro)
                     if (intro) SplashOverlay(onDone = { intro = false })
                 }
             }

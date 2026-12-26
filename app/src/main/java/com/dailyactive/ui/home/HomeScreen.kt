@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
@@ -65,6 +66,16 @@ import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.scaleUp
 import com.dailyactive.ui.theme.slideIn
 import com.dailyactive.ui.theme.slideUp
+import com.dailyactive.ui.wellness.HapticOnIncrease
+import com.dailyactive.ui.wellness.OnThisDayCard
+import com.dailyactive.ui.wellness.StepsCard
+import com.dailyactive.ui.wellness.TipCard
+import com.dailyactive.ui.wellness.TodayTimelineCard
+import com.dailyactive.ui.wellness.WeightCard
+import com.dailyactive.ui.wellness.collapsingTitle
+import com.dailyactive.ui.wellness.compactTitleBar
+import com.dailyactive.ui.wellness.homeGreeting
+import com.dailyactive.ui.wellness.rememberMemories
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -78,18 +89,27 @@ fun HomeScreen(nav: Nav) {
     val state by overviewViewModel().state.collectAsStateWithLifecycle()
     val stopwatch = rememberStopwatch()
     val templates = rememberTemplates()
+    val listState = rememberLazyListState()
+    val memories = rememberMemories(state)
+    HapticOnIncrease(state.freezes.streak, armed = state.loaded)
     LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
+        Modifier.fillMaxSize().compactTitleBar(listState, homeGreeting(state.settings.name)).statusBarsPadding(),
+        state = listState,
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = BottomBarClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item("greeting") { Greeting(state, Modifier.slideUp("greeting")) }
+        item("greeting") { Greeting(state, Modifier.slideUp("greeting").collapsingTitle(listState)) }
         if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
         item("start-tracking") { StartTrackingButton(nav) }
         item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
+        item("today") { TodayTimelineCard(state, nav, Modifier.scaleUp("today")) }
+        item("steps") { StepsCard(state.settings.stepGoal, Modifier.scaleUp("steps")) }
+        item("tip") { TipCard(state.today, Modifier.scaleUp("tip")) }
         item("plan") { PlanCard(state, nav, Modifier.scaleUp("plan")) }
         item("level") { LevelCard(Modifier.scaleUp("level")) }
         item("year") { YearCard(state, Modifier.scaleUp("year")) }
+        if (memories.isNotEmpty()) item("on-this-day") { OnThisDayCard(memories, state, nav, Modifier.scaleUp("on-this-day")) }
+        item("weight") { WeightCard(state.settings.useMiles, state.today, nav, Modifier.scaleUp("weight")) }
         item("achievements") { AchievementsEntryCard(nav, Modifier.scaleUp("achievements")) }
         item("challenges") { ChallengesEntryCard(nav, Modifier.scaleUp("challenges")) }
         item("quick") { QuickLog(state.enabledTypes, onLog = { nav.logSession(it.id) }) }

@@ -10,7 +10,7 @@ import androidx.room.RoomDatabase
  * add entities and columns freely. After 1.0, bump the version and write a Migration instead.
  */
 @Database(
-    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class],
+    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class],
     version = 1,
     exportSchema = true,
 )
@@ -23,6 +23,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun challenges(): ChallengeDao
     abstract fun goals(): GoalsDao
     abstract fun tracks(): TrackDao
+    abstract fun weights(): WeightDao
 
     companion object {
         fun build(context: Context): AppDatabase =

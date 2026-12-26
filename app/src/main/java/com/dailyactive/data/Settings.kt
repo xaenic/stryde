@@ -30,6 +30,10 @@ data class AppSettings(
     val dailyReminderMinute: Int = 9 * 60,
     val streakReminderEnabled: Boolean = false,
     val streakReminderMinute: Int = 19 * 60 + 30,
+    /** False until the first-launch onboarding is finished. */
+    val onboardingDone: Boolean = false,
+    val stepGoal: Int = 8_000,
+    val hapticsEnabled: Boolean = true,
 )
 
 private val Context.store by preferencesDataStore("settings")
@@ -49,6 +53,9 @@ class SettingsRepository(private val context: Context) {
         val dailyReminderMinute = intPreferencesKey("daily_reminder_minute")
         val streakReminderEnabled = booleanPreferencesKey("streak_reminder_enabled")
         val streakReminderMinute = intPreferencesKey("streak_reminder_minute")
+        val onboardingDone = booleanPreferencesKey("onboarding_done")
+        val stepGoal = intPreferencesKey("step_goal")
+        val haptics = booleanPreferencesKey("haptics_enabled")
     }
 
     val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
@@ -68,6 +75,9 @@ class SettingsRepository(private val context: Context) {
             dailyReminderMinute = this[K.dailyReminderMinute] ?: d.dailyReminderMinute,
             streakReminderEnabled = this[K.streakReminderEnabled] ?: d.streakReminderEnabled,
             streakReminderMinute = this[K.streakReminderMinute] ?: d.streakReminderMinute,
+            onboardingDone = this[K.onboardingDone] ?: d.onboardingDone,
+            stepGoal = this[K.stepGoal] ?: d.stepGoal,
+            hapticsEnabled = this[K.haptics] ?: d.hapticsEnabled,
         )
     }
 
@@ -87,6 +97,9 @@ class SettingsRepository(private val context: Context) {
             p[K.dailyReminderMinute] = s.dailyReminderMinute
             p[K.streakReminderEnabled] = s.streakReminderEnabled
             p[K.streakReminderMinute] = s.streakReminderMinute
+            p[K.onboardingDone] = s.onboardingDone
+            p[K.stepGoal] = s.stepGoal
+            p[K.haptics] = s.hapticsEnabled
         }
     }
 }
