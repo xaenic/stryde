@@ -53,6 +53,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.dailyactive.ui.calendar.CalendarScreen
 import com.dailyactive.ui.history.HistoryScreen
 import com.dailyactive.ui.home.HomeScreen
 import com.dailyactive.ui.log.LogSessionScreen
@@ -78,6 +79,8 @@ object Routes {
 
     /** Create (sessionId = 0) or edit a session. [typeId] preselects a type for quick log. */
     @Serializable data class LogSession(val sessionId: Long = 0, val typeId: String? = null)
+
+    @Serializable data class Calendar(val year: Int)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -139,6 +142,7 @@ fun AppNav() {
             composable<Routes.Stats> { StatsScreen(nav) }
             composable<Routes.Settings> { SettingsScreen(nav) }
             composable<Routes.LogSession> { LogSessionScreen(nav, it.toRoute<Routes.LogSession>()) }
+            composable<Routes.Calendar> { CalendarScreen(nav, it.toRoute<Routes.Calendar>().year) }
         }
 
         AnimatedVisibility(
