@@ -57,6 +57,7 @@ import com.dailyactive.ui.achievements.AchievementsScreen
 import com.dailyactive.ui.celebrate.CelebrationHost
 import com.dailyactive.ui.challenges.ChallengesScreen
 import com.dailyactive.ui.goals.GoalsScreen
+import com.dailyactive.ui.calendar.CalendarScreen
 import com.dailyactive.ui.history.HistoryScreen
 import com.dailyactive.ui.home.HomeScreen
 import com.dailyactive.ui.log.LogSessionScreen
@@ -106,6 +107,7 @@ object Routes {
 
     /** Weekly plan and per-activity goals. */
     @Serializable data object Goals
+    @Serializable data class Calendar(val year: Int)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -201,6 +203,7 @@ fun AppNav() {
             composable<Routes.Achievements> { AchievementsScreen(nav) }
             composable<Routes.Challenges> { ChallengesScreen(nav) }
             composable<Routes.Goals> { GoalsScreen(nav) }
+            composable<Routes.Calendar> { CalendarScreen(nav, it.toRoute<Routes.Calendar>().year) }
         }
 
         AnimatedVisibility(

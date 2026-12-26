@@ -1,41 +1,49 @@
 package com.dailyactive.ui.stats
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailyactive.domain.formatDistance
-import com.dailyactive.domain.weekStart
-import com.dailyactive.ui.components.DACard
+import com.dailyactive.domain.formatDuration
+import com.dailyactive.domain.statsYears
+import com.dailyactive.domain.yearStats
+import com.dailyactive.ui.calendar.DaySessionsSheet
 import com.dailyactive.ui.components.SectionHeader
 import com.dailyactive.ui.components.StatTile
 import com.dailyactive.ui.components.TileRow
 import com.dailyactive.ui.home.BottomBarClearance
 import com.dailyactive.ui.nav.Nav
+import com.dailyactive.ui.nav.Routes
 import com.dailyactive.ui.overviewViewModel
 import com.dailyactive.ui.theme.DA
-import com.dailyactive.ui.theme.EnterEasing
-import com.dailyactive.ui.theme.LocalSpeed
-import com.dailyactive.ui.theme.ms
+import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.scaleUp
 import com.dailyactive.ui.theme.slideUp
 import java.time.LocalDate
@@ -43,63 +51,93 @@ import java.time.LocalDate
 @Composable
 fun StatsScreen(nav: Nav) {
     val state by overviewViewModel().state.collectAsStateWithLifecycle()
-    val year = state.settings.goalYear
-    val sessions = state.inYear(year)
-    val hours = sessions.sumOf { it.session.durationSec } / 3600
-    val meters = sessions.sumOf { it.session.distanceM ?: 0.0 }
-    val activeDays = state.activeDays.count { it.year == year }
+    if (!state.loaded) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = DA.volt)
+        }
+        return
+    }
+    val settings = state.settings
+    val sessions = remember(state.sessions) { state.sessions.map { it.session } }
+    val years = remember(sessions, settings.goalYear) { statsYears(sessions, settings.goalYear) }
+    var selectedYear by rememberSaveable { mutableStateOf<Int?>(null) }
+    val year = selectedYear?.takeIf { it in years } ?: settings.goalYear
+    val stats = remember(year, sessions, state.typesById, state.today, settings) {
+        yearStats(year, sessions, state.typesById, state.today, settings.activeDayMinutes, settings.yearGoalDays)
+    }
+    var selectedDay by rememberSaveable(year) { mutableStateOf<Long?>(null) }
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = BottomBarClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text("Your $year", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.slideUp("stats-title")) }
-        item {
-            TileRow {
-                StatTile("$activeDays", "active days", Modifier.weight(1f).scaleUp("t1"), accent = DA.volt)
-                StatTile("${sessions.size}", "sessions", Modifier.weight(1f).scaleUp("t2"))
+        item("header") {
+            Row(
+                Modifier.fillMaxWidth().slideUp("stats-title"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Your $year", style = MaterialTheme.typography.headlineMedium)
+                OutlinedButton(
+                    onClick = { nav.to(Routes.Calendar(year)) },
+                    border = BorderStroke(1.dp, DA.line),
+                ) {
+                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
+                    Text("  Calendar")
+                }
             }
         }
-        item {
-            TileRow {
-                StatTile("$hours h", "moving", Modifier.weight(1f).scaleUp("t3"))
-                StatTile(formatDistance(meters, state.settings.useMiles), "distance", Modifier.weight(1f).scaleUp("t4"), accent = DA.sunrise)
+        item("years") {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                years.forEach { option ->
+                    FilterChip(
+                        selected = year == option,
+                        onClick = { selectedYear = option },
+                        label = { Text(option.toString()) },
+                        modifier = Modifier.pop(year == option, year == option),
+                    )
+                }
             }
         }
-        item {
-            DACard(Modifier.fillMaxWidth().scaleUp("weeks")) {
-                SectionHeader("Last 12 weeks", "Active minutes")
-                Spacer(Modifier.height(12.dp))
-                WeeklyBars(state.minutesByDay, state.today)
+        item("totals-1") {
+            TileRow {
+                StatTile("${stats.activeDayCount}", "active days", Modifier.weight(1f).scaleUp("active-days"), DA.volt)
+                StatTile("${stats.sessionCount}", "sessions", Modifier.weight(1f).scaleUp("sessions"))
             }
+        }
+        item("totals-2") {
+            TileRow {
+                StatTile(formatDuration(stats.totalSeconds), "logged time", Modifier.weight(1f).scaleUp("time"))
+                StatTile(formatDistance(stats.totalMeters, settings.useMiles), "logged distance", Modifier.weight(1f).scaleUp("distance"), DA.sunrise)
+            }
+        }
+        if (stats.sessionCount == 0) {
+            item("empty") {
+                Text("No sessions logged for $year.", color = DA.text2, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        item("heatmap-$year") { YearHeatmap(stats) { selectedDay = it.toEpochDay() } }
+        item("distance-$year") { DistanceChart(stats, settings) }
+        item("weeks-$year") { WeeklyChart(stats, state.today, settings.weeklyGoalMinutes) }
+        item("mix-$year") { ActivityMixChart(stats.mix, state.typesById) }
+        item("distribution-$year") { DistributionCharts(stats) }
+        item("records-heading") { SectionHeader("Highlights", "Personal records", Modifier.slideUp("records-heading")) }
+        items(recordCards(stats.records, state.typesById, settings.useMiles), key = { it.key }) { record ->
+            PersonalRecordCard(record)
+        }
+        item("months-heading") { SectionHeader("Month by month", "Monthly summaries", Modifier.slideUp("months-heading")) }
+        items(stats.months, key = { it.month.toString() }) { month ->
+            MonthlySummaryCard(month, settings.useMiles)
         }
     }
-}
 
-/** Minutes per week for the last 12 weeks; bars grow in on first show. */
-@Composable
-private fun WeeklyBars(minutesByDay: Map<LocalDate, Int>, today: LocalDate) {
-    val speed = LocalSpeed.current
-    val grow = remember { Animatable(if (speed == 0f) 1f else 0f) }
-    LaunchedEffect(Unit) { grow.animateTo(1f, tween(speed.ms(700).coerceAtLeast(1), easing = EnterEasing)) }
-    val thisWeek = weekStart(today)
-    val weeks = (11 downTo 0).map { back ->
-        val start = thisWeek.minusWeeks(back.toLong())
-        (0L..6L).sumOf { minutesByDay[start.plusDays(it)] ?: 0 }
-    }
-    val max = (weeks.maxOrNull() ?: 0).coerceAtLeast(60)
-    Canvas(Modifier.fillMaxWidth().height(140.dp)) {
-        val gap = 6.dp.toPx()
-        val w = (size.width - gap * (weeks.size - 1)) / weeks.size
-        weeks.forEachIndexed { i, m ->
-            val h = (m / max.toFloat()) * size.height * grow.value
-            val x = i * (w + gap)
-            drawRoundRect(DA.surface3, Offset(x, 0f), Size(w, size.height), CornerRadius(w / 3))
-            if (h > 0f) drawRoundRect(
-                if (i == weeks.lastIndex) DA.volt else DA.volt.copy(alpha = 0.55f),
-                Offset(x, size.height - h), Size(w, h), CornerRadius(w / 3),
-            )
-        }
+    selectedDay?.let { epochDay ->
+        val date = LocalDate.ofEpochDay(epochDay)
+        val day = stats.days.getOrNull(date.dayOfYear - 1)?.takeIf { it.date == date }
+        DaySessionsSheet(nav, date, day?.sessions.orEmpty(), state.typesById, settings.useMiles) { selectedDay = null }
     }
 }
