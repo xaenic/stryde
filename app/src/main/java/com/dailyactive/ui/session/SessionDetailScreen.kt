@@ -126,6 +126,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
     val overview by overviewViewModel().state.collectAsStateWithLifecycle()
     val vm = graphViewModel(key = "detail-$id") { SessionDetailViewModel(it, id) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val cloudConfig by graph.cloud.configuration.collectAsStateWithLifecycle()
     val viewer = rememberPhotoViewer()
     var leaving by remember { mutableStateOf(false) }
     var templateDialog by remember { mutableStateOf(false) }
@@ -181,6 +182,9 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                     }
                 }
                 item("extras") { SessionExtras(s.id) }
+                if (cloudConfig != null) item("cloud-sharing") {
+                    Box(Modifier.padding(horizontal = 20.dp)) { com.dailyactive.ui.social.SessionCloudSharing(s) }
+                }
                 item("actions") {
                     Actions(
                         Modifier.navigationBarsPadding().padding(horizontal = 20.dp).scaleUp("detail-actions"),

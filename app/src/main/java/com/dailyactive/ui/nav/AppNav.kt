@@ -58,6 +58,7 @@ import androidx.navigation.toRoute
 import androidx.navigation.navDeepLink
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.platform.LocalContext
 import com.dailyactive.platform.tracking.TRACK_LOG_URI
@@ -126,6 +127,7 @@ object Routes {
 
     /** Body weight log: trend chart and weigh-ins. */
     @Serializable data object Weight
+    @Serializable data class Cloud(val invite: String? = null)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -193,6 +195,14 @@ fun AppNav() {
     val entry by controller.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onTab = tabs.any { destination?.hasRoute(it.cls) == true }
+    val cloud = com.dailyactive.ui.appGraph().cloud
+    val googleReturn by cloud.googleReturn.collectAsStateWithLifecycle()
+    LaunchedEffect(googleReturn, destination != null) {
+        if (googleReturn && destination != null) {
+            if (!destination.hasRoute(Routes.Cloud::class)) nav.to(Routes.Cloud())
+            cloud.consumeGoogleReturn()
+        }
+    }
     val logRequest = LocalLogRequest.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
@@ -256,6 +266,9 @@ fun AppNav() {
             composable<Routes.Goals> { GoalsScreen(nav) }
             composable<Routes.Calendar> { CalendarScreen(nav, it.toRoute<Routes.Calendar>().year) }
             composable<Routes.Weight> { WeightScreen(nav) }
+            composable<Routes.Cloud>(deepLinks = listOf(navDeepLink { uriPattern = "stryde://friend/{invite}" })) {
+                com.dailyactive.ui.social.SocialScreen(nav, it.toRoute<Routes.Cloud>().invite)
+            }
         }
 
         AnimatedVisibility(
