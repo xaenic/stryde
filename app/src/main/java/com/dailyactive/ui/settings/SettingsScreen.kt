@@ -25,6 +25,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -118,6 +119,7 @@ fun SettingsScreen(nav: Nav) {
                         )
                     }
                 }
+                TextButton({ nav.activityTypes() }, modifier = Modifier.fillMaxWidth()) { Text("Edit activity types", color = DA.volt) }
             }
         }
 

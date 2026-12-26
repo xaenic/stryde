@@ -31,6 +31,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -68,6 +70,10 @@ import com.dailyactive.AppGraph
 import com.dailyactive.data.ActivityType
 import com.dailyactive.data.Session
 import com.dailyactive.domain.distanceUnit
+import com.dailyactive.domain.formatClock
+import com.dailyactive.domain.formatTags
+import com.dailyactive.domain.parseTags
+import com.dailyactive.domain.tagsByUse
 import com.dailyactive.domain.fromMeters
 import com.dailyactive.domain.toMeters
 import com.dailyactive.ui.components.ActivityBadge
@@ -77,6 +83,13 @@ import com.dailyactive.ui.graphViewModel
 import com.dailyactive.ui.nav.Nav
 import com.dailyactive.ui.nav.Routes
 import com.dailyactive.ui.overviewViewModel
+import com.dailyactive.ui.session.MoodFaces
+import com.dailyactive.ui.session.PhotoViewer
+import com.dailyactive.ui.session.SessionSnacks
+import com.dailyactive.ui.session.photoOrigin
+import com.dailyactive.ui.session.rememberPhotoViewer
+import com.dailyactive.ui.timer.rememberNow
+import com.dailyactive.ui.timer.rememberStopwatch
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.Eyebrow
 import com.dailyactive.ui.theme.pop
@@ -110,20 +123,43 @@ data class LogForm(
     val effort: Int? = null,
     val mood: Int? = null,
     val photos: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
     val existing: Session? = null,
+    /** Where the prefill came from ("template name" or "timer"), shown under the title. */
+    val prefilledFrom: String? = null,
 ) {
     val durationSec get() = (hours * 60 + minutes) * 60
     val valid get() = typeId != null && durationSec > 0
 }
 
-class LogViewModel(private val graph: AppGraph, private val route: Routes.LogSession) : ViewModel() {
+class LogViewModel(
+    private val graph: AppGraph,
+    private val route: Routes.LogSession,
+    private val prefill: Routes.LogPrefill? = null,
+) : ViewModel() {
     val form = MutableStateFlow(LogForm())
 
     init {
         viewModelScope.launch {
             val settings = graph.settings.settings.first()
             val existing = if (route.sessionId != 0L) graph.sessions.get(route.sessionId) else null
-            form.value = if (existing == null) {
+            val template = prefill?.templateId?.takeIf { it != 0L }?.let { graph.templates.get(it) }
+            form.value = if (existing == null && template != null) {
+                LogForm(
+                    loaded = true, typeId = template.typeId,
+                    hours = (template.durationSec / 3600).coerceAtMost(12), minutes = (template.durationSec / 60) % 60,
+                    distance = template.distanceM?.let { typedDistance(it, settings.useMiles) } ?: "",
+                    place = template.place, tags = parseTags(template.tags), prefilledFrom = template.name,
+                )
+            } else if (existing == null && prefill != null && prefill.startAt > 0) {
+                val start = Instant.ofEpochMilli(prefill.startAt).atZone(ZoneId.systemDefault())
+                LogForm(
+                    loaded = true, typeId = route.typeId,
+                    date = start.toLocalDate(), time = start.toLocalTime().withSecond(0).withNano(0),
+                    hours = (prefill.durationSec / 3600).coerceAtMost(12), minutes = (prefill.durationSec / 60) % 60,
+                    prefilledFrom = "timer",
+                )
+            } else if (existing == null) {
                 LogForm(loaded = true, typeId = route.typeId)
             } else {
                 val s = existing.session
@@ -132,13 +168,16 @@ class LogViewModel(private val graph: AppGraph, private val route: Routes.LogSes
                     loaded = true, id = s.id, typeId = s.typeId,
                     date = start.toLocalDate(), time = start.toLocalTime().withSecond(0).withNano(0),
                     hours = s.durationSec / 3600, minutes = (s.durationSec / 60) % 60,
-                    distance = s.distanceM?.let { String.format(Locale.US, "%.2f", fromMeters(it, settings.useMiles)).trimEnd('0').trimEnd('.') } ?: "",
+                    distance = s.distanceM?.let { typedDistance(it, settings.useMiles) } ?: "",
                     notes = s.notes, place = s.place, effort = s.effort, mood = s.mood,
-                    photos = existing.photos.map { it.path }, existing = s,
+                    photos = existing.photos.sortedBy { it.sortOrder }.map { it.path }, tags = parseTags(s.tags), existing = s,
                 )
             }
         }
     }
+
+    private fun typedDistance(meters: Double, miles: Boolean) =
+        String.format(Locale.US, "%.2f", fromMeters(meters, miles)).trimEnd('0').trimEnd('.')
 
     fun edit(f: (LogForm) -> LogForm) { form.value = f(form.value) }
 
@@ -157,26 +196,26 @@ class LogViewModel(private val graph: AppGraph, private val route: Routes.LogSes
             base.copy(
                 typeId = f.typeId!!, startAt = startAt, durationSec = f.durationSec, distanceM = meters,
                 notes = f.notes.trim(), place = f.place.trim(), effort = f.effort, mood = f.mood,
+                tags = formatTags(f.tags),
             ),
             f.photos,
         )
         done()
     }
 
-    fun delete(done: () -> Unit) = viewModelScope.launch {
+    /** Deletes with an Undo snackbar; photo files go only once undo has expired. */
+    fun delete(label: String, done: () -> Unit) {
         val f = form.value
-        if (f.id != 0L) {
-            graph.sessions.delete(f.id)?.photos?.forEach { graph.photos.delete(it.path) }
-        }
+        if (f.id != 0L) SessionSnacks.delete(graph, f.id, label)
         done()
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogSessionScreen(nav: Nav, route: Routes.LogSession) {
+fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPrefill? = null) {
     val overview by overviewViewModel().state.collectAsStateWithLifecycle()
-    val vm = graphViewModel(key = "log-${route.sessionId}-${route.typeId}") { LogViewModel(it, route) }
+    val vm = graphViewModel(key = "log-${route.sessionId}-${route.typeId}-$prefill") { LogViewModel(it, route, prefill) }
     val form by vm.form.collectAsStateWithLifecycle()
     val miles = overview.settings.useMiles
     val types = overview.types.filter { it.enabled || it.id == form.typeId }
@@ -185,11 +224,19 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession) {
     var pickTime by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { vm.addPhotos(it) }
+    val viewer = rememberPhotoViewer()
+    val knownTags = remember(overview.sessions) { tagsByUse(overview.sessions.map { it.session.tags }) }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text(if (form.id == 0L) "Log activity" else "Edit activity", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(if (form.id == 0L) "Log activity" else "Edit activity", style = MaterialTheme.typography.titleLarge)
+                form.prefilledFrom?.let {
+                    Text(if (it == "timer") "From the timer" else "From template “$it”", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                }
+            }
             if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete", tint = DA.bad) }
         }
         if (!form.loaded) return@Column
@@ -198,6 +245,8 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (form.id == 0L && form.prefilledFrom == null) StartTimerCard(onClick = { nav.timer() })
+
             Label("Activity")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideUp("log-types")) {
                 items(types, key = { it.id }) { t ->
@@ -265,7 +314,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession) {
                 Label("Mood after")
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    listOf("😫", "😕", "🙂", "😄", "🤩").forEachIndexed { i, face ->
+                    MoodFaces.forEachIndexed { i, face ->
                         val value = i + 1
                         val selected = form.mood == value
                         Box(
@@ -284,13 +333,17 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession) {
                 minLines = 3, modifier = Modifier.fillMaxWidth(),
             )
 
+            Label("Tags")
+            TagInput(form.tags, knownTags, onChange = { tags -> vm.edit { it.copy(tags = tags) } })
+
             Label("Photos")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(form.photos, key = { it }) { path ->
                     Box(Modifier.size(96.dp).scaleUp(path)) {
                         AsyncImage(
-                            File(path), null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
+                            File(path), "Photo", contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().photoOrigin(viewer, path).clip(RoundedCornerShape(16.dp))
+                                .clickable { viewer.show(form.photos, form.photos.indexOf(path)) },
                         )
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color(0xAA000000))
@@ -316,6 +369,8 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession) {
             colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
             modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),
         ) { Text(if (form.id == 0L) "Save activity" else "Save changes", style = MaterialTheme.typography.titleMedium) }
+    }
+    PhotoViewer(viewer)
     }
 
     if (pickDate) {
@@ -347,7 +402,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession) {
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete this activity?") },
             text = { Text("It will be removed from your history, streaks and stats.") },
-            confirmButton = { TextButton({ confirmDelete = false; vm.delete { nav.back() } }) { Text("Delete", color = DA.bad) } },
+            confirmButton = { TextButton({ confirmDelete = false; vm.delete(type?.name ?: "Activity") { nav.back() } }) { Text("Delete", color = DA.bad) } },
             dismissButton = { TextButton({ confirmDelete = false }) { Text("Cancel") } },
         )
     }
@@ -368,3 +423,26 @@ private fun sliderColors(color: Color = DA.volt) = SliderDefaults.colors(
     thumbColor = color, activeTrackColor = color, inactiveTrackColor = DA.surface3,
     activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent,
 )
+
+/** "Start timer": record the session live instead of typing it in. Shows the clock if one is running. */
+@Composable
+private fun StartTimerCard(onClick: () -> Unit) {
+    val watch = rememberStopwatch()
+    val now = rememberNow(watch.running, smooth = false)
+    DACard(Modifier.fillMaxWidth().scaleUp("log-timer"), onClick = onClick, padding = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(DA.volt.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Timer, null, tint = DA.volt)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(if (watch.active) "Timer ${formatClock(watch.elapsedMs(now))}" else "Start timer", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (watch.active) "Open it to pause or finish" else "Time it live; finish fills in this form",
+                    style = MaterialTheme.typography.bodySmall, color = DA.muted,
+                )
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = DA.muted)
+        }
+    }
+}

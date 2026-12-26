@@ -58,6 +58,12 @@ import com.dailyactive.ui.home.HomeScreen
 import com.dailyactive.ui.log.LogSessionScreen
 import com.dailyactive.ui.settings.SettingsScreen
 import com.dailyactive.ui.stats.StatsScreen
+import com.dailyactive.ui.session.SessionDetailScreen
+import com.dailyactive.ui.session.SessionSnackbarHost
+import com.dailyactive.ui.session.TemplatesScreen
+import com.dailyactive.ui.timer.TimerScreen
+import com.dailyactive.ui.types.ActivityTypesScreen
+import com.dailyactive.ui.types.EditActivityTypeScreen
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.LocalSpeed
 import com.dailyactive.ui.theme.MoveEasing
@@ -78,6 +84,19 @@ object Routes {
 
     /** Create (sessionId = 0) or edit a session. [typeId] preselects a type for quick log. */
     @Serializable data class LogSession(val sessionId: Long = 0, val typeId: String? = null)
+
+    /** One logged session, read-only, with edit / log again / template / delete actions. */
+    @Serializable data class SessionDetail(val id: Long)
+
+    /** A new-session form prefilled from a template, or from the stopwatch (start time + duration). */
+    @Serializable data class LogPrefill(val templateId: Long = 0, val startAt: Long = 0, val durationSec: Int = 0)
+
+    @Serializable data object Timer
+    @Serializable data object Templates
+    @Serializable data object ActivityTypes
+
+    /** Edit a type, or create one when [id] is empty. */
+    @Serializable data class EditActivityType(val id: String = "")
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -100,6 +119,31 @@ class Nav(private val controller: NavHostController) {
         launchSingleTop = true
         restoreState = true
     }
+
+    fun sessionDetail(id: Long) = controller.navigate(Routes.SessionDetail(id))
+
+    /** Swaps the current screen for another session's detail (after "Log again"). */
+    fun replaceSessionDetail(id: Long) {
+        controller.popBackStack()
+        controller.navigate(Routes.SessionDetail(id))
+    }
+
+    fun logFromTemplate(templateId: Long) = controller.navigate(Routes.LogPrefill(templateId = templateId))
+    fun timer() = controller.navigate(Routes.Timer) { launchSingleTop = true }
+
+    /** Leaves the stopwatch for a prefilled form, dropping the blank form the timer was opened from. */
+    fun finishTimer(startAt: Long, durationSec: Int) {
+        val fromBlankForm = controller.previousBackStackEntry?.let {
+            it.destination.hasRoute(Routes.LogSession::class) && it.toRoute<Routes.LogSession>().sessionId == 0L
+        } == true
+        controller.popBackStack()
+        if (fromBlankForm) controller.popBackStack()
+        controller.navigate(Routes.LogPrefill(startAt = startAt, durationSec = durationSec))
+    }
+
+    fun templates() = controller.navigate(Routes.Templates)
+    fun activityTypes() = controller.navigate(Routes.ActivityTypes)
+    fun editActivityType(id: String = "") = controller.navigate(Routes.EditActivityType(id))
 }
 
 @Composable
@@ -139,6 +183,12 @@ fun AppNav() {
             composable<Routes.Stats> { StatsScreen(nav) }
             composable<Routes.Settings> { SettingsScreen(nav) }
             composable<Routes.LogSession> { LogSessionScreen(nav, it.toRoute<Routes.LogSession>()) }
+            composable<Routes.SessionDetail> { SessionDetailScreen(nav, it.toRoute<Routes.SessionDetail>().id) }
+            composable<Routes.LogPrefill> { LogSessionScreen(nav, Routes.LogSession(), prefill = it.toRoute<Routes.LogPrefill>()) }
+            composable<Routes.Timer> { TimerScreen(nav) }
+            composable<Routes.Templates> { TemplatesScreen(nav) }
+            composable<Routes.ActivityTypes> { ActivityTypesScreen(nav) }
+            composable<Routes.EditActivityType> { EditActivityTypeScreen(nav, it.toRoute<Routes.EditActivityType>().id) }
         }
 
         AnimatedVisibility(
@@ -153,6 +203,8 @@ fun AppNav() {
                 onAdd = { nav.logSession() },
             )
         }
+
+        SessionSnackbarHost(onTab, Modifier.align(Alignment.BottomCenter))
     }
 }
 

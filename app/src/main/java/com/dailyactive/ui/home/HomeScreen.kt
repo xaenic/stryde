@@ -45,6 +45,10 @@ import com.dailyactive.ui.components.SectionHeader
 import com.dailyactive.ui.components.tint
 import com.dailyactive.ui.nav.Nav
 import com.dailyactive.ui.overviewViewModel
+import com.dailyactive.ui.session.TemplatesRow
+import com.dailyactive.ui.session.rememberTemplates
+import com.dailyactive.ui.timer.TimerPill
+import com.dailyactive.ui.timer.rememberStopwatch
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.scaleUp
@@ -61,20 +65,24 @@ val BottomBarClearance = 120.dp
 @Composable
 fun HomeScreen(nav: Nav) {
     val state by overviewViewModel().state.collectAsStateWithLifecycle()
+    val stopwatch = rememberStopwatch()
+    val templates = rememberTemplates()
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = BottomBarClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item("greeting") { Greeting(state, Modifier.slideUp("greeting")) }
+        if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
         item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
         item("year") { YearCard(state, Modifier.scaleUp("year")) }
         item("quick") { QuickLog(state.enabledTypes, onLog = { nav.logSession(it.id) }) }
+        if (templates.isNotEmpty()) item("templates") { TemplatesRow(templates, nav) }
         if (state.sessions.isNotEmpty()) {
             item("recent-h") { SectionHeader("Recent", modifier = Modifier.slideUp("recent-h")) }
             items(state.sessions.take(5), key = { it.session.id }) {
                 SessionRow(it, state.typesById[it.session.typeId], state.settings.useMiles, Modifier.scaleUp(it.session.id)) {
-                    nav.editSession(it.session.id)
+                    nav.sessionDetail(it.session.id)
                 }
             }
         }

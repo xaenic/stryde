@@ -30,6 +30,34 @@ import androidx.compose.material.icons.rounded.Pool
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.SportsMotorsports
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.DownhillSkiing
+import androidx.compose.material.icons.rounded.GolfCourse
+import androidx.compose.material.icons.rounded.IceSkating
+import androidx.compose.material.icons.rounded.Kayaking
+import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.Nightlife
+import androidx.compose.material.icons.rounded.NordicWalking
+import androidx.compose.material.icons.rounded.Paragliding
+import androidx.compose.material.icons.rounded.Park
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.RollerSkating
+import androidx.compose.material.icons.rounded.Rowing
+import androidx.compose.material.icons.rounded.Sailing
+import androidx.compose.material.icons.rounded.ScubaDiving
+import androidx.compose.material.icons.rounded.Skateboarding
+import androidx.compose.material.icons.rounded.Snowboarding
+import androidx.compose.material.icons.rounded.Snowshoeing
+import androidx.compose.material.icons.rounded.Sports
+import androidx.compose.material.icons.rounded.SportsBasketball
+import androidx.compose.material.icons.rounded.SportsGymnastics
+import androidx.compose.material.icons.rounded.SportsMartialArts
+import androidx.compose.material.icons.rounded.SportsMma
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.SportsTennis
+import androidx.compose.material.icons.rounded.SportsVolleyball
+import androidx.compose.material.icons.rounded.Surfing
+import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -70,6 +98,34 @@ val ActivityIcons: Map<String, ImageVector> = mapOf(
     "swimming" to Icons.Rounded.Pool,
     "yoga" to Icons.Rounded.SelfImprovement,
     "bolt" to Icons.Rounded.Bolt,
+    "climbing" to Icons.Rounded.Terrain,
+    "kayaking" to Icons.Rounded.Kayaking,
+    "rowing" to Icons.Rounded.Rowing,
+    "skiing" to Icons.Rounded.DownhillSkiing,
+    "snowboarding" to Icons.Rounded.Snowboarding,
+    "skating" to Icons.Rounded.IceSkating,
+    "rollerskating" to Icons.Rounded.RollerSkating,
+    "skateboarding" to Icons.Rounded.Skateboarding,
+    "tennis" to Icons.Rounded.SportsTennis,
+    "badminton" to Icons.Rounded.Sports,
+    "basketball" to Icons.Rounded.SportsBasketball,
+    "football" to Icons.Rounded.SportsSoccer,
+    "volleyball" to Icons.Rounded.SportsVolleyball,
+    "dance" to Icons.Rounded.Nightlife,
+    "pilates" to Icons.Rounded.AccessibilityNew,
+    "boxing" to Icons.Rounded.SportsMma,
+    "martial-arts" to Icons.Rounded.SportsMartialArts,
+    "golf" to Icons.Rounded.GolfCourse,
+    "surfing" to Icons.Rounded.Surfing,
+    "horse-riding" to Icons.Rounded.Pets,
+    "stretching" to Icons.Rounded.SportsGymnastics,
+    "sailing" to Icons.Rounded.Sailing,
+    "diving" to Icons.Rounded.ScubaDiving,
+    "nordic-walking" to Icons.Rounded.NordicWalking,
+    "snowshoeing" to Icons.Rounded.Snowshoeing,
+    "paragliding" to Icons.Rounded.Paragliding,
+    "trail" to Icons.Rounded.Landscape,
+    "park" to Icons.Rounded.Park,
 )
 
 fun iconFor(key: String): ImageVector = ActivityIcons[key] ?: Icons.Rounded.Bolt

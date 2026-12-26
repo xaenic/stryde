@@ -1,0 +1,371 @@
+package com.dailyactive.ui.session
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EventBusy
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import coil3.compose.AsyncImage
+import com.dailyactive.AppGraph
+import com.dailyactive.data.ActivityType
+import com.dailyactive.data.SessionWithPhotos
+import com.dailyactive.domain.duplicateSession
+import com.dailyactive.domain.formatDistance
+import com.dailyactive.domain.formatDuration
+import com.dailyactive.domain.formatElevation
+import com.dailyactive.domain.formatPace
+import com.dailyactive.domain.parseTags
+import com.dailyactive.ui.components.DACard
+import com.dailyactive.ui.components.EmptyState
+import com.dailyactive.ui.components.SectionHeader
+import com.dailyactive.ui.components.StatTile
+import com.dailyactive.ui.components.TileRow
+import com.dailyactive.ui.components.iconFor
+import com.dailyactive.ui.components.tint
+import com.dailyactive.ui.appGraph
+import com.dailyactive.ui.graphViewModel
+import com.dailyactive.ui.nav.Nav
+import com.dailyactive.ui.overviewViewModel
+import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.Eyebrow
+import com.dailyactive.ui.theme.scaleUp
+import com.dailyactive.ui.theme.slideIn
+import com.dailyactive.ui.theme.slideUp
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/** Faces for Session.mood 1–5, shared by the log form and the detail screen. */
+val MoodFaces = listOf("😫", "😕", "🙂", "😄", "🤩")
+
+data class DetailState(val loaded: Boolean = false, val item: SessionWithPhotos? = null)
+
+class SessionDetailViewModel(private val graph: AppGraph, private val id: Long) : ViewModel() {
+    val state: StateFlow<DetailState> = graph.sessions.observe(id)
+        .map { DetailState(loaded = true, item = it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailState())
+
+    /** "Log again": a copy starting now, without photos. Calls [done] with the new id. */
+    fun duplicate(done: (Long) -> Unit) = viewModelScope.launch {
+        val original = state.value.item?.session ?: return@launch
+        val newId = graph.sessions.save(duplicateSession(original, System.currentTimeMillis()), emptyList())
+        done(newId)
+    }
+
+    fun saveTemplate(name: String, typeName: String) = viewModelScope.launch {
+        val session = state.value.item?.session ?: return@launch
+        val template = graph.templates.from(session, typeName).let { if (name.isNotBlank()) it.copy(name = name.trim()) else it }
+        graph.templates.save(template)
+        SessionSnacks.message("Saved template “${template.name}”")
+    }
+}
+
+@Composable
+fun SessionDetailScreen(nav: Nav, id: Long) {
+    val graph = appGraph()
+    val overview by overviewViewModel().state.collectAsStateWithLifecycle()
+    val vm = graphViewModel(key = "detail-$id") { SessionDetailViewModel(it, id) }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val viewer = rememberPhotoViewer()
+    var leaving by remember { mutableStateOf(false) }
+    var templateDialog by remember { mutableStateOf(false) }
+
+    val item = state.item
+    // Deleted from the edit screen underneath: there's nothing left to show.
+    LaunchedEffect(state.loaded, item == null) {
+        if (state.loaded && item == null && !leaving) {
+            leaving = true
+            nav.back()
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        if (item == null) {
+            if (state.loaded) EmptyState(Icons.Rounded.EventBusy, "Activity not found", "It may have been deleted.", Modifier.statusBarsPadding().padding(top = 80.dp))
+        } else {
+            val s = item.session
+            val type = overview.typesById[s.typeId]
+            val miles = overview.settings.useMiles
+            val tint = type?.tint ?: DA.muted
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                item("hero") { Hero(item, type, miles) }
+                item("stats") { StatsGrid(item, miles, tint, Modifier.padding(horizontal = 20.dp)) }
+                if (s.place.isNotBlank() || s.notes.isNotBlank() || s.tags.isNotBlank()) {
+                    item("about") { About(item, tint, Modifier.padding(horizontal = 20.dp).scaleUp("detail-about")) }
+                }
+                if (item.photos.isNotEmpty()) {
+                    item("photos") {
+                        Column(Modifier.slideUp("detail-photos")) {
+                            SectionHeader("Photos", modifier = Modifier.padding(horizontal = 20.dp))
+                            Spacer(Modifier.height(8.dp))
+                            val paths = item.photos.sortedBy { it.sortOrder }.map { it.path }
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 20.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                itemsIndexed(paths, key = { _, p -> p }) { i, path ->
+                                    AsyncImage(
+                                        File(path), "Photo ${i + 1}", contentScale = ContentScale.Crop,
+                                        modifier = Modifier.size(132.dp).slideIn("detail-photo-$path")
+                                            .photoOrigin(viewer, path)
+                                            .clip(RoundedCornerShape(18.dp)).background(DA.surface2)
+                                            .clickable { viewer.show(paths, i) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                item("extras") { SessionExtras(s.id) }
+                item("actions") {
+                    Actions(
+                        Modifier.navigationBarsPadding().padding(horizontal = 20.dp).scaleUp("detail-actions"),
+                        onEdit = { nav.editSession(s.id) },
+                        onAgain = { vm.duplicate { newId -> SessionSnacks.message("Logged again for now"); nav.replaceSessionDetail(newId) } },
+                        onTemplate = { templateDialog = true },
+                        onDelete = {
+                            leaving = true
+                            SessionSnacks.delete(graph, s.id, type?.name ?: "Activity")
+                            nav.back()
+                        },
+                    )
+                }
+            }
+            if (templateDialog) {
+                TemplateNameDialog(
+                    initial = graph.templates.from(s, type?.name ?: "Activity").name,
+                    onDismiss = { templateDialog = false },
+                    onSave = { name -> templateDialog = false; vm.saveTemplate(name, type?.name ?: "Activity") },
+                )
+            }
+        }
+
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp)) {
+            IconButton(
+                { if (!leaving) { leaving = true; nav.back() } },
+                colors = IconButtonDefaults.iconButtonColors(containerColor = DA.bg.copy(alpha = 0.45f)),
+            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            Spacer(Modifier.weight(1f))
+            if (item != null) IconButton(
+                { nav.editSession(item.session.id) },
+                colors = IconButtonDefaults.iconButtonColors(containerColor = DA.bg.copy(alpha = 0.45f)),
+            ) { Icon(Icons.Rounded.Edit, "Edit") }
+        }
+
+        PhotoViewer(viewer)
+    }
+}
+
+/**
+ * Slot for features that hang extra cards off a session (the GPS route map goes here).
+ * Renders nothing for now.
+ */
+@Composable
+fun SessionExtras(sessionId: Long) {
+}
+
+@Composable
+private fun Hero(item: SessionWithPhotos, type: ActivityType?, miles: Boolean) {
+    val s = item.session
+    val tint = type?.tint ?: DA.muted
+    val start = Instant.ofEpochMilli(s.startAt).atZone(ZoneId.systemDefault())
+    Box(
+        Modifier.fillMaxWidth().background(
+            Brush.verticalGradient(0f to tint.copy(alpha = 0.32f), 0.6f to tint.copy(alpha = 0.10f), 1f to Color.Transparent),
+        ),
+    ) {
+        Icon(
+            iconFor(type?.icon ?: "bolt"), null, tint = tint.copy(alpha = 0.9f),
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 36.dp, end = 12.dp).size(150.dp)
+                .scaleUp("detail-hero-icon"),
+        )
+        Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 120.dp, bottom = 12.dp).slideUp("detail-hero")) {
+            Text(start.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · HH:mm")).uppercase(), style = Eyebrow.copy(color = tint))
+            Spacer(Modifier.height(4.dp))
+            Text(type?.name ?: "Activity", style = MaterialTheme.typography.displaySmall)
+            val line = listOfNotNull(formatDuration(s.durationSec), s.distanceM?.let { formatDistance(it, miles) })
+            Text(line.joinToString(" · "), style = MaterialTheme.typography.titleMedium, color = DA.text2)
+            if (type != null && !type.countsAsActive) {
+                Spacer(Modifier.height(6.dp))
+                Text("Logged, not counted toward streaks", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsGrid(item: SessionWithPhotos, miles: Boolean, tint: Color, modifier: Modifier) {
+    val s = item.session
+    val tiles = listOfNotNull(
+        Triple(formatDuration(s.durationSec), "Duration", DA.text),
+        s.distanceM?.let { Triple(formatDistance(it, miles), "Distance", tint) },
+        formatPace(s.durationSec, s.distanceM, miles)?.let { Triple(it, "Pace", DA.sky) },
+        s.effort?.let { Triple("$it/10", "Effort", DA.sunrise) },
+        s.mood?.let { Triple(MoodFaces.getOrElse(it - 1) { "🙂" }, "Mood", DA.text) },
+        s.calories?.let { Triple("$it kcal", "Calories", DA.ember) },
+        s.elevationGainM?.let { Triple(formatElevation(it, miles), "Elevation", DA.good) },
+    )
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        tiles.chunked(2).forEachIndexed { row, pair ->
+            TileRow {
+                pair.forEachIndexed { col, (value, label, accent) ->
+                    StatTile(value, label, Modifier.weight(1f).scaleUp("detail-stat-$row-$col"), accent)
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun About(item: SessionWithPhotos, tint: Color, modifier: Modifier) {
+    val s = item.session
+    DACard(modifier.fillMaxWidth()) {
+        if (s.place.isNotBlank()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Place, null, tint = tint, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(s.place, style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        if (s.notes.isNotBlank()) {
+            if (s.place.isNotBlank()) Spacer(Modifier.height(12.dp))
+            Text("NOTES", style = Eyebrow)
+            Spacer(Modifier.height(4.dp))
+            Text(s.notes, style = MaterialTheme.typography.bodyLarge, color = DA.text2)
+        }
+        val tags = parseTags(s.tags)
+        if (tags.isNotEmpty()) {
+            if (s.place.isNotBlank() || s.notes.isNotBlank()) Spacer(Modifier.height(12.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                tags.forEach { TagPill(it) }
+            }
+        }
+    }
+}
+
+@Composable
+fun TagPill(tag: String, modifier: Modifier = Modifier) {
+    Text(
+        "#$tag", style = MaterialTheme.typography.labelMedium, color = DA.volt,
+        modifier = modifier.clip(CircleShape).background(DA.volt.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp),
+    )
+}
+
+@Composable
+private fun Actions(modifier: Modifier, onEdit: () -> Unit, onAgain: () -> Unit, onTemplate: () -> Unit, onDelete: () -> Unit) {
+    Column(modifier) {
+        SectionHeader("Actions")
+        Spacer(Modifier.height(8.dp))
+        TileRow {
+            ActionTile(Icons.Rounded.Replay, "Log again", DA.volt, Modifier.weight(1f), onAgain)
+            ActionTile(Icons.Rounded.Edit, "Edit", DA.sky, Modifier.weight(1f), onEdit)
+        }
+        Spacer(Modifier.height(10.dp))
+        TileRow {
+            ActionTile(Icons.Rounded.BookmarkAdd, "Save as template", DA.sunrise, Modifier.weight(1f), onTemplate)
+            ActionTile(Icons.Rounded.DeleteOutline, "Delete", DA.bad, Modifier.weight(1f), onDelete)
+        }
+    }
+}
+
+@Composable
+private fun ActionTile(icon: ImageVector, label: String, accent: Color, modifier: Modifier, onClick: () -> Unit) {
+    DACard(modifier, onClick = onClick, padding = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(34.dp).clip(CircleShape).background(accent.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = accent, modifier = Modifier.size(19.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(label, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+@Composable
+fun TemplateNameDialog(
+    initial: String,
+    title: String = "Save as template",
+    body: String? = "Type, duration, distance, place and tags are kept. Log it again in one tap from Today.",
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                if (body != null) {
+                    Text(body, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+                    Spacer(Modifier.height(12.dp))
+                }
+                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = { TextButton({ onSave(name) }, enabled = name.isNotBlank()) { Text("Save", color = DA.volt) } },
+        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+    )
+}
