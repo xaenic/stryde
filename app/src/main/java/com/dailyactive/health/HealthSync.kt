@@ -543,6 +543,7 @@ class HealthSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
     override suspend fun doWork(): Result {
         val app = applicationContext as? DailyActiveApp ?: return Result.success()
         app.graph.health.sync(background = true)
+        importSleepInBackground(app)
         return Result.success()
     }
 }

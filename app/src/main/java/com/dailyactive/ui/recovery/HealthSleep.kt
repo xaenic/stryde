@@ -75,7 +75,9 @@ suspend fun importHealthSleep(context: Context): Int? {
     val client = HealthConnect.client(context) ?: return null
     return try {
         if (READ_SLEEP !in client.permissionController.getGrantedPermissions()) return null
-        val since = Instant.now().minus(30, ChronoUnit.DAYS).toEpochMilli()
+        // Keep new nights coming in the background too (the worker checks its own permission).
+        com.dailyactive.health.schedulePeriodicSync(context)
+        val since = Instant.now().minus(com.dailyactive.domain.SLEEP_IMPORT_DAYS, ChronoUnit.DAYS).toEpochMilli()
         (context.applicationContext as com.dailyactive.DailyActiveApp).graph.sleep.import(HealthConnectSleepSource(client), since)
     } catch (e: CancellationException) {
         throw e
