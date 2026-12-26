@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spoken by the voice coach (TrackCoach, IntervalService), not shown on screen. -->
+<resources>
+    <string name="coach_voice_app_language">Idioma de la app</string>
+    <string name="coach_say_auto_paused">Pausa automática</string>
+    <string name="coach_say_resumed">Actividad reanudada</string>
+    <string name="coach_say_too_fast">Demasiado rápido. Reduce el ritmo</string>
+    <string name="coach_say_too_slow">Demasiado lento. Aumenta el ritmo</string>
+    <string name="coach_say_unavailable">no disponible</string>
+    <string name="coach_say_per_mile">por milla</string>
+    <string name="coach_say_per_kilometer">por kilómetro</string>
+    <string name="coach_say_miles">%1$s millas</string>
+    <string name="coach_say_kilometers">%1$s kilómetros</string>
+    <string name="coach_say_time">Tiempo %1$s</string>
+    <string name="coach_say_current_pace">Ritmo actual %1$s</string>
+    <string name="coach_say_average_pace">Ritmo medio %1$s</string>
+    <string name="coach_say_same_pace">Mismo ritmo que el parcial anterior</string>
+    <string name="coach_say_faster">%1$s más rápido que el parcial anterior</string>
+    <string name="coach_say_slower">%1$s más lento que el parcial anterior</string>
+    <string name="coach_say_warm_up">Calentamiento</string>
+    <string name="coach_say_work">Esfuerzo</string>
+    <string name="coach_say_rest">Descanso</string>
+    <string name="coach_say_cool_down">Vuelta a la calma</string>
+    <plurals name="coach_say_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="coach_say_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="coach_say_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+</resources>

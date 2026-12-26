@@ -13,9 +13,12 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import java.util.Locale
+import com.dailyactive.domain.AppLanguages
+import com.dailyactive.domain.coachVoiceTag
+import com.dailyactive.domain.spokenCoachLanguage
+import com.dailyactive.platform.AppLanguage
 
-internal class CoachSpeech(context: Context) : AutoCloseable {
+internal class CoachSpeech(private val context: Context) : AutoCloseable {
     private val main = Handler(Looper.getMainLooper())
     private val audio = context.getSystemService(AudioManager::class.java)
     private val attributes = AudioAttributes.Builder()
@@ -32,7 +35,7 @@ internal class CoachSpeech(context: Context) : AutoCloseable {
     private var closed = false
     private var utterance = 0L
     private var focusHeld = false
-    private var pending: Pair<String, CoachPreferences>? = null
+    private var pending: Pair<CoachPreferences, (CoachWords) -> String>? = null
     private val engine = runCatching {
         TextToSpeech(context.applicationContext) { status ->
             main.post {
@@ -61,17 +64,27 @@ internal class CoachSpeech(context: Context) : AutoCloseable {
         })
     }
 
-    fun say(text: String, settings: CoachPreferences) {
+    /**
+     * Speaks [cue] in the coach language (the app's unless one was chosen), falling back to English
+     * when no offline voice for it is installed. The text is built once the voice is known.
+     */
+    fun say(settings: CoachPreferences, cue: (CoachWords) -> String) {
         val tts = engine ?: return
-        if (text.isBlank() || closed) return
+        if (closed) return
         if (!ready) {
-            pending = text to settings
+            pending = settings to cue
             return
         }
-        val locale = Locale.forLanguageTag(settings.language.tag)
-        val voice = runCatching {
-            tts.voices.orEmpty().firstOrNull { it.locale.language == locale.language && !it.isNetworkConnectionRequired }
-        }.getOrNull() ?: return
+        val wanted = coachVoiceTag(
+            settings.language.tag, AppLanguage.current(context),
+            android.content.res.Resources.getSystem().configuration.locales[0].toLanguageTag(),
+        )
+        val voices = runCatching { tts.voices.orEmpty().filter { !it.isNetworkConnectionRequired } }.getOrNull().orEmpty()
+        val byLanguage = voices.groupBy { AppLanguages.normalize(it.locale.toLanguageTag()) }
+        val spoken = spokenCoachLanguage(wanted, byLanguage.keys) ?: return
+        val voice = byLanguage.getValue(spoken).first()
+        val text = cue(CoachWords(context, spoken))
+        if (text.isBlank()) return
         val id = (++utterance).toString()
         tts.stop()
         releaseFocus()

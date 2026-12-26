@@ -138,7 +138,7 @@ class IntervalService : Service() {
         val plan = runCatching { Json.decodeFromString<IntervalPlan>(encoded) }.getOrNull()?.takeIf { it.valid } ?: return
         type = intent.getStringExtra("type")?.takeIf { it.isNotBlank() } ?: return
         prefs = CoachPreferences(
-            language = CoachLanguage.entries.firstOrNull { it.name == intent.getStringExtra("language") } ?: CoachLanguage.ENGLISH,
+            language = CoachLanguage.entries.firstOrNull { it.name == intent.getStringExtra("language") } ?: CoachLanguage.APP,
             duck = intent.getBooleanExtra("duck", true),
         )
         haptics = intent.getBooleanExtra("haptics", true)
@@ -204,14 +204,16 @@ class IntervalService : Service() {
     }
 
     private fun announcePhase(phase: PhaseKind) {
-        val words = CoachWords(prefs.language)
-        val label = when (phase) {
-            PhaseKind.WARMUP -> words.pick("Warm up", "Calentamiento")
-            PhaseKind.WORK -> words.pick("Work", "Esfuerzo")
-            PhaseKind.REST -> words.pick("Rest", "Descanso")
-            PhaseKind.COOLDOWN -> words.pick("Cool down", "Vuelta a la calma")
+        speech?.say(prefs) { words ->
+            words.text(
+                when (phase) {
+                    PhaseKind.WARMUP -> R.string.coach_say_warm_up
+                    PhaseKind.WORK -> R.string.coach_say_work
+                    PhaseKind.REST -> R.string.coach_say_rest
+                    PhaseKind.COOLDOWN -> R.string.coach_say_cool_down
+                },
+            )
         }
-        speech?.say(label, prefs)
     }
 
     private fun save() {

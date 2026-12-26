@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spoken by the voice coach (TrackCoach, IntervalService), not shown on screen. -->
+<resources>
+    <string name="coach_voice_app_language">Wika ng app</string>
+    <string name="coach_say_auto_paused">Naka-auto-pause</string>
+    <string name="coach_say_resumed">Itinuloy</string>
+    <string name="coach_say_too_fast">Masyadong mabilis. Bagalan mo</string>
+    <string name="coach_say_too_slow">Masyadong mabagal. Bilisan mo</string>
+    <string name="coach_say_unavailable">hindi available</string>
+    <string name="coach_say_per_mile">bawat milya</string>
+    <string name="coach_say_per_kilometer">bawat kilometro</string>
+    <string name="coach_say_miles">%1$s milya</string>
+    <string name="coach_say_kilometers">%1$s kilometro</string>
+    <string name="coach_say_time">Tagal %1$s</string>
+    <string name="coach_say_current_pace">Kasalukuyang pace %1$s</string>
+    <string name="coach_say_average_pace">Average na pace %1$s</string>
+    <string name="coach_say_same_pace">Parehong pace sa nakaraang split</string>
+    <string name="coach_say_faster">%1$s mas mabilis kaysa sa nakaraang split</string>
+    <string name="coach_say_slower">%1$s mas mabagal kaysa sa nakaraang split</string>
+    <string name="coach_say_warm_up">Warm-up</string>
+    <string name="coach_say_work">Trabaho</string>
+    <string name="coach_say_rest">Pahinga</string>
+    <string name="coach_say_cool_down">Cool-down</string>
+    <plurals name="coach_say_hours">
+        <item quantity="one">%1$d oras</item>
+        <item quantity="other">%1$d oras</item>
+    </plurals>
+    <plurals name="coach_say_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minuto</item>
+    </plurals>
+    <plurals name="coach_say_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundo</item>
+    </plurals>
+</resources>

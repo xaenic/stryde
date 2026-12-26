@@ -89,7 +89,7 @@ internal fun CoachSettingsCard(miles: Boolean) {
             Text(stringResource(R.string.coach_voice_language), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (language in CoachLanguage.entries) {
-                    FilterChip(settings.language == language, { update { it.copy(language = language) } }, { Text(language.label) })
+                    FilterChip(settings.language == language, { update { it.copy(language = language) } }, { Text(if (language == CoachLanguage.APP) stringResource(R.string.coach_voice_app_language) else language.label) })
                 }
             }
             Text(stringResource(R.string.coach_tts_note), color = DA.text2, style = MaterialTheme.typography.bodySmall)

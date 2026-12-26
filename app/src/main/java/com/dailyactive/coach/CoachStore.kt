@@ -24,7 +24,8 @@ enum class CoachStat(@androidx.annotation.StringRes val label: Int) {
 
 @Serializable
 enum class CoachLanguage(val label: String, val tag: String) {
-    ENGLISH("English", "en"), SPANISH("Español", "es")
+    /** Follows the app's language. Names of the others are shown in their own language. */
+    APP("", ""), ENGLISH("English", "en"), SPANISH("Español", "es"), FILIPINO("Filipino", "fil")
 }
 
 @Serializable
@@ -33,7 +34,7 @@ data class CoachPreferences(
     val byDistance: Boolean = true,
     val minutes: Int = 5,
     val stats: Set<CoachStat> = CoachStat.entries.toSet(),
-    val language: CoachLanguage = CoachLanguage.ENGLISH,
+    val language: CoachLanguage = CoachLanguage.APP,
     val duck: Boolean = true,
     val countdown: Boolean = false,
 )
