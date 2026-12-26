@@ -59,6 +59,11 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dailyactive.coach.LivePaceBand
+import com.dailyactive.coach.PaceTargetCard
+import com.dailyactive.coach.StartCountdown
+import com.dailyactive.coach.parseTarget
+import com.dailyactive.coach.rememberCoachStore
 import com.dailyactive.domain.MAX_TRACK_ACCURACY_METERS
 import com.dailyactive.domain.formatDistance
 import com.dailyactive.domain.formatElevation
@@ -124,6 +129,16 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
     val trail = observeTrail(track?.trailId ?: trailId)
     val guide = trailGuide(trail, track)
     var showMap by rememberSaveable(trailId) { mutableStateOf(trailId != null || track?.trailId != null) }
+    val coachStore = rememberCoachStore()
+    val coachSettings by coachStore.preferences.collectAsStateWithLifecycle(initialValue = null)
+    var countdown by rememberSaveable { mutableStateOf(false) }
+    var targetEnabled by rememberSaveable { mutableStateOf(false) }
+    var targetText by rememberSaveable(miles) { mutableStateOf(if (miles) "9:40" else "6:00") }
+    val offersPace = type != null && type.id !in setOf("motorcycle", "cycling")
+    val target = if (offersPace && targetEnabled) parseTarget(targetText, miles) else null
+    fun start() {
+        type?.let { Tracking.start(context, it.id, it.name, autoPause, miles, trailId = trail?.id, target = target) }
+    }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(
@@ -162,9 +177,14 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                     }
                 }
                 item("auto-pause") { AutoPauseCard(autoPause, true) { autoPause = !autoPause } }
+                if (offersPace) item("pace-target") {
+                    PaceTargetCard(targetEnabled, targetText, miles, { targetEnabled = it }, { targetText = it.take(5) })
+                }
                 item("permissions") {
-                    TrackPermissions(enabled = type != null) {
-                        type?.let { Tracking.start(context, it.id, it.name, autoPause, miles, trail?.id) }
+                    TrackPermissions(
+                        enabled = type != null && coachSettings != null && (!offersPace || !targetEnabled || target != null),
+                    ) {
+                        if (coachSettings?.countdown == true) countdown = true else start()
                     }
                 }
                 error?.let { item("startup-error") { Text(it, color = DA.bad) } }
@@ -179,6 +199,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                 if (!showMap) {
                     item("timer") { ActivityDial(track, miles) }
                     item("stats") { TrackTiles(track, miles) }
+                    if (track.targetPace != null) item("pace-band") { LivePaceBand(track) }
                 }
                 item("auto-pause") {
                     AutoPauseCard(track.autoPause, !track.saving) { Tracking.toggleAutoPause(context) }
@@ -196,6 +217,9 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
             }
             item("bottom") { Spacer(Modifier.height(12.dp)) }
         }
+    }
+    if (countdown && track == null) {
+        StartCountdown(cancel = { countdown = false }, start = { countdown = false; start() })
     }
 }
 
