@@ -61,6 +61,8 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name=".platform.WaterQuickAddReceiver" android:exported="false" />
+
         <receiver
             android:name=".platform.DailyActiveWidgetReceiver"
             android:exported="false"

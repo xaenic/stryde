@@ -108,6 +108,9 @@ fun HomeScreen(nav: Nav) {
         }
         item("today") { TodayTimelineCard(state, nav, Modifier.scaleUp("today")) }
         item("steps") { StepsCard(state.settings.stepGoal, Modifier.scaleUp("steps")) }
+        item("readiness") { com.dailyactive.ui.recovery.ReadinessCard(state, nav, Modifier.scaleUp("readiness")) }
+        item("water") { com.dailyactive.ui.recovery.HydrationCard(state, nav, Modifier.scaleUp("water")) }
+        item("sleep") { com.dailyactive.ui.recovery.SleepCard(state, nav, Modifier.scaleUp("sleep")) }
         item("tip") { TipCard(state.today, Modifier.scaleUp("tip")) }
         item("plan") { PlanCard(state, nav, Modifier.scaleUp("plan")) }
         item("level") { LevelCard(Modifier.scaleUp("level")) }

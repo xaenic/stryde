@@ -138,6 +138,13 @@ object Routes {
 
     /** The Wrapped-style story of one year (ui/review/). */
     @Serializable data class YearReview(val year: Int)
+
+    /** Water goal, history and reminders (ui/recovery/). */
+    @Serializable data object Hydration
+    @Serializable data object Sleep
+
+    /** Readiness detail: factors and the training load chart. */
+    @Serializable data object Recovery
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -292,6 +299,9 @@ fun AppNav() {
                 com.dailyactive.ui.social.SocialScreen(nav, it.toRoute<Routes.Cloud>().invite)
             }
             composable<Routes.YearReview> { com.dailyactive.ui.review.YearReviewScreen(nav, it.toRoute<Routes.YearReview>().year) }
+            composable<Routes.Hydration> { com.dailyactive.ui.recovery.HydrationScreen(nav) }
+            composable<Routes.Sleep> { com.dailyactive.ui.recovery.SleepScreen(nav) }
+            composable<Routes.Recovery> { com.dailyactive.ui.recovery.RecoveryScreen(nav) }
         }
 
         AnimatedVisibility(
