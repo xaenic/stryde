@@ -1,5 +1,7 @@
 package com.dailyactive.ui.wellness
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,11 +84,11 @@ fun WeightSheet(lastKg: Double?, lb: Boolean, onDismiss: () -> Unit) {
 
     ModalBottomSheet(onDismiss, sheetState = sheet, containerColor = DA.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding().imePadding()) {
-            Text("BODY WEIGHT", style = Eyebrow)
-            Text("Log today's weight", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.well_body_weight), style = Eyebrow)
+            Text(stringResource(R.string.well_log_todays_weight), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(20.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                FilledTonalIconButton({ nudge(-0.1) }, Modifier.size(52.dp)) { Icon(Icons.Rounded.Remove, "Less") }
+                FilledTonalIconButton({ nudge(-0.1) }, Modifier.size(52.dp)) { Icon(Icons.Rounded.Remove, stringResource(R.string.action_less)) }
                 Spacer(Modifier.width(16.dp))
                 OutlinedTextField(
                     text, { text = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(6) },
@@ -100,11 +102,11 @@ fun WeightSheet(lastKg: Double?, lb: Boolean, onDismiss: () -> Unit) {
                     modifier = Modifier.width(170.dp).pop(nudges),
                 )
                 Spacer(Modifier.width(16.dp))
-                FilledTonalIconButton({ nudge(0.1) }, Modifier.size(52.dp)) { Icon(Icons.Rounded.Add, "More") }
+                FilledTonalIconButton({ nudge(0.1) }, Modifier.size(52.dp)) { Icon(Icons.Rounded.Add, stringResource(R.string.action_more)) }
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                if (kg == null) "Enter a weight between ${show(20.0)} and ${show(400.0)} ${weightUnit(lb)}." else "Saved with today's date and time.",
+                if (kg == null) stringResource(R.string.well_weight_range, show(20.0), show(400.0), weightUnit(lb)) else stringResource(R.string.well_saved_with_date),
                 style = MaterialTheme.typography.bodySmall, color = if (kg == null) DA.bad else DA.muted,
                 modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
             )
@@ -113,7 +115,7 @@ fun WeightSheet(lastKg: Double?, lb: Boolean, onDismiss: () -> Unit) {
                 ::save, enabled = kg != null,
                 colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) { Text("Save weight", style = MaterialTheme.typography.titleMedium) }
+            ) { Text(stringResource(R.string.well_save_weight), style = MaterialTheme.typography.titleMedium) }
             Spacer(Modifier.height(16.dp))
         }
     }

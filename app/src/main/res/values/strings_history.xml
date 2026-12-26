@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">History</string>
+    <string name="history_search_notes_places_tags">Search notes, places, tags</string>
+    <string name="history_clear_search">Clear search</string>
+    <string name="history_all_time">All time</string>
+    <string name="history_this_month">This month</string>
+    <string name="history_this_year">This year</string>
+    <string name="history_all">All</string>
+    <string name="history_nothing_logged_yet">Nothing logged yet</string>
+    <string name="history_empty_body">Tap + to log your first hike, jog or ride.</string>
+    <string name="history_no_matches">No matches</string>
+    <string name="history_no_matches_body">Nothing fits these filters. Try a wider date range or fewer words.</string>
+    <string name="history_clear_filters">Clear filters</string>
+    <string name="history_date_range">Date range</string>
+    <string name="calendar_calendar">Calendar</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_show_sessions">Show sessions</string>
+    <plurals name="calendar_day_sessions">
+        <item quantity="one">%1$s, %2$s session</item>
+        <item quantity="other">%1$s, %2$s sessions</item>
+    </plurals>
+    <string name="calendar_no_sessions_logged">No sessions logged.</string>
+</resources>

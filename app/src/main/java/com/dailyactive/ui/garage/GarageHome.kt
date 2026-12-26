@@ -1,5 +1,8 @@
 package com.dailyactive.ui.garage
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,11 +51,11 @@ fun GarageHomeCard(nav: Nav, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (worst == DueState.Overdue) "GARAGE · OVERDUE" else "GARAGE · DUE SOON", style = Eyebrow, color = color)
+                Text(if (worst == DueState.Overdue) stringResource(R.string.garage_alert_overdue) else stringResource(R.string.garage_alert_due_soon), style = Eyebrow, color = color)
                 alerts.take(3).forEach { a ->
                     Text("${a.title} · ${a.body}", style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 }
-                if (alerts.size > 3) Text("and ${alerts.size - 3} more", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                if (alerts.size > 3) Text(stringResource(R.string.garage_and_more, alerts.size - 3), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = DA.muted)
         }
@@ -70,12 +73,12 @@ fun GarageSettingsEntry(nav: Nav, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                Text("Garage & gear", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.garage_title_and_gear), style = MaterialTheme.typography.titleMedium)
                 val v = garage.vehicles.count { !it.vehicle.archived }
                 val g = garage.gear.count { !it.gear.retired }
                 Text(
-                    if (garage.isEmpty) "Vehicles, fuel, maintenance and gear wear"
-                    else "$v ${if (v == 1) "vehicle" else "vehicles"} · $g gear",
+                    if (garage.isEmpty) stringResource(R.string.garage_entry_body)
+                    else pluralStringResource(R.plurals.garage_vehicle_gear_summary, v, v, g),
                     style = MaterialTheme.typography.bodySmall, color = DA.muted,
                 )
             }

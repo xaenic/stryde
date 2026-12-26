@@ -1,5 +1,7 @@
 package com.dailyactive.ui.goals
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,7 +54,7 @@ import java.util.Locale
 @Composable
 fun GoalsScreen(nav: Nav) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        BackTopBar("Weekly plan & goals", onBack = { nav.back() })
+        BackTopBar(stringResource(R.string.goals_title), onBack = { nav.back() })
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = BottomBarClearance),
@@ -72,10 +74,10 @@ fun TypeGoalsGroup(modifier: Modifier = Modifier) {
     val engine = appGraph().gamification
     val scope = rememberCoroutineScope()
     val types = overview.enabledTypes.filter { it.countsAsActive }
-    Group("Goals per activity", modifier) {
-        Text("Sessions you want each week, per activity. They show as rings on Today.", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+    Group(stringResource(R.string.goals_goals_per_activity), modifier) {
+        Text(stringResource(R.string.goals_per_activity_body), style = MaterialTheme.typography.bodySmall, color = DA.muted)
         Spacer(Modifier.height(6.dp))
-        if (types.isEmpty()) Text("Turn on an activity below to set a goal for it.", style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+        if (types.isEmpty()) Text(stringResource(R.string.goals_per_activity_empty), style = MaterialTheme.typography.bodyMedium, color = DA.text2)
         types.forEach { type ->
             val n = goals[type.id] ?: 0
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -83,7 +85,7 @@ fun TypeGoalsGroup(modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f).pop(n)) {
                     Stepper(
-                        type.name, if (n == 0) "Off" else "$n× / wk",
+                        type.name, if (n == 0) stringResource(R.string.settings_off) else stringResource(R.string.goals_times_per_week, n),
                         onMinus = { scope.launch { engine.setTypeGoal(type.id, (n - 1).coerceAtLeast(0)) } },
                         onPlus = { scope.launch { engine.setTypeGoal(type.id, (n + 1).coerceAtMost(14)) } },
                     )
@@ -101,8 +103,8 @@ fun WeeklyPlanGroup(modifier: Modifier = Modifier) {
     val engine = appGraph().gamification
     val scope = rememberCoroutineScope()
     val types = overview.enabledTypes.filter { it.countsAsActive }
-    Group("Weekly plan", modifier) {
-        Text("Tap the days you plan to be active. The plan repeats every week.", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+    Group(stringResource(R.string.goals_weekly_plan), modifier) {
+        Text(stringResource(R.string.goals_weekly_plan_body), style = MaterialTheme.typography.bodySmall, color = DA.muted)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             DayOfWeek.entries.forEach { day ->
@@ -130,7 +132,7 @@ fun WeeklyPlanGroup(modifier: Modifier = Modifier) {
                 Text(day.getDisplayName(TextStyle.FULL, Locale.getDefault()), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.slideIn("plan-${day.name}")) {
-                    item("any") { PlanChip("Any", chosen == null, DA.volt) { scope.launch { engine.setPlanned(day, true, null) } } }
+                    item("any") { PlanChip(stringResource(R.string.goals_any), chosen == null, DA.volt) { scope.launch { engine.setPlanned(day, true, null) } } }
                     items(types, key = { it.id }) { t ->
                         PlanChip(t.name, chosen == t.id, t.tint) { scope.launch { engine.setPlanned(day, true, t.id) } }
                     }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goals_xp">%1$s XP</string>
+    <string name="goals_xp_to_level">%1$s XP bago ang level %2$s</string>
+    <string name="goals_this_weeks_plan">PLANO NGAYONG LINGGO</string>
+    <string name="goals_plan_your_week">Planuhin ang linggo mo</string>
+    <string name="goals_rest_day">Araw ng pahinga 🌿</string>
+    <string name="goals_planned_today">Plano ngayon:\u0020</string>
+    <string name="goals_any_activity">Anumang aktibidad</string>
+    <string name="goals_plan_empty">Piliin ang iyong mga aktibong araw at layunin bawat aktibidad.</string>
+    <string name="goals_done_for_today">Tapos na para ngayon ✓</string>
+    <plurals name="goals_planned_days">
+        <item quantity="one">%1$s planong araw bawat linggo</item>
+        <item quantity="other">%1$s planong araw bawat linggo</item>
+    </plurals>
+    <string name="goals_title">Lingguhang plano at mga layunin</string>
+    <string name="goals_goals_per_activity">Layunin bawat aktibidad</string>
+    <string name="goals_per_activity_body">Ilang session ang gusto mo bawat linggo, para sa bawat aktibidad. Lalabas ang mga ito bilang ring sa Ngayon.</string>
+    <string name="goals_per_activity_empty">I-on ang isang aktibidad sa ibaba para lagyan ito ng layunin.</string>
+    <string name="goals_times_per_week">%1$s× / lgg</string>
+    <string name="goals_weekly_plan">Lingguhang plano</string>
+    <string name="goals_weekly_plan_body">I-tap ang mga araw na balak mong maging aktibo. Uulit ang plano bawat linggo.</string>
+    <string name="goals_any">Kahit ano</string>
+    <string name="goals_no_freezes">Walang freeze</string>
+    <plurals name="goals_freezes">
+        <item quantity="one">%1$s freeze</item>
+        <item quantity="other">%1$s freeze</item>
+    </plurals>
+    <string name="goals_level_badge">LV</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.dailyactive.ui.log
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +71,7 @@ fun TagInput(tags: List<String>, known: List<String>, onChange: (List<String>) -
                         Text("#$tag", style = MaterialTheme.typography.labelLarge, color = DA.volt)
                         Spacer(Modifier.width(2.dp))
                         Icon(
-                            Icons.Rounded.Close, "Remove $tag", tint = DA.volt,
+                            Icons.Rounded.Close, stringResource(R.string.log_remove_tag, tag), tint = DA.volt,
                             modifier = Modifier.size(24.dp).clip(CircleShape).clickable { onChange(tags - tag) }.padding(4.dp),
                         )
                     }
@@ -80,10 +82,10 @@ fun TagInput(tags: List<String>, known: List<String>, onChange: (List<String>) -
         OutlinedTextField(
             draft,
             { v -> if (',' in v) commit(v) else draft = v },
-            placeholder = { Text("Add a tag (trail, rain, with friends…)") },
+            placeholder = { Text(stringResource(R.string.log_tag_hint)) },
             singleLine = true,
             trailingIcon = {
-                if (normalizeTag(draft).isNotEmpty()) IconButton({ commit(draft) }) { Icon(Icons.Rounded.Add, "Add tag", tint = DA.volt) }
+                if (normalizeTag(draft).isNotEmpty()) IconButton({ commit(draft) }) { Icon(Icons.Rounded.Add, stringResource(R.string.log_add_tag), tint = DA.volt) }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { commit(draft) }),

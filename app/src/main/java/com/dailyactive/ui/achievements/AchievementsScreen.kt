@@ -1,5 +1,9 @@
 package com.dailyactive.ui.achievements
 
+import com.dailyactive.ui.i18n.tr
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -70,7 +74,7 @@ fun AchievementsScreen(nav: Nav) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        BackTopBar("Achievements", onBack = { nav.back() })
+        BackTopBar(stringResource(R.string.ach_achievements), onBack = { nav.back() })
         LazyVerticalGrid(
             GridCells.Fixed(3),
             Modifier.fillMaxSize(),
@@ -84,7 +88,7 @@ fun AchievementsScreen(nav: Nav) {
                 if (list.isEmpty()) continue
                 item("h-${category.name}", span = { GridItemSpan(maxLineSpan) }) {
                     SectionHeader(
-                        category.label, modifier = Modifier.padding(top = 8.dp).slideUp("ach-h-${category.name}"),
+                        tr(category.label), modifier = Modifier.padding(top = 8.dp).slideUp("ach-h-${category.name}"),
                         trailing = { Text("${list.count { it.unlocked }} / ${list.size}", style = MaterialTheme.typography.labelMedium, color = DA.muted) },
                     )
                 }
@@ -109,9 +113,9 @@ private fun Summary(unlocked: Int, total: Int, level: Int, modifier: Modifier) {
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text("BADGES", style = Eyebrow)
-                Text("$unlocked of $total unlocked", style = MaterialTheme.typography.titleLarge)
-                Text("Level $level · every badge adds bonus XP", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                Text(stringResource(R.string.ach_badges_eyebrow), style = Eyebrow)
+                Text(stringResource(R.string.ach_of_unlocked, unlocked, total), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.ach_level_bonus, level), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
         }
     }
@@ -122,15 +126,15 @@ private fun BadgeCell(status: AchievementStatus, modifier: Modifier, onClick: ()
     val a = status.achievement
     Column(
         modifier.clip(RoundedCornerShape(18.dp))
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = a.title, onClick = onClick)
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = tr(a.title), onClick = onClick)
             .background(if (status.unlocked) DA.surface else DA.bg2)
             .padding(horizontal = 8.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Medallion(badgeIcon(a.icon), MedalStyles.forTier(a.tier), size = 72.dp, locked = !status.unlocked, contentDescription = a.title)
+        Medallion(badgeIcon(a.icon), MedalStyles.forTier(a.tier), size = 72.dp, locked = !status.unlocked, contentDescription = tr(a.title))
         Spacer(Modifier.height(8.dp))
         Text(
-            a.title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2,
+            tr(a.title), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2,
             overflow = TextOverflow.Ellipsis, color = if (status.unlocked) DA.text else DA.text2,
             modifier = Modifier.height(34.dp),
         )
@@ -163,17 +167,17 @@ private fun AchievementSheet(status: AchievementStatus, onDismiss: () -> Unit) {
         ) {
             Medallion(
                 badgeIcon(a.icon), MedalStyles.forTier(a.tier), size = 148.dp, locked = !status.unlocked,
-                shine = if (status.unlocked && speed > 0f) shine.value else -1f, contentDescription = a.title,
+                shine = if (status.unlocked && speed > 0f) shine.value else -1f, contentDescription = tr(a.title),
             )
             Spacer(Modifier.height(16.dp))
-            Text("${a.tier.label} · ${a.category.label}".uppercase(), style = Eyebrow)
+            Text("${tr(a.tier.label)} · ${tr(a.category.label)}".uppercase(), style = Eyebrow)
             Spacer(Modifier.height(4.dp))
-            Text(a.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text(tr(a.title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text(a.description, style = MaterialTheme.typography.bodyLarge, color = DA.text2, textAlign = TextAlign.Center)
+            Text(tr(a.description), style = MaterialTheme.typography.bodyLarge, color = DA.text2, textAlign = TextAlign.Center)
             Spacer(Modifier.height(18.dp))
             if (status.unlocked) {
-                Text("Unlocked ${formatUnlockDate(status.unlockedAt!!, long = true)}", style = MaterialTheme.typography.titleSmall, color = DA.volt)
+                Text(stringResource(R.string.ach_unlocked, formatUnlockDate(status.unlockedAt!!, long = true)), style = MaterialTheme.typography.titleSmall, color = DA.volt)
             } else {
                 ProgressBar(status.progress.fraction, color = MedalStyles.forTier(a.tier).glow)
                 Spacer(Modifier.height(8.dp))
@@ -181,7 +185,7 @@ private fun AchievementSheet(status: AchievementStatus, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             Box(Modifier.clip(RoundedCornerShape(50)).background(DA.volt.copy(alpha = 0.14f)).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                Text("+${a.tier.bonusXp} XP", style = MaterialTheme.typography.labelLarge, color = DA.volt)
+                Text(stringResource(R.string.ach_xp, a.tier.bonusXp), style = MaterialTheme.typography.labelLarge, color = DA.volt)
             }
         }
     }
@@ -190,12 +194,12 @@ private fun AchievementSheet(status: AchievementStatus, onDismiss: () -> Unit) {
 /** "3 / 7 days", "12.4 / 50 km", or "Not yet" for one-off badges. */
 private fun progressLabel(status: AchievementStatus, short: Boolean): String {
     val a = status.achievement
-    if (a.target <= 1.0 && a.unit.isEmpty()) return if (short) "Not yet" else "Not unlocked yet"
-    fun fmt(v: Double) = if (a.unit == "km" || a.unit == "h") String.format(Locale.US, if (v < 100) "%.1f" else "%.0f", v) else v.toInt().toString()
+    if (a.target <= 1.0 && a.unit.isEmpty()) return if (short) appString(R.string.ach_not_yet) else appString(R.string.ach_not_unlocked_yet)
+    fun fmt(v: Double) = if (a.unit == "km" || a.unit == "h") String.format(Locale.getDefault(), if (v < 100) "%.1f" else "%.0f", v) else v.toInt().toString()
     val value = minOf(status.progress.value, a.target)
-    return if (short) "${fmt(value)} / ${fmt(a.target)}" else "${fmt(value)} of ${fmt(a.target)} ${a.unit}"
+    return if (short) "${fmt(value)} / ${fmt(a.target)}" else appString(R.string.ach_progress, fmt(value), fmt(a.target), a.unit)
 }
 
 private fun formatUnlockDate(millis: Long, long: Boolean = false): String =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
-        .format(DateTimeFormatter.ofPattern(if (long) "d MMMM yyyy" else "d MMM yyyy"))
+        .format(com.dailyactive.ui.i18n.localDate(if (long) "d MMMM yyyy" else "d MMM yyyy"))

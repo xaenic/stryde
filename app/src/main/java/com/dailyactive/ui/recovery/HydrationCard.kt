@@ -1,5 +1,7 @@
 package com.dailyactive.ui.recovery
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -72,22 +74,22 @@ fun HydrationCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
                 hydrationProgress(data.todayMl, data.goalMl),
                 Modifier.size(width = 70.dp, height = 116.dp),
                 reached = reached,
-                description = "Water bottle, ${formatWater(data.todayMl)} of ${formatWater(data.goalMl)}",
+                description = stringResource(R.string.rec_bottle_a11y, formatWater(data.todayMl), formatWater(data.goalMl)),
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text("WATER", style = Eyebrow)
+                Text(stringResource(R.string.rec_water_eyebrow), style = Eyebrow)
                 Text(
                     formatWater(shown), style = MaterialTheme.typography.displaySmall,
                     color = if (reached) DA.volt else DA.text, modifier = Modifier.pop(data.todayMl),
                 )
-                Text("of ${formatWater(data.goalMl)} today", style = MaterialTheme.typography.labelLarge, color = DA.text2)
+                Text(stringResource(R.string.rec_of_goal_today, formatWater(data.goalMl)), style = MaterialTheme.typography.labelLarge, color = DA.text2)
                 Spacer(Modifier.height(2.dp))
                 Text(
                     when {
-                        reached -> "Goal reached. Nicely done."
-                        data.activeBonus -> "Includes +${formatWater(data.settings.activeExtraMl)} for today's activity"
-                        else -> "${formatWater(data.goalMl - data.todayMl)} to go"
+                        reached -> stringResource(R.string.rec_water_goal_reached)
+                        data.activeBonus -> stringResource(R.string.rec_includes_extra, formatWater(data.settings.activeExtraMl))
+                        else -> stringResource(R.string.well_to_go, formatWater(data.goalMl - data.todayMl))
                     },
                     style = MaterialTheme.typography.labelMedium, color = DA.muted,
                 )
@@ -95,8 +97,8 @@ fun HydrationCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuickAdd(Icons.Rounded.LocalDrink, "Glass", data.settings.glassMl, Modifier.weight(1f)) { add(data.settings.glassMl) }
-            QuickAdd(Icons.Rounded.WaterDrop, "Bottle", data.settings.bottleMl, Modifier.weight(1f)) { add(data.settings.bottleMl) }
+            QuickAdd(Icons.Rounded.LocalDrink, stringResource(R.string.rec_glass), data.settings.glassMl, Modifier.weight(1f)) { add(data.settings.glassMl) }
+            QuickAdd(Icons.Rounded.WaterDrop, stringResource(R.string.rec_bottle), data.settings.bottleMl, Modifier.weight(1f)) { add(data.settings.bottleMl) }
             FilledTonalButton(
                 { custom = true },
                 contentPadding = PaddingValues(horizontal = 12.dp),
@@ -104,7 +106,7 @@ fun HydrationCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
             ) {
                 Icon(Icons.Rounded.Add, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Custom")
+                Text(stringResource(R.string.rec_custom))
             }
         }
     }

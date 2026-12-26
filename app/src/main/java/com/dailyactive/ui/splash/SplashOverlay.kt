@@ -1,5 +1,8 @@
 package com.dailyactive.ui.splash
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
@@ -38,7 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.DADark
 import com.dailyactive.ui.theme.DAFonts
 import com.dailyactive.ui.theme.EnterEasing
 import com.dailyactive.ui.theme.LocalSpeed
@@ -98,7 +101,7 @@ private fun seg(t: Float, start: Float, length: Float, easing: Easing = LinearEa
 private class Spark(val angle: Float, val reach: Float, val size: Float, val delay: Float, val life: Float, val color: Color)
 
 private val sparks = Random(27).let { r ->
-    val colors = listOf(DA.sunrise, DA.volt, DA.ivory, DA.ember, VoltLight)
+    val colors = listOf(DADark.sunrise, DADark.volt, DADark.ivory, DADark.ember, VoltLight)
     List(26) { i ->
         Spark(
             angle = (i / 26f) * 2f * PI.toFloat() + r.nextFloat() * 0.3f,
@@ -155,7 +158,7 @@ fun SplashOverlay(onDone: () -> Unit) {
                 val ridgeMeasure = PathMeasure().apply { setPath(ridge, false) }
                 val ridgeTrace = Path()
                 val ringBrush = Brush.sweepGradient(
-                    0f to DA.volt, 0.5f to VoltLight, 1f to DA.volt, center = Center,
+                    0f to DADark.volt, 0.5f to VoltLight, 1f to DADark.volt, center = Center,
                 )
 
                 val wordStyle = TextStyle(
@@ -166,14 +169,14 @@ fun SplashOverlay(onDone: () -> Unit) {
                 val whole = measurer.measure(word, wordStyle)
                 val letters: List<TextLayoutResult?> = word.mapIndexed { i, c ->
                     if (c == ' ') null
-                    else measurer.measure(c.toString(), wordStyle.copy(color = if (c == '.') DA.volt else DA.ivory))
+                    else measurer.measure(c.toString(), wordStyle.copy(color = if (c == '.') DADark.volt else DADark.ivory))
                 }
                 val letterX = word.indices.map { whole.getBoundingBox(it).left - whole.size.width / 2f }
                 val tagline = measurer.measure(
-                    "MOVE EVERY DAY · 2027",
+                    appString(R.string.splash_tagline),
                     TextStyle(
                         fontFamily = DAFonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp,
-                        letterSpacing = 2.4.sp, color = DA.text2,
+                        letterSpacing = 2.4.sp, color = DADark.text2,
                     ),
                 )
                 val lift = 46.dp.toPx()
@@ -188,13 +191,13 @@ fun SplashOverlay(onDone: () -> Unit) {
                     val out = seg(t, OUT, 280f, MoveEasing)
                     val content = 1f - out
 
-                    drawRect(DA.bg)
+                    drawRect(DADark.bg)
 
                     // Glow behind the mark: warm at sunrise, cooling to volt as the ring closes.
                     val flare = seg(t, 120f, 160f) * (1f - seg(t, 280f, 700f, MoveEasing))
                     val breathe = 0.13f + 0.04f * sin(2f * PI.toFloat() * t / 1400f)
                     val glowAlpha = (breathe * seg(t, 0f, 360f) + 0.3f * flare) * content
-                    val glowColor = androidx.compose.ui.graphics.lerp(DA.sunrise, DA.volt, seg(t, 300f, 700f, Smooth))
+                    val glowColor = androidx.compose.ui.graphics.lerp(DADark.sunrise, DADark.volt, seg(t, 300f, 700f, Smooth))
                     val glowR = size.minDimension * (0.55f + 0.1f * flare)
                     drawCircle(
                         Brush.radialGradient(listOf(glowColor.copy(alpha = glowAlpha), Color.Transparent), pivot, glowR),
@@ -252,7 +255,7 @@ fun SplashOverlay(onDone: () -> Unit) {
                         val burstA = min(1f, b * 6f) * (1f - b) * 0.5f
                         drawCircle(
                             Brush.radialGradient(
-                                0f to DA.ivory.copy(alpha = burstA), 0.35f to DA.volt.copy(alpha = burstA * 0.6f),
+                                0f to DADark.ivory.copy(alpha = burstA), 0.35f to DADark.volt.copy(alpha = burstA * 0.6f),
                                 1f to Color.Transparent, center = pivot, radius = burstR,
                             ),
                             burstR, pivot,
@@ -274,7 +277,7 @@ private fun DrawScope.drawMark(t: Float, content: Float, ringBrush: Brush, ridge
         val dir = Offset(cos(a), sin(a))
         val from = Sun + dir * (SUN_R + 1.5f + 6f * rays)
         val to = Sun + dir * (SUN_R + 3.5f + 10f * rays)
-        drawLine(DA.sunrise.copy(alpha = (1f - rays) * content), from, to, strokeWidth = 1.4f * (1f - rays * 0.5f), cap = StrokeCap.Round)
+        drawLine(DADark.sunrise.copy(alpha = (1f - rays) * content), from, to, strokeWidth = 1.4f * (1f - rays * 0.5f), cap = StrokeCap.Round)
     }
 
     // Sparks: decelerate outward, fall a little and burn down.
@@ -299,7 +302,7 @@ private fun DrawScope.drawMark(t: Float, content: Float, ringBrush: Brush, ridge
         if (sweep < RING_SWEEP) {
             val a = Math.toRadians((RING_START + sweep).toDouble()).toFloat()
             val head = Center + Offset(cos(a), sin(a)) * RING_R
-            drawCircle(Brush.radialGradient(listOf(DA.ivory.copy(alpha = content), DA.volt.copy(alpha = 0f)), head, 5f), 5f, head)
+            drawCircle(Brush.radialGradient(listOf(DADark.ivory.copy(alpha = content), DADark.volt.copy(alpha = 0f)), head, 5f), 5f, head)
         }
     }
 
@@ -308,10 +311,10 @@ private fun DrawScope.drawMark(t: Float, content: Float, ringBrush: Brush, ridge
     if (r > 0f) {
         ridgeTrace.reset()
         ridgeMeasure.getSegment(0f, ridgeMeasure.length * r, ridgeTrace, true)
-        drawPath(ridgeTrace, DA.ivory, alpha = content, style = Stroke(width = 4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(ridgeTrace, DADark.ivory, alpha = content, style = Stroke(width = 4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         if (r < 1f) {
             val head = ridgeMeasure.getPosition(ridgeMeasure.length * r)
-            drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = content), DA.ivory.copy(alpha = 0f)), head, 4f), 4f, head)
+            drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = content), DADark.ivory.copy(alpha = 0f)), head, 4f), 4f, head)
         }
     }
 
@@ -319,9 +322,9 @@ private fun DrawScope.drawMark(t: Float, content: Float, ringBrush: Brush, ridge
     val anticipate = 0.5f - 0.06f * seg(t, 0f, 120f, Smooth)
     val rise = seg(t, 120f, 400f)
     val sunScale = anticipate + (1f - anticipate) * overshoot(2.4f).transform(rise)
-    drawCircle(DA.sunrise, SUN_R * sunScale, Sun, alpha = content)
+    drawCircle(DADark.sunrise, SUN_R * sunScale, Sun, alpha = content)
     val core = seg(t, 120f, 120f) * (1f - seg(t, 260f, 500f))
     if (core > 0f) drawCircle(
-        Brush.radialGradient(listOf(DA.ivory.copy(alpha = core * content), DA.sunrise.copy(alpha = 0f)), Sun, 10f), 10f, Sun,
+        Brush.radialGradient(listOf(DADark.ivory.copy(alpha = core * content), DADark.sunrise.copy(alpha = 0f)), Sun, 10f), 10f, Sun,
     )
 }

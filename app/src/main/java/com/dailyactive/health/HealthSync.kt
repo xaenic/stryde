@@ -1,5 +1,8 @@
 package com.dailyactive.health
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -243,7 +246,7 @@ class HealthSync(
         if (decision is ImportDecision.Skip) return false
 
         val workout = withTotals(client, record, bare, granted)
-        val allTypes = types.all.first()
+        val allTypes = types.stored.first()
         val resolved = resolveType(targetTypeFor(workout.exerciseKey), allTypes)
         resolved.toSave?.let { types.save(it) }
 
@@ -365,7 +368,7 @@ class HealthSync(
             deleteExported(client, orphan.recordId)
             links.delete(orphan)
         }
-        val typesById = types.all.first().associateBy { it.id }
+        val typesById = types.stored.first().associateBy { it.id }
         var count = 0
         while (true) {
             val batch = links.sessionsToExport(EXPORT_BATCH)
@@ -520,12 +523,12 @@ class HealthSync(
     }
 
     private fun friendlyError(e: Throwable): String = when (e) {
-        is SecurityException -> "Health Connect didn't allow the read. Check Stryde's permissions."
-        is java.io.IOException, is android.os.RemoteException -> "Health Connect didn't respond. Try again in a moment."
+        is SecurityException -> appString(R.string.health_err_permission)
+        is java.io.IOException, is android.os.RemoteException -> appString(R.string.health_err_timeout)
         is IllegalStateException -> if (e.message?.contains("quota", ignoreCase = true) == true) {
-            "Health Connect is busy (rate limit). Stryde will try again later."
-        } else "Sync stopped: ${e.message ?: "unknown error"}"
-        else -> "Sync stopped: ${e.message ?: e.javaClass.simpleName}"
+            appString(R.string.health_err_rate_limit)
+        } else appString(R.string.health_sync_stopped, e.message ?: "unknown error")
+        else -> appString(R.string.health_sync_stopped, e.message ?: e.javaClass.simpleName)
     }
 
     companion object {

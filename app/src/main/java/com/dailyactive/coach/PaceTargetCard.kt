@@ -1,5 +1,7 @@
 package com.dailyactive.coach
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,13 +36,13 @@ internal fun parseTarget(text: String, miles: Boolean): PaceTarget? {
 internal fun PaceTargetCard(enabled: Boolean, value: String, miles: Boolean, toggle: (Boolean) -> Unit, change: (String) -> Unit) {
     DACard(Modifier.fillMaxWidth().scaleUp("pace-target")) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CoachSwitch("Target pace", enabled, toggle)
+            CoachSwitch(stringResource(R.string.coach_target_pace), enabled, toggle)
             if (enabled) {
-                Text("Voice and vibration cues help you stay within 15 seconds of your target.", color = DA.text2)
+                Text(stringResource(R.string.coach_pace_body), color = DA.text2)
                 OutlinedTextField(
                     value, change,
-                    label = { Text(if (miles) "Minutes per mile" else "Minutes per kilometer") },
-                    supportingText = { Text("Use minutes:seconds, for example 6:00.") },
+                    label = { Text(if (miles) stringResource(R.string.coach_minutes_per_mile) else stringResource(R.string.coach_minutes_per_kilometer)) },
+                    supportingText = { Text(stringResource(R.string.coach_pace_format_hint)) },
                     isError = parseTarget(value, miles) == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
@@ -55,17 +57,17 @@ internal fun LivePaceBand(track: LiveTrack) {
     val target = track.targetPace ?: return
     val band = trackPaceBand(track)
     val (status, color) = when (band) {
-        PaceBand.WAITING -> "Waiting for live pace" to DA.text2
-        PaceBand.FAST -> "Too fast" to DA.sunrise
-        PaceBand.ON_TARGET -> "On target" to DA.good
-        PaceBand.SLOW -> "Too slow" to DA.sky
+        PaceBand.WAITING -> stringResource(R.string.coach_waiting_for_pace) to DA.text2
+        PaceBand.FAST -> stringResource(R.string.coach_too_fast) to DA.sunrise
+        PaceBand.ON_TARGET -> stringResource(R.string.coach_on_target) to DA.good
+        PaceBand.SLOW -> stringResource(R.string.coach_too_slow) to DA.sky
     }
     val low = target.seconds - target.tolerance
     val high = target.seconds + target.tolerance
     val unit = if (target.miles) "mi" else "km"
     DACard(Modifier.fillMaxWidth().scaleUp("pace-band")) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Pace band", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.coach_pace_band), style = MaterialTheme.typography.titleMedium)
             Text("${paceLabel(low)}–${paceLabel(high)} / $unit", color = DA.text2)
             Text(status, Modifier.pop(band), color = color)
             val pace = paceSeconds(track.stats.currentSpeed, target.miles)

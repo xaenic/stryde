@@ -1,5 +1,7 @@
 package com.dailyactive.ui.session
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
@@ -156,7 +158,7 @@ fun PhotoViewer(state: PhotoViewerState) {
                 { close() },
                 colors = IconButtonDefaults.iconButtonColors(containerColor = DA.surface2.copy(alpha = 0.7f)),
                 modifier = Modifier.clip(CircleShape),
-            ) { Icon(Icons.Rounded.Close, "Close photos") }
+            ) { Icon(Icons.Rounded.Close, stringResource(R.string.session_close_photos)) }
             Box(Modifier.weight(1f))
             if (opened.paths.size > 1) {
                 Text(
@@ -251,6 +253,6 @@ private fun ZoomableImage(path: String, onZoomed: (Boolean) -> Unit, onTap: () -
                 translationY = offset.y
             },
     ) {
-        AsyncImage(File(path), contentDescription = "Photo", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+        AsyncImage(File(path), contentDescription = stringResource(R.string.log_photo), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
     }
 }

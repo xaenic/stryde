@@ -21,7 +21,7 @@ class Backup(private val graph: AppGraph) {
         val snapshot = graph.db.withTransaction {
             BackupData(
                 sessions = graph.sessions.all.first().map { it.session },
-                activityTypes = graph.types.all.first(),
+                activityTypes = graph.types.stored.first(),
                 settings = settings,
             )
         }

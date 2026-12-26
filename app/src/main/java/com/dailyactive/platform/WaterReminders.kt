@@ -1,5 +1,7 @@
 package com.dailyactive.platform
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -114,10 +116,10 @@ object WaterReminders {
             Intent(context, WaterQuickAddReceiver::class.java).setAction(ACTION_ADD),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val body = "${formatWater(drank)} of ${formatWater(goal)} so far. A glass now keeps you on track."
+        val body = appString(R.string.water_reminder_body, formatWater(drank), formatWater(goal))
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_log_activity)
-            .setContentTitle("Time for some water")
+            .setContentTitle(appString(R.string.water_reminder_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(open)

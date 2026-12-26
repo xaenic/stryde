@@ -1,5 +1,8 @@
 package com.dailyactive.health
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -76,23 +79,23 @@ object HealthConnect {
     fun permissions(context: Context): List<HcPermission> {
         val client = client(context)
         return buildList {
-            add(HcPermission(READ_EXERCISE, "Workouts", required = true))
-            add(HcPermission(READ_DISTANCE, "Distance"))
-            add(HcPermission(READ_CALORIES, "Active calories"))
-            add(HcPermission(READ_ELEVATION, "Elevation gained"))
-            add(HcPermission(READ_HEART_RATE, "Heart rate"))
-            add(HcPermission(READ_RESTING_HR, "Resting heart rate"))
-            add(HcPermission(READ_STEPS, "Steps"))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) add(HcPermission(READ_EXERCISE_ROUTES, "Workout routes"))
+            add(HcPermission(READ_EXERCISE, appString(R.string.health_workouts), required = true))
+            add(HcPermission(READ_DISTANCE, appString(R.string.home_distance)))
+            add(HcPermission(READ_CALORIES, appString(R.string.health_active_calories)))
+            add(HcPermission(READ_ELEVATION, appString(R.string.health_elevation_gained)))
+            add(HcPermission(READ_HEART_RATE, appString(R.string.health_heart_rate)))
+            add(HcPermission(READ_RESTING_HR, appString(R.string.health_resting_heart_rate)))
+            add(HcPermission(READ_STEPS, appString(R.string.health_steps)))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) add(HcPermission(READ_EXERCISE_ROUTES, appString(R.string.health_workout_routes)))
             if (client != null && feature(client, HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND)) {
-                add(HcPermission(READ_BACKGROUND, "Sync in the background"))
+                add(HcPermission(READ_BACKGROUND, appString(R.string.health_sync_in_the_background)))
             }
             if (client != null && feature(client, HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)) {
-                add(HcPermission(READ_HISTORY, "Workouts older than 30 days"))
+                add(HcPermission(READ_HISTORY, appString(R.string.health_older_workouts)))
             }
-            add(HcPermission(WRITE_EXERCISE, "Workouts", write = true))
-            add(HcPermission(WRITE_DISTANCE, "Distance", write = true))
-            add(HcPermission(WRITE_CALORIES, "Active calories", write = true))
+            add(HcPermission(WRITE_EXERCISE, appString(R.string.health_workouts), write = true))
+            add(HcPermission(WRITE_DISTANCE, appString(R.string.home_distance), write = true))
+            add(HcPermission(WRITE_CALORIES, appString(R.string.health_active_calories), write = true))
         }
     }
 

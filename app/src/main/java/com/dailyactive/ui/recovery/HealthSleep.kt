@@ -1,5 +1,8 @@
 package com.dailyactive.ui.recovery
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -113,13 +116,13 @@ fun HealthSleepCard(modifier: Modifier = Modifier) {
             Icon(Icons.Rounded.Favorite, null, tint = DA.sunrise, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("HEALTH CONNECT", style = Eyebrow)
+                Text(stringResource(R.string.rec_health_connect_eyebrow), style = Eyebrow)
                 Text(
                     when {
-                        state == HcSleepState.NeedsPermission -> "Read the sleep your watch or other apps record."
-                        imported == null -> "Sleep is read from Health Connect."
-                        imported == 0 -> "Sleep is up to date with Health Connect."
-                        else -> "Added $imported ${if (imported == 1) "night" else "nights"} from Health Connect."
+                        state == HcSleepState.NeedsPermission -> stringResource(R.string.rec_hc_sleep_intro)
+                        imported == null -> stringResource(R.string.rec_hc_sleep_reading)
+                        imported == 0 -> stringResource(R.string.rec_hc_sleep_current)
+                        else -> pluralStringResource(R.plurals.rec_hc_nights_added, imported ?: 0, imported ?: 0)
                     },
                     style = MaterialTheme.typography.bodySmall, color = DA.text2,
                 )
@@ -130,7 +133,7 @@ fun HealthSleepCard(modifier: Modifier = Modifier) {
             Button(
                 { launcher.launch(setOf(READ_SLEEP)) },
                 colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
-            ) { Text("Read sleep") }
+            ) { Text(stringResource(R.string.rec_read_sleep)) }
         }
     }
 }

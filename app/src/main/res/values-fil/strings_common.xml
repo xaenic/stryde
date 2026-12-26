@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_apply">Ilapat</string>
+    <string name="action_cancel">Kanselahin</string>
+    <string name="action_less">Bawasan</string>
+    <string name="action_more">Higit pa</string>
+    <string name="tab_today">Ngayon</string>
+    <string name="tab_history">Kasaysayan</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_settings">Settings</string>
+    <string name="action_back">Bumalik</string>
+    <string name="action_delete">Burahin</string>
+    <string name="action_edit">I-edit</string>
+    <string name="action_save">I-save</string>
+    <string name="action_undo">I-undo</string>
+    <string name="action_rename">Palitan ang pangalan</string>
+    <string name="action_skip">Laktawan</string>
+    <string name="action_next">Susunod</string>
+    <string name="action_continue">Magpatuloy</string>
+    <string name="action_open">Buksan</string>
+    <string name="action_discard">Itapon</string>
+    <string name="action_start">Simulan</string>
+    <string name="action_pause">I-pause</string>
+    <string name="action_resume">Ituloy</string>
+    <string name="action_later">Mamaya</string>
+    <string name="action_retry">Subukan ulit</string>
+    <string name="action_remove">Alisin</string>
+    <string name="action_not_now">Hindi muna</string>
+    <string name="action_close">Isara</string>
+    <string name="action_share">Ibahagi</string>
+    <string name="action_stop">Ihinto</string>
+    <string name="action_ok">OK</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zepp_watches">Mga relo</string>
+    <string name="zepp_zepp_watch">Zepp na relo</string>
+    <string name="zepp_watch_body">Amazfit Bip 6 at iba pang Zepp OS na relo na may Stryde mini-app</string>
+    <string name="zepp_pairing_code">PAIRING CODE</string>
+    <string name="zepp_step1">1. I-install ang Stryde sa iyong relo mula sa Zepp app.\n</string>
+    <string name="zepp_step2">2. Sa Zepp app, buksan ang iyong relo → Stryde → Settings at ilagay ang code na ito.\n</string>
+    <string name="zepp_step3">3. Buksan ang Stryde sa relo. Nagsi-sync ito tuwing bukas ang Stryde sa teleponong ito.</string>
+    <string name="zepp_new_code">Bagong code</string>
+    <string name="zepp_listening">Nakikinig sa teleponong ito lang (port %1$s)</string>
+    <string name="zepp_port_in_use">Ginagamit ng ibang app ang port %1$s. I-off at i-on ulit ang switch</string>
+    <string name="zepp_starting">Sinisimulan…</string>
+    <string name="zepp_never_synced">Wala pang relong nag-sync.</string>
+    <string name="zepp_last_sync">Huling sync %1$s%2$s</string>
+    <string name="trk_allow_precise">Payagan ang eksaktong lokasyon para simulan ang tracking.</string>
+    <string name="trk_check_location">Buksan ang Stryde at suriin ang access sa eksaktong lokasyon para simulan ang tracking.</string>
+    <string name="trk_storage_failed">Hindi maihanda ang storage para sa GPS session na ito.</string>
+    <string name="trk_location_unavailable">Hindi available ang lokasyon. Suriin ang access sa lokasyon at subukan ulit.</string>
+    <string name="trk_save_failed">Hindi ma-save ang session. Pindutin nang matagal ang Ihinto para subukan ulit.</string>
+    <string name="trk_points_waiting">May mga track point na naghihintay ma-save.</string>
+    <string name="trk_auto_paused">Naka-auto-pause</string>
+    <string name="trk_looking_for_gps">Hinahanap ang GPS</string>
+    <string name="trk_tracking">Nagta-track</string>
+    <string name="trk_saved">Na-save ang %1$s</string>
+    <string name="trk_saved_body">I-tap para magdagdag ng notes at larawan.</string>
+    <string name="trk_open_to_start">Buksan ang Stryde para simulan ang tracking.</string>
+    <string name="rem_daily_reminder">Araw-araw na paalala</string>
+    <string name="rem_streak_at_risk">Nanganganib ang streak</string>
+    <string name="rem_daily_title">Maglaan ng oras para gumalaw ngayon</string>
+    <string name="rem_daily_body">Buksan ang Stryde para itala ang iyong aktibidad.</string>
+    <string name="rem_streak_body">Matatapos ang %1$s-araw mong streak pagsapit ng hatinggabi 🔥</string>
+    <string name="widget_min_today">%1$s min ngayon</string>
+    <string name="widget_log">+ Itala</string>
+    <string name="widget_weekly_a11y">Lingguhang layunin: %1$s sa %2$s aktibong araw</string>
+    <string name="widget_days_this_week">%1$s/%2$s araw ngayong linggo</string>
+    <string name="water_reminder_body">%1$s sa %2$s sa ngayon. Isang baso ngayon para manatili sa tamang landas.</string>
+    <string name="water_reminder_title">Oras nang uminom ng tubig</string>
+    <string name="splash_tagline">GUMALAW ARAW-ARAW · 2027</string>
+    <plurals name="zepp_last_import">
+        <item quantity="one">\u0020· huling import: %1$s workout</item>
+        <item quantity="other">\u0020· huling import: %1$s na workout</item>
+    </plurals>
+</resources>

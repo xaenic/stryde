@@ -1,5 +1,8 @@
 package com.dailyactive.ui.social
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +41,7 @@ fun CloudSettings(nav: Nav) {
     val account by cloud.account.collectAsStateWithLifecycle()
     val status by cloud.status.collectAsStateWithLifecycle()
     DACard(Modifier.fillMaxWidth().scaleUp("cloud-settings"), onClick = { nav.to(Routes.Cloud()) }) {
-        Text("Cloud & friends", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.social_cloud_friends), style = MaterialTheme.typography.titleMedium)
         Text(cloudStatus(account != null, status), color = DA.muted, style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -56,8 +59,8 @@ fun SessionCloudSharing(session: Session?) {
     DACard(Modifier.fillMaxWidth().scaleUp("sharing-${session.id}")) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Share with friends", style = MaterialTheme.typography.titleSmall)
-                Text("Count this activity in your shared summaries.", color = DA.muted, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.social_share_with_friends), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.social_share_activity_body), color = DA.muted, style = MaterialTheme.typography.bodySmall)
             }
             Switch(
                 checked = share != 0L,
@@ -85,11 +88,11 @@ fun SessionCloudSharing(session: Session?) {
 }
 
 internal fun cloudStatus(signedIn: Boolean, status: SyncStatus): String = if (!signedIn) {
-    "Optional backup and social features"
+    appString(R.string.social_cloud_body)
 } else when (status) {
-    SyncStatus.Waiting -> "Waiting to sync when online"
-    SyncStatus.Syncing -> "Syncing…"
-    SyncStatus.Retry -> "Sync delayed · Stryde will retry"
-    is SyncStatus.UpToDate -> "Last synced " + DateTimeFormatter.ofPattern("MMM d, HH:mm")
-        .withZone(ZoneId.systemDefault()).format(status.at)
+    SyncStatus.Waiting -> appString(R.string.social_waiting)
+    SyncStatus.Syncing -> appString(R.string.social_syncing)
+    SyncStatus.Retry -> appString(R.string.social_sync_delayed)
+    is SyncStatus.UpToDate -> appString(R.string.social_last_synced, com.dailyactive.ui.i18n.localDate("MMM d, HH:mm")
+        .withZone(ZoneId.systemDefault()).format(status.at))
 }

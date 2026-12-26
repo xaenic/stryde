@@ -1,5 +1,7 @@
 package com.dailyactive.ui.settings
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,43 +71,45 @@ fun SettingsScreen(nav: Nav) {
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = BottomBarClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text("Settings", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.slideUp("settings-title")) }
+        item { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.slideUp("settings-title")) }
         if (cloudConfig != null) item("cloud") { com.dailyactive.ui.social.CloudSettings(nav) }
 
         item {
-            Group("You", Modifier.scaleUp("g-you")) {
+            Group(stringResource(R.string.settings_you), Modifier.scaleUp("g-you")) {
                 // Local copy while typing, so the DataStore round trip never moves the cursor.
                 var name by remember(state.loaded) { mutableStateOf(s.name) }
                 OutlinedTextField(
-                    name, { v -> name = v; update { it.copy(name = v) } }, label = { Text("Your name") },
+                    name, { v -> name = v; update { it.copy(name = v) } }, label = { Text(stringResource(R.string.settings_your_name)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(12.dp))
-                Text("Distance units", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.settings_distance_units), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(false to "Kilometres", true to "Miles").forEachIndexed { i, (miles, label) ->
+                    listOf(false to stringResource(R.string.settings_kilometres), true to stringResource(R.string.settings_miles)).forEachIndexed { i, (miles, label) ->
                         SegmentedButton(s.useMiles == miles, { update { it.copy(useMiles = miles) } }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
                     }
                 }
             }
         }
 
+        item("appearance") { com.dailyactive.ui.appearance.AppearanceSettings(s, Modifier.scaleUp("g-appearance")) }
+
         item {
-            Group("Goals", Modifier.scaleUp("g-goals")) {
-                Stepper("Active day", "${s.activeDayMinutes} min", { update { it.copy(activeDayMinutes = (it.activeDayMinutes - 5).coerceAtLeast(5)) } }) {
+            Group(stringResource(R.string.settings_goals), Modifier.scaleUp("g-goals")) {
+                Stepper(stringResource(R.string.settings_active_day), stringResource(R.string.settings_minutes_value, s.activeDayMinutes), { update { it.copy(activeDayMinutes = (it.activeDayMinutes - 5).coerceAtLeast(5)) } }) {
                     update { it.copy(activeDayMinutes = (it.activeDayMinutes + 5).coerceAtMost(240)) }
                 }
-                Stepper("Active days per week", "${s.weeklyGoalDays}", { update { it.copy(weeklyGoalDays = (it.weeklyGoalDays - 1).coerceAtLeast(1)) } }) {
+                Stepper(stringResource(R.string.settings_active_days_per_week), "${s.weeklyGoalDays}", { update { it.copy(weeklyGoalDays = (it.weeklyGoalDays - 1).coerceAtLeast(1)) } }) {
                     update { it.copy(weeklyGoalDays = (it.weeklyGoalDays + 1).coerceAtMost(7)) }
                 }
-                Stepper("Minutes per week", "${s.weeklyGoalMinutes}", { update { it.copy(weeklyGoalMinutes = (it.weeklyGoalMinutes - 15).coerceAtLeast(15)) } }) {
+                Stepper(stringResource(R.string.settings_minutes_per_week), "${s.weeklyGoalMinutes}", { update { it.copy(weeklyGoalMinutes = (it.weeklyGoalMinutes - 15).coerceAtLeast(15)) } }) {
                     update { it.copy(weeklyGoalMinutes = (it.weeklyGoalMinutes + 15).coerceAtMost(2000)) }
                 }
-                Stepper("${s.goalYear} active days", "${s.yearGoalDays}", { update { it.copy(yearGoalDays = (it.yearGoalDays - 10).coerceAtLeast(10)) } }) {
+                Stepper(stringResource(R.string.settings_active_days, s.goalYear), "${s.yearGoalDays}", { update { it.copy(yearGoalDays = (it.yearGoalDays - 10).coerceAtLeast(10)) } }) {
                     update { it.copy(yearGoalDays = (it.yearGoalDays + 10).coerceAtMost(366)) }
                 }
-                Stepper("${s.goalYear} distance", "${s.yearGoalKm} km", { update { it.copy(yearGoalKm = (it.yearGoalKm - 50).coerceAtLeast(50)) } }) {
+                Stepper(stringResource(R.string.settings_distance, s.goalYear), stringResource(R.string.settings_km, s.yearGoalKm), { update { it.copy(yearGoalKm = (it.yearGoalKm - 50).coerceAtLeast(50)) } }) {
                     update { it.copy(yearGoalKm = (it.yearGoalKm + 50).coerceAtMost(20000)) }
                 }
             }
@@ -115,14 +119,14 @@ fun SettingsScreen(nav: Nav) {
         item { WeeklyPlanGroup(Modifier.scaleUp("g-plan")) }
 
         item {
-            Group("Activities", Modifier.scaleUp("g-types")) {
+            Group(stringResource(R.string.settings_activities), Modifier.scaleUp("g-types")) {
                 state.types.forEach { type ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         ActivityBadge(type, size = 36.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(type.name, style = MaterialTheme.typography.titleSmall)
-                            if (!type.countsAsActive) Text("Logged, not counted toward streaks", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                            if (!type.countsAsActive) Text(stringResource(R.string.settings_logged_not_counted_toward_streaks), style = MaterialTheme.typography.bodySmall, color = DA.muted)
                         }
                         Switch(
                             type.enabled, { on -> haptics.toggle(on); scope.launch { graph.types.save(type.copy(enabled = on)) } },
@@ -130,15 +134,15 @@ fun SettingsScreen(nav: Nav) {
                         )
                     }
                 }
-                TextButton({ nav.activityTypes() }, modifier = Modifier.fillMaxWidth()) { Text("Edit activity types", color = DA.volt) }
+                TextButton({ nav.activityTypes() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_edit_activity_types), color = DA.volt) }
             }
         }
 
         item {
-            Group("Motion", Modifier.scaleUp("g-motion")) {
-                Text("Animation speed", style = MaterialTheme.typography.titleSmall)
+            Group(stringResource(R.string.settings_motion), Modifier.scaleUp("g-motion")) {
+                Text(stringResource(R.string.settings_animation_speed), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
-                val options = listOf(0f to "Off", 0.5f to "Fast", 1f to "Normal", 1.5f to "Relaxed")
+                val options = listOf(0f to stringResource(R.string.settings_off), 0.5f to stringResource(R.string.settings_fast), 1f to stringResource(R.string.settings_normal), 1.5f to stringResource(R.string.settings_relaxed))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     options.forEachIndexed { i, (v, label) ->
                         SegmentedButton(s.animationSpeed == v, { update { it.copy(animationSpeed = v) } }, SegmentedButtonDefaults.itemShape(i, options.size)) { Text(label) }
@@ -155,7 +159,7 @@ fun SettingsScreen(nav: Nav) {
         item("watches") { com.dailyactive.zepp.WatchesSettings(Modifier.scaleUp("g-watches")) }
         item("health") { com.dailyactive.ui.health.HealthConnectSettings(nav, Modifier.scaleUp("g-health")) }
         item("garage") { com.dailyactive.ui.garage.GarageSettingsEntry(nav, Modifier.scaleUp("g-garage")) }
-        item("about") { Group("About", Modifier.scaleUp("g-about")) { com.dailyactive.ui.update.AboutUpdatesContent() } }
+        item("about") { Group(stringResource(R.string.settings_about), Modifier.scaleUp("g-about")) { com.dailyactive.ui.update.AboutUpdatesContent() } }
     }
 }
 
@@ -173,8 +177,8 @@ fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Uni
     val haptics = rememberHaptics()
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        FilledTonalIconButton({ haptics.tick(); onMinus() }) { Icon(Icons.Rounded.Remove, "Less") }
+        FilledTonalIconButton({ haptics.tick(); onMinus() }) { Icon(Icons.Rounded.Remove, stringResource(R.string.action_less)) }
         Text(value, style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(72.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        FilledTonalIconButton({ haptics.tick(); onPlus() }) { Icon(Icons.Rounded.Add, "More") }
+        FilledTonalIconButton({ haptics.tick(); onPlus() }) { Icon(Icons.Rounded.Add, stringResource(R.string.action_more)) }
     }
 }

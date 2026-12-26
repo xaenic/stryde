@@ -20,7 +20,7 @@ fun formatDuration(seconds: Int): String {
 fun formatDistance(meters: Double, miles: Boolean): String {
     val value = if (miles) meters / METERS_PER_MILE else meters / 1000.0
     val unit = if (miles) "mi" else "km"
-    val text = if (value < 10) String.format(Locale.US, "%.1f", value) else String.format(Locale.US, "%.0f", value)
+    val text = if (value < 10) String.format(Locale.getDefault(), "%.1f", value) else String.format(Locale.getDefault(), "%.0f", value)
     return "$text $unit"
 }
 

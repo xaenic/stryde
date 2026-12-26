@@ -1,5 +1,7 @@
 package com.dailyactive.ui.share
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -36,7 +38,7 @@ import com.dailyactive.domain.activeMinutesByDay
 import com.dailyactive.domain.currentStreak
 import com.dailyactive.domain.formatDistance
 import com.dailyactive.domain.formatDuration
-import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.DADark
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -50,7 +52,7 @@ import kotlinx.coroutines.withContext
 suspend fun shareSessionCard(context: Context, sessionId: Long) {
     val graph = (context.applicationContext as DailyActiveApp).graph
     val file = withContext(Dispatchers.IO) {
-        val session = checkNotNull(graph.sessions.get(sessionId)?.session) { "Session unavailable" }
+        val session = checkNotNull(graph.sessions.get(sessionId)?.session) { appString(R.string.share_session_unavailable) }
         val types = graph.types.all.first().associateBy { it.id }
         val settings = graph.settings.settings.first()
         val minutes = activeMinutesByDay(graph.sessions.all.first().map { it.session }, types)
@@ -64,7 +66,7 @@ suspend fun shareSessionCard(context: Context, sessionId: Long) {
             image.recycle()
         }
     }
-    withContext(Dispatchers.Main) { shareFile(context, file, "image/png", "Share activity card") }
+    withContext(Dispatchers.Main) { shareFile(context, file, "image/png", appString(R.string.share_share_activity_card)) }
 }
 
 @Composable
@@ -82,17 +84,17 @@ fun ShareSessionButton(sessionId: Long) {
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
-                    Toast.makeText(context, "Couldn’t share this activity.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, appString(R.string.share_failed), Toast.LENGTH_SHORT).show()
                 } finally {
                     sharing = false
                 }
             }
         },
-    ) { Icon(Icons.Rounded.Share, "Share activity card") }
+    ) { Icon(Icons.Rounded.Share, stringResource(R.string.share_share_activity_card)) }
 }
 
 private fun renderCard(context: Context, session: Session, type: ActivityType?, streak: Int, miles: Boolean): Bitmap {
-    val accent = type?.let { Color(it.color.toInt()) } ?: DA.volt
+    val accent = type?.let { Color(it.color.toInt()) } ?: DADark.volt
     val bitmap = Bitmap.createBitmap(1080, 1350, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val padding = 74f
@@ -101,10 +103,10 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
     val body = ResourcesCompat.getFont(context, R.font.jakarta_600) ?: Typeface.DEFAULT
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    canvas.drawColor(DA.bg.toArgb())
+    canvas.drawColor(DADark.bg.toArgb())
     paint.shader = LinearGradient(
         80f, 40f, 980f, 1150f,
-        intArrayOf(lerp(DA.bg2, accent, .62f).toArgb(), lerp(DA.bg, accent, .14f).toArgb(), DA.bg.toArgb()),
+        intArrayOf(lerp(DADark.bg2, accent, .62f).toArgb(), lerp(DADark.bg, accent, .14f).toArgb(), DADark.bg.toArgb()),
         floatArrayOf(0f, .46f, 1f), Shader.TileMode.CLAMP,
     )
     canvas.drawRoundRect(26f, 26f, 1054f, 1324f, 62f, 62f, paint)
@@ -112,7 +114,7 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
 
     paint.style = Paint.Style.STROKE
     paint.strokeWidth = 2f
-    paint.color = DA.text.copy(alpha = .12f).toArgb()
+    paint.color = DADark.text.copy(alpha = .12f).toArgb()
     canvas.save()
     canvas.clipRect(60f, 170f, 1018f, 520f)
     for (radius in listOf(136f, 171f, 207f, 244f)) {
@@ -120,30 +122,30 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
     }
     canvas.restore()
     paint.style = Paint.Style.FILL
-    paint.color = DA.volt.toArgb()
+    paint.color = DADark.volt.toArgb()
     canvas.drawRoundRect(padding, 76f, 110f, 112f, 12f, 12f, paint)
 
-    canvas.cardText("STRYDE", 130f, 73f, 450, 30f, display, DA.text)
-    canvas.cardText(type?.name ?: session.typeId, padding, 292f, width, 98f, display, DA.text, 2)
+    canvas.cardText("STRYDE", 130f, 73f, 450, 30f, display, DADark.text)
+    canvas.cardText(type?.name ?: session.typeId, padding, 292f, width, 98f, display, DADark.text, 2)
     val date = LocalDate.ofEpochDay(session.epochDay).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
-    canvas.cardText(date, padding, 545f, width, 36f, body, DA.text)
+    canvas.cardText(date, padding, 545f, width, 36f, body, DADark.text)
     if (session.place.isNotBlank()) {
-        canvas.cardText(session.place, padding, 603f, width, 34f, body, DA.text2, 2)
+        canvas.cardText(session.place, padding, 603f, width, 34f, body, DADark.text2, 2)
     }
 
-    paint.color = DA.text.copy(alpha = .11f).toArgb()
+    paint.color = DADark.text.copy(alpha = .11f).toArgb()
     canvas.drawRect(padding, 745f, 1006f, 747f, paint)
-    canvas.cardText("DURATION", padding, 790f, width, 27f, body, DA.text2)
-    canvas.cardText(formatDuration(session.durationSec), padding, 828f, width, 78f, display, DA.text)
+    canvas.cardText(appString(R.string.share_duration), padding, 790f, width, 27f, body, DADark.text2)
+    canvas.cardText(formatDuration(session.durationSec), padding, 828f, width, 78f, display, DADark.text)
 
     session.distanceM?.let {
-        canvas.cardText("DISTANCE", padding, 946f, width, 27f, body, DA.text2)
-        canvas.cardText(formatDistance(it, miles), padding, 984f, width, 78f, display, DA.text)
+        canvas.cardText(appString(R.string.share_distance), padding, 946f, width, 27f, body, DADark.text2)
+        canvas.cardText(formatDistance(it, miles), padding, 984f, width, 78f, display, DADark.text)
     }
 
-    paint.color = DA.volt.toArgb()
+    paint.color = DADark.volt.toArgb()
     canvas.drawRoundRect(padding, 1170f, 1006f, 1260f, 28f, 28f, paint)
-    canvas.cardText("🔥  $streak-day streak", 104f, 1191f, 870, 40f, display, DA.voltInk)
+    canvas.cardText(appString(R.string.share_streak, streak), 104f, 1191f, 870, 40f, display, DADark.voltInk)
     return bitmap
 }
 

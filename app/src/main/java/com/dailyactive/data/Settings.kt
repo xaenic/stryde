@@ -34,6 +34,10 @@ data class AppSettings(
     val onboardingDone: Boolean = false,
     val stepGoal: Int = 8_000,
     val hapticsEnabled: Boolean = true,
+    /** Settings → Appearance: a ThemeMode id ("dark", "amoled", "light", "system"). */
+    val theme: String = "dark",
+    /** An Accent id; volt is the brand colour. */
+    val accent: String = "volt",
 )
 
 private val Context.store by preferencesDataStore("settings")
@@ -56,6 +60,8 @@ class SettingsRepository(private val context: Context) {
         val onboardingDone = booleanPreferencesKey("onboarding_done")
         val stepGoal = intPreferencesKey("step_goal")
         val haptics = booleanPreferencesKey("haptics_enabled")
+        val theme = stringPreferencesKey("theme")
+        val accent = stringPreferencesKey("accent")
     }
 
     val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
@@ -78,6 +84,8 @@ class SettingsRepository(private val context: Context) {
             onboardingDone = this[K.onboardingDone] ?: d.onboardingDone,
             stepGoal = this[K.stepGoal] ?: d.stepGoal,
             hapticsEnabled = this[K.haptics] ?: d.hapticsEnabled,
+            theme = this[K.theme] ?: d.theme,
+            accent = this[K.accent] ?: d.accent,
         )
     }
 
@@ -100,6 +108,8 @@ class SettingsRepository(private val context: Context) {
             p[K.onboardingDone] = s.onboardingDone
             p[K.stepGoal] = s.stepGoal
             p[K.haptics] = s.hapticsEnabled
+            p[K.theme] = s.theme
+            p[K.accent] = s.accent
         }
     }
 }

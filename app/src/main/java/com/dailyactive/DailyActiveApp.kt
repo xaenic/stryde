@@ -23,7 +23,7 @@ class AppGraph(app: Application) {
     )
     val db = AppDatabase.build(app)
     val photos = PhotoStore(app)
-    val types = ActivityTypeRepository(db)
+    val types = ActivityTypeRepository(db, { id -> com.dailyactive.ui.i18n.builtInTypeName(app, id) }, com.dailyactive.platform.AppLanguage.changes)
     val sessions = SessionRepository(db, photos)
     val settings = SettingsRepository(app)
     val templates = TemplateRepository(db)
@@ -42,6 +42,16 @@ class AppGraph(app: Application) {
 class DailyActiveApp : Application() {
     lateinit var graph: AppGraph
         private set
+
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(com.dailyactive.platform.AppLanguage.wrap(base))
+        com.dailyactive.ui.i18n.AppStrings.install(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        com.dailyactive.platform.AppLanguage.notifyChanged()
+    }
 
     override fun onCreate() {
         super.onCreate()

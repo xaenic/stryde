@@ -1,5 +1,7 @@
 package com.dailyactive.ui.track
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -61,17 +63,17 @@ fun RouteCard(
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         DACard(Modifier.fillMaxWidth().scaleUp("track-route-$sessionId")) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Route", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.track_route), style = MaterialTheme.typography.titleLarge)
                 SessionMap(points, Modifier.fillMaxWidth().height(220.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    onFullScreen?.let { open -> TextButton(open) { Text("Full-screen map") } }
+                    onFullScreen?.let { open -> TextButton(open) { Text(stringResource(R.string.track_full_screen_map)) } }
                     actions(points)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Start · End", style = MaterialTheme.typography.labelMedium, color = DA.text2)
+                    Text(stringResource(R.string.track_start_end), style = MaterialTheme.typography.labelMedium, color = DA.text2)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Slow", style = MaterialTheme.typography.labelMedium, color = DA.sky)
-                        Text("Fast", style = MaterialTheme.typography.labelMedium, color = DA.sunrise)
+                        Text(stringResource(R.string.track_slow), style = MaterialTheme.typography.labelMedium, color = DA.sky)
+                        Text(stringResource(R.string.settings_fast), style = MaterialTheme.typography.labelMedium, color = DA.sunrise)
                     }
                 }
             }
@@ -140,10 +142,10 @@ private fun SplitsAndElevation(points: List<TrackPoint>, miles: Boolean, session
     DACard(Modifier.fillMaxWidth().scaleUp("track-splits-$sessionId")) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (splits.isNotEmpty()) {
-                Text("Splits", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.track_splits), style = MaterialTheme.typography.titleLarge)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(distanceUnit(miles).uppercase(), style = Eyebrow)
-                    Text("PACE", style = Eyebrow)
+                    Text(stringResource(R.string.track_pace_eyebrow), style = Eyebrow)
                 }
                 splits.forEachIndexed { index, split ->
                     val best = fastest == index
@@ -155,7 +157,7 @@ private fun SplitsAndElevation(points: List<TrackPoint>, miles: Boolean, session
                         val label = if (split.complete) "${index + 1}" else "%.2f %s".format(
                             fromMeters(split.meters, miles), distanceUnit(miles),
                         )
-                        Text(if (best) "$label · Fastest" else label, color = color)
+                        Text(if (best) stringResource(R.string.track_fastest, label) else label, color = color)
                         Text(trackingPace(1 / split.pace, miles), color = color)
                     }
                 }
@@ -172,7 +174,7 @@ private fun ElevationProfile(points: List<TrackPoint>, miles: Boolean) {
     val distances = remember(points) { points.runningFold(0.0) { sum, point -> sum + point.segmentMeters }.drop(1) }
     val reveal = chartReveal(points)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Elevation", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.session_elevation), style = MaterialTheme.typography.titleMedium)
         Text(
             "${formatElevation(minimum, miles)} – ${formatElevation(maximum, miles)}",
             style = MaterialTheme.typography.labelMedium, color = DA.text2,

@@ -1,5 +1,9 @@
 package com.dailyactive.ui.health
 
+import com.dailyactive.ui.i18n.appPlural
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -79,13 +83,12 @@ class HealthViewModel(graph: AppGraph, private val context: Context) : ViewModel
         when (val outcome = health.sync()) {
             is SyncOutcome.Done -> if (!quiet || outcome.imported > 0) SessionSnacks.message(
                 when {
-                    outcome.imported == 1 -> "1 workout synced from Health Connect"
-                    outcome.imported > 1 -> "${outcome.imported} workouts synced from Health Connect"
-                    else -> "Up to date with Health Connect"
+                    outcome.imported > 0 -> appPlural(R.plurals.health_workouts_synced, outcome.imported, outcome.imported)
+                    else -> appString(R.string.health_up_to_date_with_health)
                 },
             )
             is SyncOutcome.Failed -> SessionSnacks.message(outcome.message)
-            SyncOutcome.Unavailable -> SessionSnacks.message("Health Connect isn't available right now")
+            SyncOutcome.Unavailable -> SessionSnacks.message(appString(R.string.health_hc_unavailable))
             SyncOutcome.NotConnected -> Unit
         }
     }
@@ -113,7 +116,7 @@ class HealthViewModel(graph: AppGraph, private val context: Context) : ViewModel
         health.disconnect()
         deniedAll.value = false
         refresh()
-        SessionSnacks.message("Disconnected from Health Connect. Your synced sessions stay in Stryde.")
+        SessionSnacks.message(appString(R.string.health_disconnected))
     }
 
     fun sourceName(packageName: String) = health.sourceName(packageName)

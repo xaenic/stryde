@@ -1,5 +1,8 @@
 package com.dailyactive.ui.types
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -136,9 +139,9 @@ fun EditActivityTypeScreen(nav: Nav, id: String) {
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text(if (d.isNew) "New activity type" else "Edit activity type", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (d.original?.canDelete() == true) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete type", tint = DA.bad) }
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
+            Text(if (d.isNew) stringResource(R.string.types_new_activity_type) else stringResource(R.string.types_edit_activity_type), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (d.original?.canDelete() == true) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.types_delete_type), tint = DA.bad) }
         }
         if (!d.loaded) return@Column
 
@@ -151,18 +154,18 @@ fun EditActivityTypeScreen(nav: Nav, id: String) {
                 ActivityBadge(d.toType(), size = 72.dp, modifier = Modifier.pop(d.icon to d.color))
                 Spacer(Modifier.width(16.dp))
                 Column {
-                    Text(d.name.ifBlank { "Your activity" }, style = MaterialTheme.typography.headlineSmall, color = if (d.name.isBlank()) DA.muted else DA.text)
-                    Text(if (d.builtIn) "Built-in type" else "Custom type", style = MaterialTheme.typography.labelMedium, color = tint)
+                    Text(d.name.ifBlank { stringResource(R.string.types_your_activity) }, style = MaterialTheme.typography.headlineSmall, color = if (d.name.isBlank()) DA.muted else DA.text)
+                    Text(if (d.builtIn) stringResource(R.string.types_built_in_type) else stringResource(R.string.types_custom_type), style = MaterialTheme.typography.labelMedium, color = tint)
                 }
             }
 
             OutlinedTextField(
-                d.name, { v -> vm.edit { it.copy(name = v.take(40)) } }, label = { Text("Name") },
+                d.name, { v -> vm.edit { it.copy(name = v.take(40)) } }, label = { Text(stringResource(R.string.session_name)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
 
             DACard(Modifier.fillMaxWidth().scaleUp("type-icons")) {
-                Text("ICON", style = Eyebrow)
+                Text(stringResource(R.string.types_icon_eyebrow), style = Eyebrow)
                 Spacer(Modifier.height(10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ActivityIcons.forEach { (key, icon) ->
@@ -179,7 +182,7 @@ fun EditActivityTypeScreen(nav: Nav, id: String) {
             }
 
             DACard(Modifier.fillMaxWidth().scaleUp("type-colours")) {
-                Text("COLOUR", style = Eyebrow)
+                Text(stringResource(R.string.types_colour_eyebrow), style = Eyebrow)
                 Spacer(Modifier.height(10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TypeSwatches.all.forEach { swatch ->
@@ -190,26 +193,26 @@ fun EditActivityTypeScreen(nav: Nav, id: String) {
                                 .padding(if (selected) 5.dp else 0.dp).clip(CircleShape).background(Color(swatch))
                                 .clickable { vm.edit { it.copy(color = swatch) } },
                             contentAlignment = Alignment.Center,
-                        ) { if (selected) Icon(Icons.Rounded.Check, "Selected", tint = DA.bg, modifier = Modifier.size(20.dp)) }
+                        ) { if (selected) Icon(Icons.Rounded.Check, stringResource(R.string.types_selected), tint = DA.bg, modifier = Modifier.size(20.dp)) }
                     }
                 }
             }
 
             DACard(Modifier.fillMaxWidth().scaleUp("type-flags")) {
-                Text("COUNTING", style = Eyebrow)
+                Text(stringResource(R.string.types_counting_eyebrow), style = Eyebrow)
                 Spacer(Modifier.height(6.dp))
                 val locked = d.builtIn
                 Toggle(
-                    "Counts as active", "Makes a day active and counts toward streaks and goals",
+                    stringResource(R.string.types_counts_as_active), stringResource(R.string.types_counts_as_active_body),
                     d.countsAsActive, enabled = !locked,
                 ) { on -> vm.edit { it.copy(countsAsActive = on) } }
                 Toggle(
-                    "Tracks distance", "Shows a distance field when logging",
+                    stringResource(R.string.types_tracks_distance), stringResource(R.string.types_tracks_distance_body),
                     d.tracksDistance, enabled = !locked,
                 ) { on -> vm.edit { it.copy(tracksDistance = on) } }
                 if (locked) {
                     Spacer(Modifier.height(4.dp))
-                    Text("Built-in types keep these settings; name, icon and colour are yours to change.", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                    Text(stringResource(R.string.types_built_in_note), style = MaterialTheme.typography.bodySmall, color = DA.muted)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -220,22 +223,22 @@ fun EditActivityTypeScreen(nav: Nav, id: String) {
             enabled = d.valid,
             colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
             modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),
-        ) { Text(if (d.isNew) "Add type" else "Save changes", style = MaterialTheme.typography.titleMedium) }
+        ) { Text(if (d.isNew) stringResource(R.string.types_add_type) else stringResource(R.string.log_save_changes), style = MaterialTheme.typography.titleMedium) }
     }
 
     if (confirmDelete) {
         val used = overview.sessions.count { it.session.typeId == id }
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete “${d.original?.name}”?") },
+            title = { Text(stringResource(R.string.types_delete_named, d.original?.name.orEmpty())) },
             text = {
                 Text(
-                    if (used == 0) "It isn't used by any session."
-                    else "$used logged ${if (used == 1) "session keeps" else "sessions keep"} their data but will show as “Activity”.",
+                    if (used == 0) stringResource(R.string.types_unused)
+                    else pluralStringResource(R.plurals.types_delete_used, used, used),
                 )
             },
-            confirmButton = { TextButton({ confirmDelete = false; vm.delete { nav.back() } }) { Text("Delete", color = DA.bad) } },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text("Cancel") } },
+            confirmButton = { TextButton({ confirmDelete = false; vm.delete { nav.back() } }) { Text(stringResource(R.string.action_delete), color = DA.bad) } },
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

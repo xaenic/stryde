@@ -1,5 +1,9 @@
 package com.dailyactive.zepp
 
+import com.dailyactive.ui.i18n.appPlural
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,11 +50,11 @@ fun WatchesSettings(modifier: Modifier = Modifier) {
     val prefs by bridge.prefs.collectAsStateWithLifecycle(ZeppPrefs())
     val status by bridge.status.collectAsStateWithLifecycle()
 
-    Group("Watches", modifier) {
+    Group(stringResource(R.string.zepp_watches), modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Zepp watch", style = MaterialTheme.typography.titleSmall)
-                Text("Amazfit Bip 6 and other Zepp OS watches with the Stryde mini-app", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                Text(stringResource(R.string.zepp_zepp_watch), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.zepp_watch_body), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
             Spacer(Modifier.width(12.dp))
             Switch(
@@ -67,7 +71,7 @@ fun WatchesSettings(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("PAIRING CODE", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                Text(stringResource(R.string.zepp_pairing_code), style = MaterialTheme.typography.labelSmall, color = DA.muted)
                 Text(
                     if (prefs.code.isEmpty()) "…" else PairingCode.grouped(prefs.code),
                     style = TextStyle(fontFamily = DAFonts.display, fontWeight = FontWeight.Bold, fontSize = 34.sp, letterSpacing = 3.sp),
@@ -80,25 +84,25 @@ fun WatchesSettings(modifier: Modifier = Modifier) {
             Text(lastSyncLine(prefs), style = MaterialTheme.typography.bodyMedium, color = DA.text2)
             Spacer(Modifier.height(10.dp))
             Text(
-                "1. Install Stryde on your watch from the Zepp app.\n" +
-                    "2. In the Zepp app, open your watch → Stryde → Settings and enter this code.\n" +
-                    "3. Open Stryde on the watch. It syncs whenever Stryde is open on this phone.",
+                stringResource(R.string.zepp_step1) +
+                    stringResource(R.string.zepp_step2) +
+                    stringResource(R.string.zepp_step3),
                 style = MaterialTheme.typography.bodySmall, color = DA.muted,
             )
-            TextButton({ haptics.tick(); scope.launch { bridge.newCode() } }) { Text("New code", color = DA.volt) }
+            TextButton({ haptics.tick(); scope.launch { bridge.newCode() } }) { Text(stringResource(R.string.zepp_new_code), color = DA.volt) }
         }
     }
 }
 
 private fun statusLine(status: BridgeStatus) = when (status) {
-    BridgeStatus.Listening -> "Listening on this phone only (port ${LocalBridge.DEFAULT_PORT})"
-    BridgeStatus.PortBusy -> "Port ${LocalBridge.DEFAULT_PORT} is in use by another app. Turn the switch off and on again"
-    BridgeStatus.Off -> "Starting…"
+    BridgeStatus.Listening -> appString(R.string.zepp_listening, LocalBridge.DEFAULT_PORT)
+    BridgeStatus.PortBusy -> appString(R.string.zepp_port_in_use, LocalBridge.DEFAULT_PORT)
+    BridgeStatus.Off -> appString(R.string.zepp_starting)
 }
 
 private fun lastSyncLine(prefs: ZeppPrefs): String {
-    if (prefs.lastSyncAt <= 0) return "No watch has synced yet."
+    if (prefs.lastSyncAt <= 0) return appString(R.string.zepp_never_synced)
     val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(prefs.lastSyncAt))
-    val imported = if (prefs.lastImported > 0) " · last import: ${prefs.lastImported} workout${if (prefs.lastImported == 1) "" else "s"}" else ""
-    return "Last sync $time$imported"
+    val imported = if (prefs.lastImported > 0) appPlural(R.plurals.zepp_last_import, prefs.lastImported, prefs.lastImported) else ""
+    return appString(R.string.zepp_last_sync, time, imported)
 }

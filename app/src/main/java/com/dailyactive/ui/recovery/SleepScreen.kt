@@ -1,5 +1,9 @@
 package com.dailyactive.ui.recovery
 
+import com.dailyactive.ui.i18n.tr
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,18 +89,18 @@ fun SleepScreen(nav: Nav) {
     fun delete(entry: SleepEntry) = scope.launch {
         graph.sleep.delete(entry.id)
         haptics.press()
-        val result = snackbar.showSnackbar("Night deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+        val result = snackbar.showSnackbar(appString(R.string.rec_night_deleted), actionLabel = appString(R.string.action_undo), duration = SnackbarDuration.Short)
         if (result == SnackbarResult.ActionPerformed) graph.sleep.restore(entry)
     }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            BackTopBar("Sleep", onBack = { nav.back() })
+            BackTopBar(stringResource(R.string.rec_sleep), onBack = { nav.back() })
             if (data != null && data.entries.isEmpty()) {
                 HealthSleepCard(Modifier.padding(horizontal = 20.dp).scaleUp("sleep-health"))
                 EmptyState(
-                    Icons.Rounded.Bedtime, "No nights logged yet",
-                    "Log when you went to bed and woke up. Regular, 7–9 hour nights do more for recovery than anything else.",
+                    Icons.Rounded.Bedtime, stringResource(R.string.rec_no_nights_logged_yet),
+                    stringResource(R.string.rec_sleep_empty_body),
                     Modifier.scaleUp("sleep-empty"),
                 )
             } else if (data != null) {
@@ -109,31 +113,31 @@ fun SleepScreen(nav: Nav) {
                     item("chart") {
                         val history = sleepHistory(data.nights, today, NIGHTS)
                         DACard(Modifier.fillMaxWidth().scaleUp("sleep-chart")) {
-                            SectionHeader("Last two weeks", data.lastNight?.let { "Last night ${formatSleep(it.minutes)}" })
+                            SectionHeader(stringResource(R.string.rec_last_two_weeks), data.lastNight?.let { stringResource(R.string.rec_last_night_value, formatSleep(it.minutes)) })
                             Spacer(Modifier.height(12.dp))
                             DayBars(
                                 history.map { it.first }, history.map { (it.second?.minutes ?: 0) / 60f },
-                                description = "Hours of sleep per night for the last $NIGHTS nights",
+                                description = stringResource(R.string.rec_sleep_chart_a11y, NIGHTS),
                                 band = SleepDefaults.TARGET_MIN_MINUTES / 60f..SleepDefaults.TARGET_MAX_MINUTES / 60f,
                                 color = DA.sky, hit = DA.volt,
                             )
                             Spacer(Modifier.height(6.dp))
-                            Text("Shaded: the 7–9 h target", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                            Text(stringResource(R.string.rec_sleep_target_note), style = MaterialTheme.typography.labelSmall, color = DA.muted)
                         }
                     }
                     item("stats") {
                         val avg = weeklyAverageSleep(data.nights, today)
                         val consistency = sleepConsistency(data.nights, today)
                         TileRow {
-                            StatTile(avg?.let(::formatSleep) ?: "–", "7-night average", Modifier.weight(1f).scaleUp("sleep-avg"), accent = DA.sky)
+                            StatTile(avg?.let(::formatSleep) ?: "–", stringResource(R.string.rec_7_night_average), Modifier.weight(1f).scaleUp("sleep-avg"), accent = DA.sky)
                             StatTile(
                                 consistency?.let { "$it" } ?: "–",
-                                consistency?.let { "Consistency · ${consistencyLabel(it)}" } ?: "Consistency (3+ nights)",
+                                consistency?.let { stringResource(R.string.rec_consistency_value, tr(consistencyLabel(it))) } ?: stringResource(R.string.rec_consistency_pending),
                                 Modifier.weight(1f).scaleUp("sleep-consistency"), accent = DA.volt,
                             )
                         }
                     }
-                    item("history-h") { SectionHeader("Nights", modifier = Modifier.slideUp("sleep-history-h")) }
+                    item("history-h") { SectionHeader(stringResource(R.string.rec_nights), modifier = Modifier.slideUp("sleep-history-h")) }
                     items(data.entries, key = { it.id }) { entry ->
                         NightRow(entry, Modifier.scaleUp("night-${entry.id}"), onEdit = { editingId = entry.id }) { delete(entry) }
                     }
@@ -143,7 +147,7 @@ fun SleepScreen(nav: Nav) {
         ExtendedFloatingActionButton(
             onClick = { adding = true },
             icon = { Icon(Icons.Rounded.Add, null) },
-            text = { Text("Log sleep") },
+            text = { Text(stringResource(R.string.rec_log_sleep)) },
             containerColor = DA.volt, contentColor = DA.voltInk,
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp),
         )
@@ -158,8 +162,8 @@ fun SleepScreen(nav: Nav) {
     }
 }
 
-private val NightFormat = DateTimeFormatter.ofPattern("EEE d MMM")
-private val ClockFormat = DateTimeFormatter.ofPattern("HH:mm")
+private val NightFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("EEE d MMM")
+private val ClockFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("HH:mm")
 
 @Composable
 private fun NightRow(entry: SleepEntry, modifier: Modifier, onEdit: () -> Unit, onDelete: () -> Unit) {
@@ -174,7 +178,7 @@ private fun NightRow(entry: SleepEntry, modifier: Modifier, onEdit: () -> Unit, 
                 Text(formatSleep(sleepMinutes(entry.bedAt, entry.wakeAt)), style = MaterialTheme.typography.titleMedium)
                 Text(
                     "${LocalDate.ofEpochDay(entry.wakeDay).format(NightFormat)} · ${bed.format(ClockFormat)}–${wake.format(ClockFormat)}" +
-                        if (entry.source == "health") " · Health Connect" else "",
+                        if (entry.source == "health") stringResource(R.string.rec_from_health_connect) else "",
                     style = MaterialTheme.typography.bodySmall, color = DA.muted,
                 )
             }
@@ -182,7 +186,7 @@ private fun NightRow(entry: SleepEntry, modifier: Modifier, onEdit: () -> Unit, 
                 Icon(Icons.Rounded.Star, null, tint = DA.sunrise, modifier = Modifier.size(16.dp))
                 Text(QualityLabels[q - 1], style = MaterialTheme.typography.labelMedium, color = DA.text2)
             }
-            IconButton(onDelete) { Icon(Icons.Rounded.DeleteOutline, "Delete night", tint = DA.muted) }
+            IconButton(onDelete) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.rec_delete_night), tint = DA.muted) }
         }
     }
 }

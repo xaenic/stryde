@@ -1,5 +1,8 @@
 package com.dailyactive.ui.calendar
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -96,8 +99,8 @@ fun CalendarScreen(nav: Nav, year: Int) {
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).slideUp("calendar-header"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text("Calendar", style = MaterialTheme.typography.headlineMedium)
+            IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
+            Text(stringResource(R.string.calendar_calendar), style = MaterialTheme.typography.headlineMedium)
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp),
@@ -105,11 +108,11 @@ fun CalendarScreen(nav: Nav, year: Int) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { moveMonth(-1) }, enabled = pager.currentPage > 0) {
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Previous month")
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.calendar_previous_month))
             }
-            Text(currentMonth.format(DateTimeFormatter.ofPattern("MMMM uuuu")), style = MaterialTheme.typography.titleLarge)
+            Text(currentMonth.format(com.dailyactive.ui.i18n.localDate("MMMM uuuu")), style = MaterialTheme.typography.titleLarge)
             IconButton(onClick = { moveMonth(1) }, enabled = pager.currentPage < 11) {
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Next month")
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.calendar_next_month))
             }
         }
         HorizontalPager(pager, Modifier.weight(1f), verticalAlignment = Alignment.Top) { page ->
@@ -141,7 +144,7 @@ private fun CalendarGrid(
     DACard(Modifier.fillMaxWidth().scaleUp(month), padding = 10.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth()) {
-                listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach { label ->
+                java.time.DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }.forEach { label ->
                     Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                         Text(label, color = DA.text2, style = MaterialTheme.typography.labelSmall)
                     }
@@ -156,12 +159,13 @@ private fun CalendarGrid(
                             val activities = sessions[day.toEpochDay()].orEmpty()
                             val dots = activities.map { it.typeId }.distinct()
                             val dateLabel = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
+                            val a11y = pluralStringResource(R.plurals.calendar_day_sessions, activities.size, dateLabel, activities.size)
                             Column(
                                 Modifier.weight(1f).aspectRatio(0.82f).clip(RoundedCornerShape(10.dp))
                                     .background(if (day == today) DA.volt.copy(alpha = 0.14f) else DA.surface2)
-                                    .clickable(onClickLabel = "Show sessions") { onDay(day) }
+                                    .clickable(onClickLabel = stringResource(R.string.calendar_show_sessions)) { onDay(day) }
                                     .semantics {
-                                        contentDescription = "$dateLabel, ${activities.size} sessions"
+                                        contentDescription = a11y
                                     },
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center,

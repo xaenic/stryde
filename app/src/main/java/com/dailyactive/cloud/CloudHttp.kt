@@ -1,5 +1,8 @@
 package com.dailyactive.cloud
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -36,7 +39,7 @@ data class CloudConfig(val supabaseUrl: String = "", val supabaseAnonKey: String
     }
 }
 
-internal class CloudHttpError(val status: Int, val code: String?) : IOException("Cloud service returned HTTP $status")
+internal class CloudHttpError(val status: Int, val code: String?) : IOException(appString(R.string.cloud_http_error, status))
 
 internal suspend fun cloudRequest(
     url: String,

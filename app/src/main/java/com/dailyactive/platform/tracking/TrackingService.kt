@@ -1,5 +1,8 @@
 package com.dailyactive.platform.tracking
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
@@ -88,7 +91,7 @@ class TrackingService : Service(), LocationListener {
     private fun start(intent: Intent) {
         val typeId = intent.getStringExtra(TYPE) ?: return
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            Tracking.reportError("Allow precise location to start tracking.")
+            Tracking.reportError(appString(R.string.trk_allow_precise))
             return
         }
         miles = intent.getBooleanExtra(MILES, false)
@@ -105,7 +108,7 @@ class TrackingService : Service(), LocationListener {
             )
         } catch (exception: RuntimeException) {
             Log.w(TAG, "Unable to start the location foreground service", exception)
-            Tracking.reportError("Open Stryde and check precise location access to start tracking.")
+            Tracking.reportError(appString(R.string.trk_check_location))
             return
         }
         track = initial
@@ -123,7 +126,7 @@ class TrackingService : Service(), LocationListener {
                 } catch (exception: Exception) {
                     if (exception is CancellationException) throw exception
                     Log.e(TAG, "Unable to prepare the track database", exception)
-                    failStart("Couldn’t prepare storage for this GPS session.")
+                    failStart(appString(R.string.trk_storage_failed))
                     return@withLock
                 }
                 val registered = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
@@ -137,7 +140,7 @@ class TrackingService : Service(), LocationListener {
                         }
                     }
                 if (registered.none { it }) {
-                    failStart("Location is unavailable. Check location access and try again.")
+                    failStart(appString(R.string.trk_location_unavailable))
                     return@withLock
                 }
                 recorder = TrackRecorder(startedElapsed, initial.autoPause)
@@ -228,7 +231,7 @@ class TrackingService : Service(), LocationListener {
         } catch (exception: Exception) {
             if (exception is CancellationException) throw exception
             Log.e(TAG, "Unable to save GPS session", exception)
-            track = track?.copy(saving = false, error = "Couldn’t save the session. Hold Stop to try again.")
+            track = track?.copy(saving = false, error = appString(R.string.trk_save_failed))
             return
         }
         pending.clear()
@@ -293,6 +296,6 @@ class TrackingService : Service(), LocationListener {
         internal const val TARGET_PACE = "targetPace"
         private const val TAG = "TrackingService"
         const val TRAIL = "trailId"
-        private const val POINT_ERROR = "Track points are waiting to be saved."
+        private val POINT_ERROR get() = appString(R.string.trk_points_waiting)
     }
 }

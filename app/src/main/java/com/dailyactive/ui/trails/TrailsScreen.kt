@@ -1,5 +1,8 @@
 package com.dailyactive.ui.trails
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -92,7 +95,7 @@ private class TrailsModel(private val dao: TrailDao, private val context: Contex
             saveTileUrl(context, template)
             providerError.value = null
         } catch (_: IOException) {
-            providerError.value = "Couldn’t save the tile server."
+            providerError.value = appString(R.string.trails_couldnt_save_tiles)
         }
     }
 
@@ -100,9 +103,9 @@ private class TrailsModel(private val dao: TrailDao, private val context: Contex
         try {
             RasterSource(context, url.value).clearDownloads()
             download.value = null
-            providerError.value = "Downloaded areas cleared."
+            providerError.value = appString(R.string.trails_areas_cleared)
         } catch (_: IOException) {
-            providerError.value = "Couldn’t clear downloaded areas."
+            providerError.value = appString(R.string.trails_couldnt_clear_areas)
         }
     }
 
@@ -110,7 +113,7 @@ private class TrailsModel(private val dao: TrailDao, private val context: Contex
         try {
             dao.delete(id)
         } catch (_: android.database.sqlite.SQLiteException) {
-            providerError.value = "Couldn’t remove the trail."
+            providerError.value = appString(R.string.trails_couldnt_remove)
         }
     }
 
@@ -119,20 +122,20 @@ private class TrailsModel(private val dao: TrailDao, private val context: Contex
         val id = card.trail.id
         val tiles = card.bounds?.offlineTiles(OFFLINE_ZOOM, OFFLINE_TILE_LIMIT)
         if (tiles == null) {
-            download.value = DownloadState(id, "Trail area exceeds the $OFFLINE_TILE_LIMIT-tile limit.", false)
+            download.value = DownloadState(id, appString(R.string.trails_tile_limit, OFFLINE_TILE_LIMIT), false)
             return
         }
         job = viewModelScope.launch {
-            download.value = DownloadState(id, "Downloading 0 of ${tiles.size} tiles", true)
+            download.value = DownloadState(id, appString(R.string.trails_downloading_zero, tiles.size), true)
             try {
                 RasterSource(context, template).downloadArea(tiles) {
-                    download.value = DownloadState(id, "Downloading $it of ${tiles.size} tiles", true)
+                    download.value = DownloadState(id, appString(R.string.trails_downloading, it, tiles.size), true)
                 }
-                download.value = DownloadState(id, "Area downloaded · zoom 0–$OFFLINE_ZOOM", false)
+                download.value = DownloadState(id, appString(R.string.trails_area_downloaded, OFFLINE_ZOOM), false)
             } catch (exception: IOException) {
-                download.value = DownloadState(id, exception.message ?: "Couldn’t download the area.", false)
+                download.value = DownloadState(id, exception.message ?: appString(R.string.trails_couldnt_download), false)
             } catch (exception: CancellationException) {
-                download.value = DownloadState(id, "Download cancelled. Saved tiles will be reused.", false)
+                download.value = DownloadState(id, appString(R.string.trails_download_cancelled), false)
                 throw exception
             }
         }
@@ -153,13 +156,13 @@ fun TrailsScreen(nav: Nav) {
     var providerDialog by rememberSaveable { mutableStateOf(false) }
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    MapPage(nav, "Favourite trails", action = {
-        TextButton({ providerDialog = true }, enabled = downloading?.running != true) { Text("Offline maps") }
+    MapPage(nav, stringResource(R.string.stats_favourite_trails), action = {
+        TextButton({ providerDialog = true }, enabled = downloading?.running != true) { Text(stringResource(R.string.trails_offline_maps)) }
     }) {
         val saved = trails
         when {
-            saved == null -> MapMessage("Loading trails…")
-            saved.isEmpty() -> MapMessage("Open a GPS session and choose Save trail.")
+            saved == null -> MapMessage(stringResource(R.string.trails_loading_trails))
+            saved.isEmpty() -> MapMessage(stringResource(R.string.trails_empty_body))
             else -> LazyColumn(
                 Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -173,8 +176,8 @@ fun TrailsScreen(nav: Nav) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(trail.name, style = MaterialTheme.typography.titleLarge)
                             val miles = overview.settings.useMiles
-                            val ascent = trail.elevationGainM?.let { "${formatElevation(it, miles)} elevation gain" }
-                                ?: "Elevation unavailable"
+                            val ascent = trail.elevationGainM?.let { stringResource(R.string.trails_elevation_gain, formatElevation(it, miles)) }
+                                ?: stringResource(R.string.trails_elevation_unavailable)
                             Text("${formatDistance(trail.distanceM, miles)} · $ascent", color = DA.text2)
                             val traces = remember(card) { listOf(card.trace) }
                             RasterMap(
@@ -186,8 +189,8 @@ fun TrailsScreen(nav: Nav) {
                                 TextButton(
                                     { nav.to(Routes.TrailTrack(trail.id, trail.typeId)) },
                                     modifier = Modifier.pop(state?.running == true),
-                                ) { Text("Follow this trail") }
-                                TextButton({ deleteId = trail.id }, enabled = state?.running != true) { Text("Remove") }
+                                ) { Text(stringResource(R.string.trails_follow_this_trail)) }
+                                TextButton({ deleteId = trail.id }, enabled = state?.running != true) { Text(stringResource(R.string.action_remove)) }
                             }
                             TextButton(
                                 enabled = downloading?.running != true || state?.running == true,
@@ -198,7 +201,7 @@ fun TrailsScreen(nav: Nav) {
                                         else -> vm.downloadArea(card, template)
                                     }
                                 },
-                            ) { Text(if (state?.running == true) "Cancel download" else "Download area for offline") }
+                            ) { Text(if (state?.running == true) stringResource(R.string.trails_cancel_download) else stringResource(R.string.trails_download_area_for_offline)) }
                             state?.let { Text(it.message, color = DA.text2, style = MaterialTheme.typography.bodySmall) }
                         }
                     }
@@ -216,10 +219,10 @@ fun TrailsScreen(nav: Nav) {
     deleteId?.let { id ->
         AlertDialog(
             onDismissRequest = { deleteId = null },
-            title = { Text("Remove favourite trail?") },
-            text = { Text("The original activity stays in your history.") },
-            dismissButton = { TextButton({ deleteId = null }) { Text("Cancel") } },
-            confirmButton = { TextButton({ vm.remove(id); deleteId = null }) { Text("Remove") } },
+            title = { Text(stringResource(R.string.trails_remove_favourite_trail)) },
+            text = { Text(stringResource(R.string.trails_remove_body)) },
+            dismissButton = { TextButton({ deleteId = null }) { Text(stringResource(R.string.action_cancel)) } },
+            confirmButton = { TextButton({ vm.remove(id); deleteId = null }) { Text(stringResource(R.string.action_remove)) } },
         )
     }
 }
@@ -231,19 +234,19 @@ private fun TileProviderDialog(template: String, dismiss: () -> Unit, clear: () 
     val valid = url.isBlank() || validOfflineTileUrl(url)
     AlertDialog(
         onDismissRequest = dismiss,
-        title = { Text("Offline maps") },
+        title = { Text(stringResource(R.string.trails_offline_maps)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Area downloads require a raster tile server that permits offline use. Use your own HTTPS server with {z}, {x} and {y} in the URL. Leave it blank to view public OpenStreetMap tiles.")
                 OutlinedTextField(
-                    input, { input = it.take(1000) }, label = { Text("Tile server URL") },
+                    input, { input = it.take(1000) }, label = { Text(stringResource(R.string.trails_tile_server_url)) },
                     placeholder = { Text("https://maps.example.org/{z}/{x}/{y}.png") },
                     isError = !valid, singleLine = true,
                 )
-                TextButton({ clear(); dismiss() }) { Text("Clear downloaded areas") }
+                TextButton({ clear(); dismiss() }) { Text(stringResource(R.string.trails_clear_downloaded_areas)) }
             }
         },
-        confirmButton = { TextButton({ save(url) }, enabled = valid) { Text("Save") } },
-        dismissButton = { TextButton(dismiss) { Text("Cancel") } },
+        confirmButton = { TextButton({ save(url) }, enabled = valid) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { TextButton(dismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

@@ -1,5 +1,7 @@
 package com.dailyactive.ui.stats
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -78,20 +80,20 @@ fun StatsScreen(nav: Nav) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Your $year", style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.stats_your_year, year), style = MaterialTheme.typography.headlineMedium)
                 OutlinedButton(
                     onClick = { nav.to(Routes.Calendar(year)) },
                     border = BorderStroke(1.dp, DA.line),
                 ) {
                     Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
-                    Text("  Calendar")
+                    Text(stringResource(R.string.stats_calendar_button))
                 }
             }
         }
         item("route-maps") {
             Row(Modifier.fillMaxWidth().slideUp("route-maps"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { nav.to(Routes.RouteHeatmap) }) { Text("Route heatmap") }
-                OutlinedButton(onClick = { nav.to(Routes.Trails) }) { Text("Favourite trails") }
+                OutlinedButton(onClick = { nav.to(Routes.RouteHeatmap) }) { Text(stringResource(R.string.stats_route_heatmap)) }
+                OutlinedButton(onClick = { nav.to(Routes.Trails) }) { Text(stringResource(R.string.stats_favourite_trails)) }
             }
         }
         item("years") {
@@ -114,19 +116,19 @@ fun StatsScreen(nav: Nav) {
         }
         item("totals-1") {
             TileRow {
-                StatTile("${stats.activeDayCount}", "active days", Modifier.weight(1f).scaleUp("active-days"), DA.volt)
-                StatTile("${stats.sessionCount}", "sessions", Modifier.weight(1f).scaleUp("sessions"))
+                StatTile("${stats.activeDayCount}", stringResource(R.string.stats_active_days), Modifier.weight(1f).scaleUp("active-days"), DA.volt)
+                StatTile("${stats.sessionCount}", stringResource(R.string.stats_sessions_label), Modifier.weight(1f).scaleUp("sessions"))
             }
         }
         item("totals-2") {
             TileRow {
-                StatTile(formatDuration(stats.totalSeconds), "logged time", Modifier.weight(1f).scaleUp("time"))
-                StatTile(formatDistance(stats.totalMeters, settings.useMiles), "logged distance", Modifier.weight(1f).scaleUp("distance"), DA.sunrise)
+                StatTile(formatDuration(stats.totalSeconds), stringResource(R.string.stats_logged_time), Modifier.weight(1f).scaleUp("time"))
+                StatTile(formatDistance(stats.totalMeters, settings.useMiles), stringResource(R.string.stats_logged_distance), Modifier.weight(1f).scaleUp("distance"), DA.sunrise)
             }
         }
         if (stats.sessionCount == 0) {
             item("empty") {
-                Text("No sessions logged for $year.", color = DA.text2, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.stats_no_sessions_for_year, year), color = DA.text2, style = MaterialTheme.typography.bodyMedium)
             }
         }
         item("heatmap-$year") { YearHeatmap(stats) { selectedDay = it.toEpochDay() } }
@@ -134,11 +136,11 @@ fun StatsScreen(nav: Nav) {
         item("weeks-$year") { WeeklyChart(stats, state.today, settings.weeklyGoalMinutes) }
         item("mix-$year") { ActivityMixChart(stats.mix, state.typesById) }
         item("distribution-$year") { DistributionCharts(stats) }
-        item("records-heading") { SectionHeader("Highlights", "Personal records", Modifier.slideUp("records-heading")) }
+        item("records-heading") { SectionHeader(stringResource(R.string.stats_highlights), stringResource(R.string.stats_personal_records), Modifier.slideUp("records-heading")) }
         items(recordCards(stats.records, state.typesById, settings.useMiles), key = { it.key }) { record ->
             PersonalRecordCard(record)
         }
-        item("months-heading") { SectionHeader("Month by month", "Monthly summaries", Modifier.slideUp("months-heading")) }
+        item("months-heading") { SectionHeader(stringResource(R.string.stats_month_by_month), stringResource(R.string.stats_monthly_summaries), Modifier.slideUp("months-heading")) }
         items(stats.months, key = { it.month.toString() }) { month ->
             MonthlySummaryCard(month, settings.useMiles)
         }

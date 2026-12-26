@@ -1,5 +1,7 @@
 package com.dailyactive.ui.stats
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,9 +66,9 @@ internal fun ActivityMixChart(mix: List<ActivityMix>, types: Map<String, Activit
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            SectionHeader("Activity mix", "Time by activity", Modifier.fillMaxWidth())
+            SectionHeader(stringResource(R.string.stats_activity_mix), stringResource(R.string.stats_time_by_activity), Modifier.fillMaxWidth())
             if (total == 0) {
-                Text("Log an activity to see your mix.", Modifier.fillMaxWidth(), color = DA.text2)
+                Text(stringResource(R.string.stats_mix_empty), Modifier.fillMaxWidth(), color = DA.text2)
             } else {
                 Box(contentAlignment = Alignment.Center) {
                     Canvas(
@@ -112,7 +114,7 @@ internal fun ActivityMixChart(mix: List<ActivityMix>, types: Map<String, Activit
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
-                            selectedType?.let { formatDuration(it.seconds) } ?: "total time",
+                            selectedType?.let { formatDuration(it.seconds) } ?: stringResource(R.string.stats_total_time),
                             style = MaterialTheme.typography.labelSmall, color = DA.text2,
                         )
                     }
@@ -123,7 +125,7 @@ internal fun ActivityMixChart(mix: List<ActivityMix>, types: Map<String, Activit
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                             .background(if (focused) DA.surface3 else Color.Transparent)
-                            .clickable(role = Role.Button, onClickLabel = "Show activity share") { pick(slice.typeId) }
+                            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.stats_show_activity_share)) { pick(slice.typeId) }
                             .padding(horizontal = 10.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -143,9 +145,9 @@ internal fun ActivityMixChart(mix: List<ActivityMix>, types: Map<String, Activit
 internal fun DistributionCharts(stats: YearStats) {
     DACard(Modifier.fillMaxWidth().scaleUp("distribution")) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            SectionHeader("Activity patterns", "When you log time")
-            DistributionBars("Day of week", listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), stats.weekdaySeconds, DA.volt)
-            DistributionBars("Time of day", TimeOfDay.entries.map { it.name }, stats.timeOfDaySeconds, DA.sky)
+            SectionHeader(stringResource(R.string.stats_activity_patterns), stringResource(R.string.stats_when_you_log_time))
+            DistributionBars(stringResource(R.string.stats_day_of_week), java.time.DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }, stats.weekdaySeconds, DA.volt)
+            DistributionBars(stringResource(R.string.stats_time_of_day), TimeOfDay.entries.map { stringResource(timeOfDayLabel(it)) }, stats.timeOfDaySeconds, DA.sky)
         }
     }
 }
@@ -179,4 +181,11 @@ private fun DistributionBars(title: String, labels: List<String>, seconds: List<
             }
         }
     }
+}
+
+private fun timeOfDayLabel(time: TimeOfDay) = when (time) {
+    TimeOfDay.Morning -> R.string.stats_morning
+    TimeOfDay.Afternoon -> R.string.stats_afternoon
+    TimeOfDay.Evening -> R.string.stats_evening
+    TimeOfDay.Night -> R.string.stats_night
 }

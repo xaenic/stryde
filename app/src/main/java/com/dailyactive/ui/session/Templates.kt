@@ -1,5 +1,7 @@
 package com.dailyactive.ui.session
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,8 +70,8 @@ private fun Template.summary(miles: Boolean) =
 fun TemplatesRow(templates: List<Template>, nav: Nav) {
     val overview by overviewViewModel().state.collectAsStateWithLifecycle()
     Column {
-        SectionHeader("Templates", modifier = Modifier.slideUp("templates-h")) {
-            TextButton({ nav.templates() }) { Text("Manage", color = DA.volt) }
+        SectionHeader(stringResource(R.string.session_templates), modifier = Modifier.slideUp("templates-h")) {
+            TextButton({ nav.templates() }) { Text(stringResource(R.string.session_manage), color = DA.volt) }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideIn("templates-row")) {
             items(templates, key = { it.id }) { t ->
@@ -104,8 +106,8 @@ fun TemplatesScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text("Templates", style = MaterialTheme.typography.titleLarge)
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
+            Text(stringResource(R.string.session_templates), style = MaterialTheme.typography.titleLarge)
         }
         val list = templates ?: return@Column
         LazyColumn(
@@ -116,8 +118,8 @@ fun TemplatesScreen(nav: Nav) {
             if (list.isEmpty()) {
                 item("empty") {
                     EmptyState(
-                        Icons.Rounded.BookmarkBorder, "No templates yet",
-                        "Open any logged session and tap Save as template to log it again in one tap.",
+                        Icons.Rounded.BookmarkBorder, stringResource(R.string.session_no_templates_yet),
+                        stringResource(R.string.session_templates_empty_body),
                         Modifier.slideUp("templates-empty"),
                     )
                 }
@@ -133,8 +135,8 @@ fun TemplatesScreen(nav: Nav) {
                             val extra = listOfNotNull(type?.name, t.summary(overview.settings.useMiles), t.tags.takeIf { it.isNotBlank() }?.replace(",", " · #")?.let { "#$it" })
                             Text(extra.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = DA.muted)
                         }
-                        IconButton({ renaming = t }) { Icon(Icons.Rounded.DriveFileRenameOutline, "Rename", tint = DA.text2) }
-                        IconButton({ deleting = t }) { Icon(Icons.Rounded.DeleteOutline, "Delete", tint = DA.bad) }
+                        IconButton({ renaming = t }) { Icon(Icons.Rounded.DriveFileRenameOutline, stringResource(R.string.action_rename), tint = DA.text2) }
+                        IconButton({ deleting = t }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.action_delete), tint = DA.bad) }
                     }
                 }
             }
@@ -143,7 +145,7 @@ fun TemplatesScreen(nav: Nav) {
 
     renaming?.let { t ->
         TemplateNameDialog(
-            initial = t.name, title = "Rename template", body = null,
+            initial = t.name, title = stringResource(R.string.session_rename_template), body = null,
             onDismiss = { renaming = null },
             onSave = { name -> renaming = null; scope.launch { graph.templates.rename(t, name) } },
         )
@@ -151,10 +153,10 @@ fun TemplatesScreen(nav: Nav) {
     deleting?.let { t ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete “${t.name}”?") },
-            text = { Text("Sessions you logged from it stay in your history.") },
-            confirmButton = { TextButton({ deleting = null; scope.launch { graph.templates.delete(t.id) } }) { Text("Delete", color = DA.bad) } },
-            dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.session_delete_template, t.name)) },
+            text = { Text(stringResource(R.string.session_delete_template_body)) },
+            confirmButton = { TextButton({ deleting = null; scope.launch { graph.templates.delete(t.id) } }) { Text(stringResource(R.string.action_delete), color = DA.bad) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

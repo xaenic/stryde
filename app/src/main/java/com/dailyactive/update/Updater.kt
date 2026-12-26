@@ -1,5 +1,8 @@
 package com.dailyactive.update
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -81,7 +84,7 @@ object Updater {
             prefs.edit().putLong(LAST, System.currentTimeMillis()).apply()
             if (Releases.isNewer(release)) State.Available(release) else State.UpToDate
         } catch (e: Exception) {
-            if (force) State.Failed("Couldn't check for updates (${e.message ?: "no connection"}).") else State.Idle
+            if (force) State.Failed(appString(R.string.upd_check_failed, e.message ?: appString(R.string.upd_no_connection))) else State.Idle
         }
     }
 
@@ -120,12 +123,12 @@ object Updater {
             val sum = digest.digest().joinToString("") { "%02x".format(it) }
             if (!sum.equals(release.sha256, ignoreCase = true)) {
                 file.delete()
-                throw IllegalStateException("the download was damaged, try again")
+                throw IllegalStateException(appString(R.string.upd_damaged))
             }
             _state.value = State.Ready(release, file)
         } catch (e: Exception) {
             file.delete()
-            _state.value = State.Failed("Download failed: ${e.message}", release)
+            _state.value = State.Failed(appString(R.string.upd_failed, e.message), release)
         }
     }
 

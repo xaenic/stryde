@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_your_year">Tu %1$s</string>
+    <string name="stats_calendar_button">\u0020Calendario</string>
+    <string name="stats_route_heatmap">Mapa de calor de rutas</string>
+    <string name="stats_favourite_trails">Senderos favoritos</string>
+    <string name="stats_active_days">días activos</string>
+    <string name="stats_logged_time">tiempo registrado</string>
+    <string name="stats_logged_distance">distancia registrada</string>
+    <string name="stats_no_sessions_for_year">No hay sesiones registradas en %1$s.</string>
+    <string name="stats_highlights">Destacados</string>
+    <string name="stats_personal_records">Récords personales</string>
+    <string name="stats_month_by_month">Mes a mes</string>
+    <string name="stats_monthly_summaries">Resúmenes mensuales</string>
+    <string name="stats_longest_session">Sesión más larga</string>
+    <string name="stats_farthest_distance">Distancia más larga</string>
+    <string name="stats_fastest_pace">Ritmo más rápido · %1$s</string>
+    <string name="stats_most_active_week">Semana más activa</string>
+    <string name="stats_week_of">Semana del %1$s</string>
+    <string name="stats_most_active_month">Mes más activo</string>
+    <string name="stats_most_sessions_in_a_day">Más sesiones en un día</string>
+    <string name="stats_increase">Aumento</string>
+    <string name="stats_decrease">Descenso</string>
+    <string name="stats_new_activity_time_vs">Tiempo de actividad nuevo frente a %1$s</string>
+    <string name="stats_activity_time_unchanged_vs">Tiempo de actividad sin cambios frente a %1$s</string>
+    <string name="stats_activity_time_change">%1$s%% de tiempo de actividad frente a %2$s</string>
+    <string name="stats_activity_mix">Mezcla de actividades</string>
+    <string name="stats_time_by_activity">Tiempo por actividad</string>
+    <string name="stats_mix_empty">Registra una actividad para ver tu mezcla.</string>
+    <string name="stats_total_time">tiempo total</string>
+    <string name="stats_show_activity_share">Mostrar reparto por actividad</string>
+    <string name="stats_activity_patterns">Patrones de actividad</string>
+    <string name="stats_when_you_log_time">Cuándo registras tiempo</string>
+    <string name="stats_day_of_week">Día de la semana</string>
+    <string name="stats_time_of_day">Hora del día</string>
+    <string name="stats_year_distance_goal">Meta de distancia del año</string>
+    <string name="stats_goal_distance">Meta · %1$s</string>
+    <string name="stats_on_pace_for">Al ritmo de %1$s</string>
+    <string name="stats_distance_goal_empty">Registra distancia en una actividad activa para empezar a seguir tu meta.</string>
+    <plurals name="stats_on_pace_active_days">
+        <item quantity="one">Al ritmo de %1$s día activo</item>
+        <item quantity="other">Al ritmo de %1$s días activos</item>
+    </plurals>
+    <string name="stats_at_active_days">Con %1$s días activos · %2$s</string>
+    <string name="stats_activity_heatmap">Mapa de calor de actividad</string>
+    <string name="stats_active_minutes_by_day">Minutos activos por día</string>
+    <string name="stats_heatmap_a11y">Mapa de calor de actividad diaria de %1$s</string>
+    <string name="stats_weekly_minutes">Minutos semanales</string>
+    <string name="stats_active_time_by_week">Tiempo activo por semana</string>
+    <string name="stats_weekly_goal_min">Meta semanal · %1$s min</string>
+    <string name="stats_weekly_minutes_a11y">Minutos activos semanales, meta de %1$s minutos</string>
+    <string name="stats_swipe_hint">Desliza para explorar · Toca una barra para ver detalles</string>
+    <string name="stats_week_range_minutes">%1$s  ·  %2$s min</string>
+    <string name="stats_this_week_suffix">\u0020·  Esta semana</string>
+    <string name="stats_longest_streak">Racha más larga</string>
+    <plurals name="stats_streak_days">
+        <item quantity="one">%1$s día</item>
+        <item quantity="other">%1$s días</item>
+    </plurals>
+    <plurals name="stats_sessions_count">
+        <item quantity="one">%1$s sesión</item>
+        <item quantity="other">%1$s sesiones</item>
+    </plurals>
+    <string name="stats_morning">Mañana</string>
+    <string name="stats_afternoon">Tarde</string>
+    <string name="stats_evening">Noche</string>
+    <string name="stats_night">Madrugada</string>
+    <string name="stats_sessions_label">sesiones</string>
+</resources>

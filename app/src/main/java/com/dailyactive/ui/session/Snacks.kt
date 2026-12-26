@@ -1,5 +1,8 @@
 package com.dailyactive.ui.session
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,7 +62,7 @@ fun SessionSnackbarHost(aboveBar: Boolean, modifier: Modifier = Modifier) {
                 is SessionSnacks.Snack.Deleted -> {
                     val result = try {
                         host.showSnackbar(
-                            "${snack.label} deleted", actionLabel = "Undo", withDismissAction = true,
+                            appString(R.string.session_deleted, snack.label), actionLabel = appString(R.string.action_undo), withDismissAction = true,
                             duration = SnackbarDuration.Long,
                         )
                     } catch (e: CancellationException) {

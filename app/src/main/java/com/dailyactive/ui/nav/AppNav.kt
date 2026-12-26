@@ -1,5 +1,7 @@
 package com.dailyactive.ui.nav
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.runtime.LaunchedEffect
 import com.dailyactive.platform.LocalLogRequest
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -157,13 +159,13 @@ object Routes {
     @Serializable data object Recovery
 }
 
-private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
+private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab(Routes.Home, Routes.Home::class, "Today", Icons.Rounded.Home),
-    Tab(Routes.History, Routes.History::class, "History", Icons.Rounded.History),
-    Tab(Routes.Stats, Routes.Stats::class, "Stats", Icons.Rounded.BarChart),
-    Tab(Routes.Settings, Routes.Settings::class, "Settings", Icons.Rounded.Settings),
+    Tab(Routes.Home, Routes.Home::class, R.string.tab_today, Icons.Rounded.Home),
+    Tab(Routes.History, Routes.History::class, R.string.tab_history, Icons.Rounded.History),
+    Tab(Routes.Stats, Routes.Stats::class, R.string.tab_stats, Icons.Rounded.BarChart),
+    Tab(Routes.Settings, Routes.Settings::class, R.string.tab_settings, Icons.Rounded.Settings),
 )
 
 /** Navigation actions screens may call. Keeps screens free of NavController. */
@@ -364,9 +366,9 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit, onAdd: () -> Unit)
                         Box(Modifier.width(addSlot), contentAlignment = Alignment.Center) {
                             Box(
                                 Modifier.size(52.dp).clip(CircleShape).background(DA.volt)
-                                    .clickable(onClickLabel = "Log activity", onClick = onAdd),
+                                    .clickable(onClickLabel = stringResource(R.string.log_activity_shortcut), onClick = onAdd),
                                 contentAlignment = Alignment.Center,
-                            ) { Icon(Icons.Rounded.Add, "Log activity", tint = DA.voltInk, modifier = Modifier.size(28.dp)) }
+                            ) { Icon(Icons.Rounded.Add, stringResource(R.string.log_activity_shortcut), tint = DA.voltInk, modifier = Modifier.size(28.dp)) }
                         }
                     }
                     val active = i == selected
@@ -377,12 +379,12 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit, onAdd: () -> Unit)
                     ) {
                         androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
-                                tab.icon, tab.label,
+                                tab.icon, stringResource(tab.label),
                                 tint = if (active) DA.volt else DA.muted,
                                 modifier = Modifier.size(22.dp).pop(active, active),
                             )
                             Spacer(Modifier.height(2.dp))
-                            Text(tab.label, style = MaterialTheme.typography.labelSmall, color = if (active) DA.text else DA.muted)
+                            Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall, color = if (active) DA.text else DA.muted)
                         }
                     }
                 }

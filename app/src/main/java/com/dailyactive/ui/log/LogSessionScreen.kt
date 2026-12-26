@@ -1,5 +1,8 @@
 package com.dailyactive.ui.log
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import com.dailyactive.ui.track.StartTrackingButton
 
 import com.dailyactive.ui.share.ShareSessionButton
@@ -246,16 +249,16 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
                 Column(Modifier.weight(1f)) {
-                    Text(if (form.id == 0L) "Log activity" else "Edit activity", style = MaterialTheme.typography.titleLarge)
+                    Text(if (form.id == 0L) stringResource(R.string.log_title) else stringResource(R.string.log_edit_activity), style = MaterialTheme.typography.titleLarge)
                     form.prefilledFrom?.let {
-                        Text(if (it == "timer") "From the timer" else "From template “$it”", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                        Text(if (it == "timer") stringResource(R.string.log_from_timer) else stringResource(R.string.log_from_template, it), style = MaterialTheme.typography.labelMedium, color = DA.muted)
                     }
                 }
                 if (form.id != 0L) ShareSessionButton(form.id)
                 if (form.loaded && form.id == 0L) StartTrackingButton(nav, form.typeId, inHeader = true)
-                if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete", tint = DA.bad) }
+                if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.action_delete), tint = DA.bad) }
             }
             if (!form.loaded) return@Column
 
@@ -265,7 +268,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
             ) {
                 if (form.id == 0L && form.prefilledFrom == null) StartTimerCard(onClick = { nav.timer() })
 
-                Label("Activity")
+                Label(stringResource(R.string.home_activity))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideUp("log-types")) {
                     items(types, key = { it.id }) { t ->
                         val selected = t.id == form.typeId
@@ -285,29 +288,29 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 }
 
                 DACard(Modifier.fillMaxWidth().scaleUp("log-when")) {
-                    Label("When")
+                    Label(stringResource(R.string.log_when))
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Chip(form.date.format(DateTimeFormatter.ofPattern("EEE d MMM yyyy")), Modifier.weight(1f)) { pickDate = true }
-                        Chip(form.time.format(DateTimeFormatter.ofPattern("HH:mm")), Modifier.width(96.dp)) { pickTime = true }
+                        Chip(form.date.format(com.dailyactive.ui.i18n.localDate("EEE d MMM yyyy")), Modifier.weight(1f)) { pickDate = true }
+                        Chip(form.time.format(com.dailyactive.ui.i18n.localDate("HH:mm")), Modifier.width(96.dp)) { pickTime = true }
                     }
                     Spacer(Modifier.height(16.dp))
-                    Label("Duration")
+                    Label(stringResource(R.string.log_duration))
                     Spacer(Modifier.height(4.dp))
                     Text(
                         buildString {
                             if (form.hours > 0) append("${form.hours} h ")
-                            append("${form.minutes} min")
-                            if (form.existing?.source == "gps" && form.durationSec % 60 > 0) append(" ${form.durationSec % 60} sec")
+                            append(stringResource(R.string.settings_minutes_value, form.minutes))
+                            if (form.existing?.source == "gps" && form.durationSec % 60 > 0) append(stringResource(R.string.log_seconds_suffix, form.durationSec % 60))
                         },
                         style = MaterialTheme.typography.headlineMedium,
                     )
-                    Text("Hours", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                    Text(stringResource(R.string.log_hours), style = MaterialTheme.typography.labelMedium, color = DA.muted)
                     Slider(
                         form.hours.toFloat(), { v -> vm.edit { it.copy(hours = v.toInt()) } }, valueRange = 0f..12f, steps = 11,
                         colors = sliderColors(),
                     )
-                    Text("Minutes", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                    Text(stringResource(R.string.log_minutes), style = MaterialTheme.typography.labelMedium, color = DA.muted)
                     Slider(
                         form.minutes.toFloat(), { v -> vm.edit { it.copy(minutes = (v.toInt() / 5) * 5) } }, valueRange = 0f..55f, steps = 10,
                         colors = sliderColors(),
@@ -317,24 +320,24 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 if (type?.tracksDistance != false) {
                     OutlinedTextField(
                         form.distance, { v -> vm.edit { it.copy(distance = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) } },
-                        label = { Text("Distance (${distanceUnit(miles)})") }, singleLine = true,
+                        label = { Text(stringResource(R.string.log_distance, distanceUnit(miles))) }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 OutlinedTextField(
-                    form.place, { v -> vm.edit { it.copy(place = v) } }, label = { Text("Place (trail, route, gym…)") },
+                    form.place, { v -> vm.edit { it.copy(place = v) } }, label = { Text(stringResource(R.string.log_place_hint)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 com.dailyactive.ui.garage.SessionGaragePicker(form.id, form.typeId, form.existing)
 
                 DACard(Modifier.fillMaxWidth().scaleUp("log-feel")) {
-                    Label("Effort${form.effort?.let { " · $it/10" } ?: ""}")
+                    Label(stringResource(R.string.log_effort, form.effort?.let { " · $it/10" } ?: ""))
                     Slider(
                         (form.effort ?: 5).toFloat(), { v -> vm.edit { it.copy(effort = v.toInt()) } }, valueRange = 1f..10f, steps = 8,
                         colors = sliderColors(DA.sunrise),
                     )
-                    Label("Mood after")
+                    Label(stringResource(R.string.log_mood_after))
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         MoodFaces.forEachIndexed { i, face ->
@@ -352,19 +355,19 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 }
 
                 OutlinedTextField(
-                    form.notes, { v -> vm.edit { it.copy(notes = v) } }, label = { Text("Notes") },
+                    form.notes, { v -> vm.edit { it.copy(notes = v) } }, label = { Text(stringResource(R.string.log_notes)) },
                     minLines = 3, modifier = Modifier.fillMaxWidth(),
                 )
 
-                Label("Tags")
+                Label(stringResource(R.string.log_tags))
                 TagInput(form.tags, knownTags, onChange = { tags -> vm.edit { it.copy(tags = tags) } })
 
-                Label("Photos")
+                Label(stringResource(R.string.log_photos))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(form.photos, key = { it }) { path ->
                         Box(Modifier.size(96.dp).scaleUp(path)) {
                             AsyncImage(
-                                File(path), "Photo", contentScale = ContentScale.Crop,
+                                File(path), stringResource(R.string.log_photo), contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize().photoOrigin(viewer, path).clip(RoundedCornerShape(16.dp))
                                     .clickable { viewer.show(form.photos, form.photos.indexOf(path)) },
                             )
@@ -372,7 +375,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                                 Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color(0xAA000000))
                                     .clickable { vm.edit { it.copy(photos = it.photos - path) } },
                                 contentAlignment = Alignment.Center,
-                            ) { Icon(Icons.Rounded.Close, "Remove photo", Modifier.size(16.dp)) }
+                            ) { Icon(Icons.Rounded.Close, stringResource(R.string.log_remove_photo), Modifier.size(16.dp)) }
                         }
                     }
                     item {
@@ -380,7 +383,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                             Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(DA.surface)
                                 .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                             contentAlignment = Alignment.Center,
-                        ) { Icon(Icons.Rounded.AddPhotoAlternate, "Add photos", tint = DA.volt) }
+                        ) { Icon(Icons.Rounded.AddPhotoAlternate, stringResource(R.string.log_add_photos), tint = DA.volt) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -391,7 +394,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 enabled = form.valid,
                 colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                 modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),
-            ) { Text(if (form.id == 0L) "Save activity" else "Save changes", style = MaterialTheme.typography.titleMedium) }
+            ) { Text(if (form.id == 0L) stringResource(R.string.log_save_activity) else stringResource(R.string.log_save_changes), style = MaterialTheme.typography.titleMedium) }
         }
         PhotoViewer(viewer)
     }
@@ -404,9 +407,9 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 TextButton({
                     state.selectedDateMillis?.let { ms -> vm.edit { it.copy(date = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()) } }
                     pickDate = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.action_ok)) }
             },
-            dismissButton = { TextButton({ pickDate = false }) { Text("Cancel") } },
+            dismissButton = { TextButton({ pickDate = false }) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state) }
     }
     if (pickTime) {
@@ -414,19 +417,19 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
         AlertDialog(
             onDismissRequest = { pickTime = false },
             confirmButton = {
-                TextButton({ vm.edit { it.copy(time = LocalTime.of(state.hour, state.minute)) }; pickTime = false }) { Text("OK") }
+                TextButton({ vm.edit { it.copy(time = LocalTime.of(state.hour, state.minute)) }; pickTime = false }) { Text(stringResource(R.string.action_ok)) }
             },
-            dismissButton = { TextButton({ pickTime = false }) { Text("Cancel") } },
+            dismissButton = { TextButton({ pickTime = false }) { Text(stringResource(R.string.action_cancel)) } },
             text = { TimePicker(state) },
         )
     }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this activity?") },
-            text = { Text("It will be removed from your history, streaks and stats.") },
-            confirmButton = { TextButton({ confirmDelete = false; vm.delete(type?.name ?: "Activity") { nav.back() } }) { Text("Delete", color = DA.bad) } },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.log_delete_this_activity)) },
+            text = { Text(stringResource(R.string.log_delete_body)) },
+            confirmButton = { TextButton({ confirmDelete = false; vm.delete(type?.name ?: appString(R.string.home_activity)) { nav.back() } }) { Text(stringResource(R.string.action_delete), color = DA.bad) } },
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -459,9 +462,9 @@ private fun StartTimerCard(onClick: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (watch.active) "Timer ${formatClock(watch.elapsedMs(now))}" else "Start timer", style = MaterialTheme.typography.titleMedium)
+                Text(if (watch.active) stringResource(R.string.log_timer_running, formatClock(watch.elapsedMs(now))) else stringResource(R.string.log_start_timer), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (watch.active) "Open it to pause or finish" else "Time it live; finish fills in this form",
+                    if (watch.active) stringResource(R.string.log_timer_running_hint) else stringResource(R.string.log_timer_hint),
                     style = MaterialTheme.typography.bodySmall, color = DA.muted,
                 )
             }

@@ -1,5 +1,8 @@
 package com.dailyactive.ui.wellness
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,10 +55,10 @@ fun WeightCard(lb: Boolean, today: LocalDate, nav: Nav, modifier: Modifier = Mod
     DACard(modifier.fillMaxWidth(), onClick = { nav.to(Routes.Weight) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("BODY WEIGHT", style = Eyebrow)
+                Text(stringResource(R.string.well_body_weight), style = Eyebrow)
                 if (latest == null) {
-                    Text("Track your weight", style = MaterialTheme.typography.titleLarge)
-                    Text("A quick weigh-in now and then shows the trend.", style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+                    Text(stringResource(R.string.well_track_weight), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.well_weight_intro), style = MaterialTheme.typography.bodyMedium, color = DA.text2)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(formatWeight(latest.kg, lb), style = MaterialTheme.typography.headlineMedium)
@@ -64,7 +67,7 @@ fun WeightCard(lb: Boolean, today: LocalDate, nav: Nav, modifier: Modifier = Mod
                     }
                     val change = data.sinceYearStart
                     Text(
-                        if (change != null) "${formatWeightChange(change, lb)} since 1 Jan ${data.year}" else "Log a few more to see your trend",
+                        if (change != null) stringResource(R.string.well_change_since_jan, formatWeightChange(change, lb), data.year) else stringResource(R.string.well_log_more_for_trend),
                         style = MaterialTheme.typography.labelMedium, color = DA.muted,
                     )
                 }
@@ -73,7 +76,7 @@ fun WeightCard(lb: Boolean, today: LocalDate, nav: Nav, modifier: Modifier = Mod
                 { adding = true },
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                 modifier = Modifier.size(44.dp),
-            ) { Icon(Icons.Rounded.Add, "Log weight") }
+            ) { Icon(Icons.Rounded.Add, stringResource(R.string.well_log_weight)) }
         }
         if (data.points.size >= 2) {
             Spacer(Modifier.height(10.dp))
@@ -83,7 +86,7 @@ fun WeightCard(lb: Boolean, today: LocalDate, nav: Nav, modifier: Modifier = Mod
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.MonitorWeight, null, tint = DA.muted, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Tap + to add your first weigh-in", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                Text(stringResource(R.string.well_weight_empty_hint), style = MaterialTheme.typography.labelMedium, color = DA.muted)
             }
         }
     }
@@ -100,7 +103,7 @@ fun TrendBadge(trend: WeightTrend, modifier: Modifier = Modifier) {
 
 /** Weight going up or down isn't good or bad by itself, so the colours stay neutral: warm up, cool down. */
 private fun WeightTrend.look(): Triple<ImageVector, Color, String> = when (this) {
-    WeightTrend.Up -> Triple(Icons.AutoMirrored.Rounded.TrendingUp, DA.sunrise, "Trending up")
-    WeightTrend.Down -> Triple(Icons.AutoMirrored.Rounded.TrendingDown, DA.sky, "Trending down")
-    WeightTrend.Flat -> Triple(Icons.AutoMirrored.Rounded.TrendingFlat, DA.text2, "Steady")
+    WeightTrend.Up -> Triple(Icons.AutoMirrored.Rounded.TrendingUp, DA.sunrise, appString(R.string.well_trending_up))
+    WeightTrend.Down -> Triple(Icons.AutoMirrored.Rounded.TrendingDown, DA.sky, appString(R.string.well_trending_down))
+    WeightTrend.Flat -> Triple(Icons.AutoMirrored.Rounded.TrendingFlat, DA.text2, appString(R.string.well_steady))
 }

@@ -1,5 +1,7 @@
 package com.dailyactive.ui.recovery
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -13,9 +15,9 @@ import com.dailyactive.ui.theme.DA
 /** Settings → Recovery: the water goal and reminders, the sleep log and the readiness explainer. */
 @Composable
 fun RecoverySettings(nav: Nav, modifier: Modifier = Modifier) {
-    Group("Recovery", modifier) {
-        TextButton({ nav.to(Routes.Hydration) }, Modifier.fillMaxWidth()) { Text("Water goal and reminders", color = DA.volt) }
-        TextButton({ nav.to(Routes.Sleep) }, Modifier.fillMaxWidth()) { Text("Sleep log", color = DA.volt) }
-        TextButton({ nav.to(Routes.Recovery) }, Modifier.fillMaxWidth()) { Text("How readiness works", color = DA.volt) }
+    Group(stringResource(R.string.rec_recovery), modifier) {
+        TextButton({ nav.to(Routes.Hydration) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.rec_water_goal_and_reminders), color = DA.volt) }
+        TextButton({ nav.to(Routes.Sleep) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.rec_sleep_log), color = DA.volt) }
+        TextButton({ nav.to(Routes.Recovery) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.rec_how_readiness_works), color = DA.volt) }
     }
 }

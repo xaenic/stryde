@@ -1,5 +1,8 @@
 package com.dailyactive.ui.wellness
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +68,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private val Ranges = listOf(30 to "30 days", 90 to "90 days", 365 to "1 year")
+private val Ranges get() = listOf(30 to appString(R.string.well_30_days), 90 to appString(R.string.well_90_days), 365 to appString(R.string.well_1_year))
 
 /** Body weight: the trend chart, a few numbers and every weigh-in, newest first. */
 @Composable
@@ -84,17 +87,17 @@ fun WeightScreen(nav: Nav) {
     fun delete(entry: WeightEntry) = scope.launch {
         graph.weights.delete(entry.id)
         haptics.press()
-        val result = snackbar.showSnackbar("Weigh-in deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+        val result = snackbar.showSnackbar(appString(R.string.well_weigh_in_deleted), actionLabel = appString(R.string.action_undo), duration = SnackbarDuration.Short)
         if (result == SnackbarResult.ActionPerformed) graph.weights.restore(entry)
     }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            BackTopBar("Body weight", onBack = { nav.back() })
+            BackTopBar(stringResource(R.string.well_body_weight_title), onBack = { nav.back() })
             if (data != null && data.entries.isEmpty()) {
                 EmptyState(
-                    Icons.Rounded.MonitorWeight, "No weigh-ins yet",
-                    "Log your weight now and then. The 7-day average smooths out daily swings so you see the real trend.",
+                    Icons.Rounded.MonitorWeight, stringResource(R.string.well_no_weigh_ins_yet),
+                    stringResource(R.string.well_weight_empty_body),
                     Modifier.scaleUp("weight-empty"),
                 )
             } else if (data != null) {
@@ -107,7 +110,7 @@ fun WeightScreen(nav: Nav) {
                         DACard(Modifier.fillMaxWidth().scaleUp("weight-chart")) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    SectionHeader("Trend", data.latest?.let { formatWeight(it.kg, lb) })
+                                    SectionHeader(stringResource(R.string.well_trend), data.latest?.let { formatWeight(it.kg, lb) })
                                 }
                                 TrendBadge(data.trend)
                             }
@@ -129,14 +132,14 @@ fun WeightScreen(nav: Nav) {
                     item("stats") {
                         TileRow {
                             val avg = data.average.lastOrNull()
-                            StatTile(avg?.let { formatWeight(it.kg, lb) } ?: "–", "7-day average", Modifier.weight(1f).scaleUp("w-avg"))
+                            StatTile(avg?.let { formatWeight(it.kg, lb) } ?: "–", stringResource(R.string.well_7_day_average), Modifier.weight(1f).scaleUp("w-avg"))
                             StatTile(
-                                data.sinceYearStart?.let { formatWeightChange(it, lb) } ?: "–", "Since 1 Jan ${data.year}",
+                                data.sinceYearStart?.let { formatWeightChange(it, lb) } ?: "–", stringResource(R.string.well_since_jan, data.year),
                                 Modifier.weight(1f).scaleUp("w-year"), accent = DA.sunrise,
                             )
                         }
                     }
-                    item("history-h") { SectionHeader("Weigh-ins", modifier = Modifier.slideUp("w-history-h")) }
+                    item("history-h") { SectionHeader(stringResource(R.string.well_weigh_ins), modifier = Modifier.slideUp("w-history-h")) }
                     items(data.entries.asReversed(), key = { it.id }) { entry ->
                         EntryRow(entry, lb, Modifier.scaleUp("w-${entry.id}")) { delete(entry) }
                     }
@@ -146,7 +149,7 @@ fun WeightScreen(nav: Nav) {
         ExtendedFloatingActionButton(
             onClick = { adding = true },
             icon = { Icon(Icons.Rounded.Add, null) },
-            text = { Text("Log weight") },
+            text = { Text(stringResource(R.string.well_log_weight)) },
             containerColor = DA.volt, contentColor = DA.voltInk,
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp),
         )
@@ -159,16 +162,16 @@ fun WeightScreen(nav: Nav) {
 private fun Legend() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.foundation.Canvas(Modifier.width(14.dp).height(8.dp)) { drawCircle(DA.sky, size.height / 2) }
-        Text("Weigh-in", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+        Text(stringResource(R.string.well_weigh_in), style = MaterialTheme.typography.labelSmall, color = DA.muted)
         Spacer(Modifier.width(14.dp))
         androidx.compose.foundation.Canvas(Modifier.width(18.dp).height(8.dp)) {
             drawLine(DA.volt, androidx.compose.ui.geometry.Offset(0f, size.height / 2), androidx.compose.ui.geometry.Offset(size.width - 4f, size.height / 2), strokeWidth = 3.dp.toPx())
         }
-        Text("7-day average", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+        Text(stringResource(R.string.well_7_day_average), style = MaterialTheme.typography.labelSmall, color = DA.muted)
     }
 }
 
-private val EntryFormat = DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm")
+private val EntryFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("EEE d MMM yyyy · HH:mm")
 
 @Composable
 private fun EntryRow(entry: WeightEntry, lb: Boolean, modifier: Modifier, onDelete: () -> Unit) {
@@ -181,7 +184,7 @@ private fun EntryRow(entry: WeightEntry, lb: Boolean, modifier: Modifier, onDele
                     style = MaterialTheme.typography.bodySmall, color = DA.muted,
                 )
             }
-            IconButton(onDelete) { Icon(Icons.Rounded.DeleteOutline, "Delete weigh-in", tint = DA.muted) }
+            IconButton(onDelete) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.well_delete_weigh_in), tint = DA.muted) }
         }
     }
 }

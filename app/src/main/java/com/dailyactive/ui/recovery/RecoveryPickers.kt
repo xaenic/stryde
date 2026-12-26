@@ -1,5 +1,7 @@
 package com.dailyactive.ui.recovery
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -31,7 +33,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun clockLabel(time: LocalTime): String {
     val h24 = DateFormat.is24HourFormat(LocalContext.current)
-    return time.format(DateTimeFormatter.ofPattern(if (h24) "HH:mm" else "h:mm a"))
+    return time.format(com.dailyactive.ui.i18n.localDate(if (h24) "HH:mm" else "h:mm a"))
 }
 
 /** The Material clock-face picker in a dialog, tinted with the palette. */
@@ -57,8 +59,8 @@ fun TimePickDialog(title: String, initial: LocalTime, onDismiss: () -> Unit, onP
                 ),
             )
         },
-        confirmButton = { TextButton({ onPick(LocalTime.of(state.hour, state.minute)) }) { Text("Set time", color = DA.volt) } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel", color = DA.text2) } },
+        confirmButton = { TextButton({ onPick(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.rec_set_time), color = DA.volt) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.action_cancel), color = DA.text2) } },
     )
 }
 
@@ -99,8 +101,8 @@ fun rememberNotificationGate(): NotificationGate {
         AlertDialog(
             onDismissRequest = { rationale = null },
             containerColor = DA.surface,
-            title = { Text("Allow notifications?") },
-            text = { Text("Stryde uses notifications for the water reminders you turn on here. You can switch them off any time.") },
+            title = { Text(stringResource(R.string.rec_allow_notifications)) },
+            text = { Text(stringResource(R.string.rec_notifications_why)) },
             confirmButton = {
                 TextButton({
                     rationale = null
@@ -108,9 +110,9 @@ fun rememberNotificationGate(): NotificationGate {
                         pending = action
                         launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else openSettings()
-                }) { Text("Continue", color = DA.volt) }
+                }) { Text(stringResource(R.string.action_continue), color = DA.volt) }
             },
-            dismissButton = { TextButton({ rationale = null }) { Text("Not now", color = DA.text2) } },
+            dismissButton = { TextButton({ rationale = null }) { Text(stringResource(R.string.action_not_now), color = DA.text2) } },
         )
     }
     return NotificationGate(allowed, denied, { rationale = it }, ::openSettings)

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goals_xp">%1$s XP</string>
+    <string name="goals_xp_to_level">%1$s XP to level %2$s</string>
+    <string name="goals_this_weeks_plan">THIS WEEK\'S PLAN</string>
+    <string name="goals_plan_your_week">Plan your week</string>
+    <string name="goals_rest_day">Rest day 🌿</string>
+    <string name="goals_planned_today">Planned today:\u0020</string>
+    <string name="goals_any_activity">Any activity</string>
+    <string name="goals_plan_empty">Pick your active days and per-activity goals.</string>
+    <string name="goals_done_for_today">Done for today ✓</string>
+    <plurals name="goals_planned_days">
+        <item quantity="one">%1$s planned day a week</item>
+        <item quantity="other">%1$s planned days a week</item>
+    </plurals>
+    <string name="goals_title">Weekly plan &amp; goals</string>
+    <string name="goals_goals_per_activity">Goals per activity</string>
+    <string name="goals_per_activity_body">Sessions you want each week, per activity. They show as rings on Today.</string>
+    <string name="goals_per_activity_empty">Turn on an activity below to set a goal for it.</string>
+    <string name="goals_times_per_week">%1$s× / wk</string>
+    <string name="goals_weekly_plan">Weekly plan</string>
+    <string name="goals_weekly_plan_body">Tap the days you plan to be active. The plan repeats every week.</string>
+    <string name="goals_any">Any</string>
+    <string name="goals_no_freezes">No freezes</string>
+    <plurals name="goals_freezes">
+        <item quantity="one">%1$s freeze</item>
+        <item quantity="other">%1$s freezes</item>
+    </plurals>
+    <string name="goals_level_badge">LV</string>
+</resources>

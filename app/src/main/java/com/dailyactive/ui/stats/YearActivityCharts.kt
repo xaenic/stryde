@@ -1,5 +1,8 @@
 package com.dailyactive.ui.stats
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -77,8 +80,8 @@ private val heatColors = listOf(
     DA.surface3, DA.volt.copy(alpha = 0.25f), DA.volt.copy(alpha = 0.48f),
     DA.volt.copy(alpha = 0.72f), DA.volt,
 )
-private val shortDate = DateTimeFormatter.ofPattern("MMM d")
-private val monthName = DateTimeFormatter.ofPattern("MMM")
+private val shortDate: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("MMM d")
+private val monthName: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("MMM")
 
 @Composable
 internal fun YearHeatmap(stats: YearStats, onDay: (LocalDate) -> Unit) {
@@ -88,7 +91,7 @@ internal fun YearHeatmap(stats: YearStats, onDay: (LocalDate) -> Unit) {
     val firstRow = stats.days.first().date.dayOfWeek.value - 1
     DACard(Modifier.fillMaxWidth().scaleUp("heatmap")) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionHeader("Activity heatmap", "Active minutes by day")
+            SectionHeader(stringResource(R.string.stats_activity_heatmap), stringResource(R.string.stats_active_minutes_by_day))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Column(Modifier.height(cell * 7), verticalArrangement = Arrangement.SpaceBetween) {
                     listOf("M", "", "W", "", "F", "", "S").forEach {
@@ -110,7 +113,7 @@ internal fun YearHeatmap(stats: YearStats, onDay: (LocalDate) -> Unit) {
                     }
                     Canvas(
                         Modifier.fillMaxWidth().height(cell * 7)
-                            .semantics { contentDescription = "Daily activity heatmap for ${stats.year}" }
+                            .semantics { contentDescription = appString(R.string.stats_heatmap_a11y, stats.year) }
                             .pointerInput(stats, onDay) {
                                 detectTapGestures { point ->
                                     val step = cell.toPx()
@@ -138,9 +141,9 @@ internal fun YearHeatmap(stats: YearStats, onDay: (LocalDate) -> Unit) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Less", style = MaterialTheme.typography.labelSmall, color = DA.text2)
+                Text(stringResource(R.string.action_less), style = MaterialTheme.typography.labelSmall, color = DA.text2)
                 heatColors.forEach { Box(Modifier.size(10.dp).background(it, RoundedCornerShape(2.dp))) }
-                Text("More", style = MaterialTheme.typography.labelSmall, color = DA.text2)
+                Text(stringResource(R.string.action_more), style = MaterialTheme.typography.labelSmall, color = DA.text2)
             }
         }
     }
@@ -163,12 +166,12 @@ internal fun WeeklyChart(stats: YearStats, today: LocalDate, goal: Int) {
     val maximum = maxOf(stats.weeks.maxOf { it.activeMinutes }, goal, 1)
     DACard(Modifier.fillMaxWidth().scaleUp("weekly")) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionHeader("Weekly minutes", "Active time by week")
-            Text("Weekly goal · $goal min", style = MaterialTheme.typography.labelMedium, color = DA.sunrise)
+            SectionHeader(stringResource(R.string.stats_weekly_minutes), stringResource(R.string.stats_active_time_by_week))
+            Text(stringResource(R.string.stats_weekly_goal_min, goal), style = MaterialTheme.typography.labelMedium, color = DA.sunrise)
             Column(Modifier.horizontalScroll(scroll).width(weekWidth * stats.weeks.size)) {
                 Canvas(
                     Modifier.fillMaxWidth().height(122.dp)
-                        .semantics { contentDescription = "Weekly active minutes, goal $goal minutes" }
+                        .semantics { contentDescription = appString(R.string.stats_weekly_minutes_a11y, goal) }
                         .pointerInput(stats) {
                             detectTapGestures { point ->
                                 val index = (point.x / weekWidth.toPx()).toInt().coerceIn(stats.weeks.indices)
@@ -198,7 +201,7 @@ internal fun WeeklyChart(stats: YearStats, today: LocalDate, goal: Int) {
                     stats.weeks.forEachIndexed { index, week ->
                         if (index == 0 || week.monday.dayOfMonth <= 7) {
                             Text(
-                                if (index == 0) "Jan" else week.monday.format(monthName),
+                                if (index == 0) java.time.Month.JANUARY.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) else week.monday.format(monthName),
                                 Modifier.offset(x = weekWidth * index + 4.dp),
                                 style = MaterialTheme.typography.labelSmall, color = DA.text2,
                             )
@@ -207,11 +210,11 @@ internal fun WeeklyChart(stats: YearStats, today: LocalDate, goal: Int) {
                 }
             }
             val week = stats.weeks.getOrNull(selected)
-            val detail = if (week == null) "Swipe to explore · Tap a bar for details" else {
+            val detail = if (week == null) stringResource(R.string.stats_swipe_hint) else {
                 val first = maxOf(week.monday, stats.days.first().date)
                 val last = minOf(week.monday.plusDays(6), stats.days.last().date)
                 val range = "${first.format(shortDate)} – ${last.format(shortDate)}"
-                "$range  ·  ${week.activeMinutes} min" + if (selected == current) "  ·  This week" else ""
+                stringResource(R.string.stats_week_range_minutes, range, week.activeMinutes) + if (selected == current) stringResource(R.string.stats_this_week_suffix) else ""
             }
             Text(detail, style = MaterialTheme.typography.labelMedium,
                 color = if (week == null) DA.text2 else DA.volt,

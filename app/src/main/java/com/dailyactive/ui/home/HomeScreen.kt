@@ -1,5 +1,8 @@
 package com.dailyactive.ui.home
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import com.dailyactive.ui.track.StartTrackingButton
 
 import androidx.compose.foundation.background
@@ -123,7 +126,7 @@ fun HomeScreen(nav: Nav) {
         item("quick") { QuickLog(state.enabledTypes, onLog = { nav.logSession(it.id) }) }
         if (templates.isNotEmpty()) item("templates") { TemplatesRow(templates, nav) }
         if (state.sessions.isNotEmpty()) {
-            item("recent-h") { SectionHeader("Recent", modifier = Modifier.slideUp("recent-h")) }
+            item("recent-h") { SectionHeader(stringResource(R.string.home_recent), modifier = Modifier.slideUp("recent-h")) }
             items(state.sessions.take(5), key = { it.session.id }) {
                 SessionRow(it, state.typesById[it.session.typeId], state.settings.useMiles, Modifier.scaleUp(it.session.id)) {
                     nav.sessionDetail(it.session.id)
@@ -136,15 +139,15 @@ fun HomeScreen(nav: Nav) {
 @Composable
 private fun Greeting(state: Overview, modifier: Modifier) {
     val hour = LocalTime.now().hour
-    val hello = when (hour) { in 4..11 -> "Good morning"; in 12..17 -> "Good afternoon"; else -> "Good evening" }
+    val hello = when (hour) { in 4..11 -> stringResource(R.string.home_good_morning); in 12..17 -> stringResource(R.string.home_good_afternoon); else -> stringResource(R.string.home_good_evening) }
     val name = state.settings.name.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""
     Column(modifier) {
-        Text(state.today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")).uppercase(), style = com.dailyactive.ui.theme.Eyebrow)
+        Text(state.today.format(com.dailyactive.ui.i18n.localDate("EEEE, d MMMM")).uppercase(), style = com.dailyactive.ui.theme.Eyebrow)
         Text("$hello$name", style = MaterialTheme.typography.headlineMedium)
         val line = when {
-            state.todayActive -> "Today counts. Nice work."
-            state.streak > 0 -> "Keep your ${state.streak}-day streak alive today."
-            else -> "One session today starts a streak."
+            state.todayActive -> stringResource(R.string.home_today_counts_nice_work)
+            state.streak > 0 -> stringResource(R.string.home_keep_streak_alive, state.streak)
+            else -> stringResource(R.string.home_one_session_starts_streak)
         }
         Text(line, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
     }
@@ -164,16 +167,16 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
                     Spacer(Modifier.width(6.dp))
                     Text("${state.freezes.streak}", style = MaterialTheme.typography.displaySmall)
                 }
-                Text("day streak", style = MaterialTheme.typography.labelLarge, color = DA.text2)
+                Text(stringResource(R.string.home_day_streak), style = MaterialTheme.typography.labelLarge, color = DA.text2)
                 Spacer(Modifier.height(4.dp))
-                Text("Best ${state.bestStreak} days", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                Text(pluralStringResource(R.plurals.home_best_days, state.bestStreak, state.bestStreak), style = MaterialTheme.typography.labelMedium, color = DA.muted)
                 Spacer(Modifier.height(6.dp))
                 FreezeBank(state.freezes.banked)
             }
             ProgressRing(state.week.dayFraction, size = 112.dp, stroke = 11.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${state.week.activeDays}/${state.week.goalDays}", style = MaterialTheme.typography.titleLarge)
-                    Text("days", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                    Text(stringResource(R.string.home_days_label), style = MaterialTheme.typography.labelSmall, color = DA.muted)
                 }
             }
         }
@@ -181,8 +184,8 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
         WeekDots(state)
         Spacer(Modifier.height(12.dp))
         Row {
-            Text("This week", style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f))
-            Text("${state.week.minutes} / ${state.week.goalMinutes} min", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.home_this_week), style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.home_min, state.week.minutes, state.week.goalMinutes), style = MaterialTheme.typography.labelMedium)
         }
         Spacer(Modifier.height(6.dp))
         ProgressBar(state.week.minuteFraction, color = DA.sky)
@@ -219,7 +222,7 @@ private fun WeekDots(state: Overview) {
                     ).then(if (planned && !active && !frozen) Modifier.border(2.dp, DA.volt.copy(alpha = 0.75f), CircleShape) else Modifier)
                         .pop(active, active),
                     contentAlignment = Alignment.Center,
-                ) { if (frozen) Icon(Icons.Rounded.AcUnit, "Streak freeze", tint = DA.bg, modifier = Modifier.size(16.dp)) }
+                ) { if (frozen) Icon(Icons.Rounded.AcUnit, stringResource(R.string.home_streak_freeze), tint = DA.bg, modifier = Modifier.size(16.dp)) }
             }
         }
     }
@@ -232,22 +235,22 @@ private fun YearCard(state: Overview, modifier: Modifier) {
     DACard(modifier.fillMaxWidth()) {
         if (today.year < year) {
             val days = ChronoUnit.DAYS.between(today, LocalDate.of(year, 1, 1))
-            SectionHeader("Countdown", "$days days to $year")
+            SectionHeader(stringResource(R.string.home_countdown), pluralStringResource(R.plurals.home_days_to_year, days.toInt(), days, year))
             Text(
-                "Warm up now. Everything you log counts toward your streak today; the $year goals start on 1 January.",
+                stringResource(R.string.home_warm_up_note, year),
                 style = MaterialTheme.typography.bodyMedium, color = DA.text2,
             )
         } else {
             val sessions = state.inYear(year)
             val activeDays = state.activeDays.count { it.year == year }
             val km = sessions.sumOf { it.session.distanceM ?: 0.0 } / 1000.0
-            SectionHeader("$year goal", "$activeDays of ${state.settings.yearGoalDays} active days")
+            SectionHeader(stringResource(R.string.home_goal, year), pluralStringResource(R.plurals.home_of_active_days, state.settings.yearGoalDays, activeDays, state.settings.yearGoalDays))
             Spacer(Modifier.height(10.dp))
             ProgressBar(activeDays / state.settings.yearGoalDays.coerceAtLeast(1).toFloat())
             Spacer(Modifier.height(12.dp))
             Row {
-                Text("Distance", style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f))
-                Text("${km.toInt()} / ${state.settings.yearGoalKm} km", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.home_distance), style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.home_km_of_goal, km.toInt(), state.settings.yearGoalKm), style = MaterialTheme.typography.labelMedium)
             }
             Spacer(Modifier.height(6.dp))
             ProgressBar((km / state.settings.yearGoalKm.coerceAtLeast(1)).toFloat(), color = DA.sunrise)
@@ -258,7 +261,7 @@ private fun YearCard(state: Overview, modifier: Modifier) {
 @Composable
 private fun QuickLog(types: List<ActivityType>, onLog: (ActivityType) -> Unit) {
     Column {
-        SectionHeader("Quick log", modifier = Modifier.slideUp("quick-h"))
+        SectionHeader(stringResource(R.string.home_quick_log), modifier = Modifier.slideUp("quick-h"))
         Spacer(Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideIn("quick-row")) {
             items(types, key = { it.id }) { type ->
@@ -282,9 +285,9 @@ fun SessionRow(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, mod
             ActivityBadge(type, size = 44.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(type?.name ?: "Activity", style = MaterialTheme.typography.titleMedium)
-                val date = LocalDate.ofEpochDay(s.epochDay).format(DateTimeFormatter.ofPattern("EEE d MMM"))
-                val extra = listOfNotNull(s.place.takeIf { it.isNotBlank() }, if (item.photos.isNotEmpty()) "${item.photos.size} photos" else null)
+                Text(type?.name ?: stringResource(R.string.home_activity), style = MaterialTheme.typography.titleMedium)
+                val date = LocalDate.ofEpochDay(s.epochDay).format(com.dailyactive.ui.i18n.localDate("EEE d MMM"))
+                val extra = listOfNotNull(s.place.takeIf { it.isNotBlank() }, if (item.photos.isNotEmpty()) pluralStringResource(R.plurals.home_photos, item.photos.size, item.photos.size) else null)
                 Text((listOf(date) + extra).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
             Column(horizontalAlignment = Alignment.End) {

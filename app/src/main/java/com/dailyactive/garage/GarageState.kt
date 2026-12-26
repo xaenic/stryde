@@ -1,5 +1,8 @@
 package com.dailyactive.garage
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import com.dailyactive.data.FuelFillEntity
 import com.dailyactive.data.GarageRepository
 import com.dailyactive.data.Gear
@@ -74,8 +77,8 @@ data class GarageSnapshot(
         } + gear.filter { !it.gear.retired && it.wear.state != DueState.Ok }.map { g ->
             GarageAlert(
                 key = "gear:${g.gear.id}:${g.wear.state}",
-                title = if (g.wear.state == DueState.Overdue) "Time to retire ${g.gear.name}" else "${g.gear.name} near retirement",
-                body = "Gear",
+                title = if (g.wear.state == DueState.Overdue) appString(R.string.garage_time_to_retire, g.gear.name) else appString(R.string.garage_near_retirement, g.gear.name),
+                body = appString(R.string.garage_gear),
                 state = g.wear.state,
                 vehicleId = null,
             )

@@ -295,14 +295,14 @@ private const val MPG_US_PER_KM_PER_L = 2.352145833
 
 /** "32.4 km/L", or US "76.2 mpg" when the user reads miles. */
 fun formatEconomy(kmPerLitre: Double, miles: Boolean): String =
-    if (miles) String.format(java.util.Locale.US, "%.1f mpg", kmPerLitre * MPG_US_PER_KM_PER_L)
-    else String.format(java.util.Locale.US, "%.1f km/L", kmPerLitre)
+    if (miles) String.format(java.util.Locale.getDefault(), "%.1f mpg", kmPerLitre * MPG_US_PER_KM_PER_L)
+    else String.format(java.util.Locale.getDefault(), "%.1f km/L", kmPerLitre)
 
-fun formatPer100(litresPer100Km: Double): String = String.format(java.util.Locale.US, "%.1f L/100 km", litresPer100Km)
+fun formatPer100(litresPer100Km: Double): String = String.format(java.util.Locale.getDefault(), "%.1f L/100 km", litresPer100Km)
 
 /** A whole-number odometer, "12,480 km". */
 fun formatOdometer(meters: Double, miles: Boolean): String =
-    String.format(java.util.Locale.US, "%,d %s", fromMeters(meters, miles).toLong(), distanceUnit(miles))
+    String.format(java.util.Locale.getDefault(), "%,d %s", fromMeters(meters, miles).toLong(), distanceUnit(miles))
 
 /** Cost per km (or mi) from cost per km. */
 fun costPerUnit(costPerKm: Double, miles: Boolean) = if (miles) costPerKm * 1.609344 else costPerKm

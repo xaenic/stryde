@@ -1,5 +1,8 @@
 package com.dailyactive.ui.wellness
 
+import com.dailyactive.ui.i18n.tr
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -54,14 +57,14 @@ fun OnThisDayCard(memories: List<Memory<SessionWithPhotos>>, state: Overview, na
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.History, null, tint = DA.sunrise, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("ON THIS DAY", style = Eyebrow, color = DA.sunrise)
+            Text(stringResource(R.string.well_on_this_day), style = Eyebrow, color = DA.sunrise)
         }
         Spacer(Modifier.height(4.dp))
-        Text(memories.first().label.replaceFirstChar { it.uppercase() } + ", you were out moving.", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.well_memory_headline, memories.first().label.replaceFirstChar { it.uppercase() }), style = MaterialTheme.typography.titleMedium)
         memories.take(3).forEach { memory ->
             Spacer(Modifier.height(12.dp))
             Text(
-                "${memory.label.uppercase()} · ${memory.date.format(DateTimeFormatter.ofPattern("d MMM yyyy"))}",
+                "${tr(memory.label).uppercase()} · ${memory.date.format(com.dailyactive.ui.i18n.localDate("d MMM yyyy"))}",
                 style = Eyebrow, color = DA.muted,
             )
             memory.items.take(3).forEach { item ->
@@ -83,12 +86,12 @@ private fun MemoryRow(item: SessionWithPhotos, state: Overview, modifier: Modifi
         val photo = item.photos.minByOrNull { it.sortOrder }
         Box(Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).background(DA.surface3), contentAlignment = Alignment.Center) {
             if (photo != null) {
-                AsyncImage(File(photo.path), contentDescription = "Photo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                AsyncImage(File(photo.path), contentDescription = stringResource(R.string.log_photo), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else ActivityBadge(type, size = 40.dp)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(type?.name ?: "Activity", style = MaterialTheme.typography.titleSmall)
+            Text(type?.name ?: stringResource(R.string.home_activity), style = MaterialTheme.typography.titleSmall)
             val detail = listOfNotNull(
                 formatDuration(s.durationSec),
                 s.distanceM?.let { formatDistance(it, state.settings.useMiles) },

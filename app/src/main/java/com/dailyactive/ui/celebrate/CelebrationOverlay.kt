@@ -1,5 +1,11 @@
 package com.dailyactive.ui.celebrate
 
+import com.dailyactive.ui.i18n.tr
+import com.dailyactive.ui.i18n.appPlural
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -73,20 +79,20 @@ private data class Moment(
 
 private fun Celebration.moment(): Moment = when (this) {
     is Celebration.Badge -> Moment(
-        "Badge unlocked", achievement.title, achievement.description,
+        appString(R.string.celebrate_badge_unlocked), tr(achievement.title), tr(achievement.description),
         MedalStyles.forTier(achievement.tier), badgeIcon(achievement.icon),
-        chip = "${achievement.tier.label} · +${achievement.tier.bonusXp} XP",
+        chip = appString(R.string.celebrate_tier_xp, com.dailyactive.ui.i18n.tr(achievement.tier.label), achievement.tier.bonusXp),
     )
     is Celebration.WeekGoal -> Moment(
-        "Weekly goal", "Goal reached!", "$days active days this week. Anything more is a bonus.",
+        appString(R.string.celebrate_weekly_goal), appString(R.string.celebrate_goal_reached), appPlural(R.plurals.celebrate_week_days, days, days),
         MedalStyles.volt, Icons.Rounded.Flag,
     )
     is Celebration.Streak -> Moment(
-        "Streak", "$days-day streak", "You've been active $days days running. Keep the fire going.",
+        appString(R.string.celebrate_streak), appString(R.string.celebrate_day_streak, days), appPlural(R.plurals.celebrate_days_running, days, days),
         MedalStyles.ember, Icons.Rounded.LocalFireDepartment,
     )
     is Celebration.LevelUp -> Moment(
-        "Level up", "Level $level", "You're now a ${levelTitle(level)}. Every active minute counts.",
+        appString(R.string.celebrate_level_up), appString(R.string.celebrate_level, level), appString(R.string.celebrate_level_title, tr(levelTitle(level))),
         MedalStyles.gold, null, centerText = "$level",
     )
 }
@@ -138,7 +144,7 @@ private fun CelebrationFull(m: Moment, more: Int, seed: Int, speed: Float, onDon
 
     Box(
         Modifier.fillMaxSize()
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Continue") { leave() },
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = stringResource(R.string.action_continue)) { leave() },
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = scrim.value }.background(DA.bg.copy(alpha = 0.86f)))
@@ -166,7 +172,7 @@ private fun CelebrationFull(m: Moment, more: Int, seed: Int, speed: Float, onDon
             ) { MomentText(m) }
         }
         Text(
-            if (more > 0) "Tap to continue · $more more" else "Tap to continue",
+            if (more > 0) stringResource(R.string.celebrate_tap_more, more) else stringResource(R.string.celebrate_tap_to_continue),
             style = MaterialTheme.typography.labelLarge, color = DA.text2,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 40.dp)
                 .graphicsLayer { alpha = text.value },
@@ -191,7 +197,7 @@ private fun CelebrationCard(m: Moment, more: Int, onDone: () -> Unit) {
                 Button(
                     onDone, colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (more > 0) "Next ($more more)" else "Continue", style = MaterialTheme.typography.titleSmall) }
+                ) { Text(if (more > 0) stringResource(R.string.celebrate_next_more, more) else stringResource(R.string.action_continue), style = MaterialTheme.typography.titleSmall) }
             }
         }
     }

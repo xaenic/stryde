@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_year_in_review">Year in review</string>
+    <string name="review_preview_story">Preview your %1$s story</string>
+    <string name="review_your_year_in_review">Your %1$s in review</string>
+    <string name="review_entry_empty">Your story appears as you log sessions.</string>
+    <string name="review_entry_partial">See the story so far. It keeps growing until 31 December.</string>
+    <string name="review_entry_body">Your year as a story: streaks, records, places and your one word.</string>
+    <string name="review_ready">Your %1$s in review is ready</string>
+    <string name="review_ready_body">Tap through your year: top activity, longest streak, records and more.</string>
+    <string name="review_next_slide">Next slide</string>
+    <string name="review_previous_slide">Previous slide</string>
+    <string name="review_header">STRYDE · %1$s IN REVIEW</string>
+    <string name="review_close_review">Close review</string>
+    <string name="review_couldnt_share">Couldn’t share this slide.</string>
+    <string name="review_share_my_year">Share my year</string>
+    <string name="review_share_your_year">Share your year</string>
+    <plurals name="review_sessions_so_far">
+        <item quantity="one">%1$s session so far. Every story starts somewhere.</item>
+        <item quantity="other">%1$s sessions so far. Every story starts somewhere.</item>
+    </plurals>
+    <plurals name="review_sessions_tap">
+        <item quantity="one">%1$s session. Tap to see the highlights.</item>
+        <item quantity="other">%1$s sessions. Tap to see the highlights.</item>
+    </plurals>
+    <plurals name="review_active_days_label">
+        <item quantity="one">active day</item>
+        <item quantity="other">active days</item>
+    </plurals>
+    <plurals name="review_hours_label">
+        <item quantity="one">hour on the move</item>
+        <item quantity="other">hours on the move</item>
+    </plurals>
+    <plurals name="review_days_in_a_row">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
+    <plurals name="review_month_sessions">
+        <item quantity="one">%1$s across %2$s session.</item>
+        <item quantity="other">%1$s across %2$s sessions.</item>
+    </plurals>
+    <plurals name="review_favourite_hour">
+        <item quantity="one">Most often you started around %1$s (%2$s session).</item>
+        <item quantity="other">Most often you started around %1$s (%2$s sessions).</item>
+    </plurals>
+    <plurals name="review_badges_earned">
+        <item quantity="one">badge earned in %1$s</item>
+        <item quantity="other">badges earned in %1$s</item>
+    </plurals>
+    <plurals name="review_why_metronome">
+        <item quantity="one">%1$s active day. That\'s a habit.</item>
+        <item quantity="other">%1$s active days. That\'s a habit.</item>
+    </plurals>
+    <plurals name="review_why_explorer">
+        <item quantity="one">%1$s different activity this year.</item>
+        <item quantity="other">%1$s different activities this year.</item>
+    </plurals>
+    <plurals name="review_why_default">
+        <item quantity="one">%1$s active day · %2$s logged.</item>
+        <item quantity="other">%1$s active days · %2$s logged.</item>
+    </plurals>
+    <plurals name="review_sessions_label">
+        <item quantity="one">session</item>
+        <item quantity="other">sessions</item>
+    </plurals>
+    <plurals name="review_badges_label">
+        <item quantity="one">badge</item>
+        <item quantity="other">badges</item>
+    </plurals>
+    <plurals name="review_best_streak_label">
+        <item quantity="one">day best streak</item>
+        <item quantity="other">day best streak</item>
+    </plurals>
+    <string name="review_year_suffix">\u0020\u0020· \u0020%1$s in review</string>
+    <string name="review_year_in_review_title">%1$s in review</string>
+    <string name="review_not_enough_data">Not enough data yet</string>
+    <string name="review_nothing_logged">Nothing was logged in %1$s, so there\'s no story to tell. Your next year can be different.</string>
+    <string name="review_log_a_few">Log a few sessions in %1$s and Stryde will turn them into your story: streaks, records, places and more.</string>
+    <string name="review_log_an_activity">Log an activity</string>
+    <string name="review_your_year_in_review_2">Your year in review</string>
+    <string name="review_hello_sparse">%1$syour story is just getting started.</string>
+    <string name="review_hello">%1$shere\'s how you moved in %2$s.</string>
+    <string name="review_time_well_spent">Time well spent</string>
+    <string name="review_dots_body">Every dot is a day of %1$s. The bright ones are the days you showed up.</string>
+    <string name="review_your_top_activity">Your top activity</string>
+    <string name="review_top_share">%1$s%% of all the time you logged.</string>
+    <string name="review_streak_range">%1$s – %2$s. Nothing could stop you.</string>
+    <string name="review_distance_label">%1$s under your own power</string>
+    <string name="review_landmark_partial">That\'s %1$s%% of %2$s. A great start.</string>
+    <string name="review_landmark_trip">That\'s like you %1$s from %2$s to %3$s.</string>
+    <string name="review_landmark_trip_times">That\'s like you %1$s from %2$s to %3$s, %4$s times over.</string>
+    <string name="review_landmark_times">That\'s %1$s× %2$s.</string>
+    <string name="review_ride_extra">Plus %1$s on two wheels.</string>
+    <string name="review_busiest_month">Busiest month</string>
+    <string name="review_month_was_yours">%1$s was your month.</string>
+    <string name="review_favourite_time_of_day">Favourite time of day</string>
+    <string name="review_morning">A morning person, through and through.</string>
+    <string name="review_afternoon">Afternoons were yours.</string>
+    <string name="review_evening">You came alive in the evening.</string>
+    <string name="review_night">A creature of the night.</string>
+    <string name="review_bests_of">Your bests of %1$s</string>
+    <string name="review_farthest">Farthest</string>
+    <string name="review_biggest_climb">Biggest climb</string>
+    <string name="review_feet">%1$s ft</string>
+    <string name="review_biggest_day">Biggest day</string>
+    <string name="review_earliest_start">Earliest start</string>
+    <string name="review_badges">Badges</string>
+    <string name="review_and_more">…and %1$s more.</string>
+    <string name="review_top_places">Top places</string>
+    <string name="review_your_spot">Your spot</string>
+    <string name="review_where_you_went">Where you went</string>
+    <string name="review_in_pictures">%1$s in pictures</string>
+    <string name="review_moments">Moments worth keeping</string>
+    <string name="review_session_photo">Session photo</string>
+    <string name="review_one_word">Your %1$s in one word</string>
+    <string name="review_why_early">Most of your sessions started before 7:00.</string>
+    <string name="review_why_night">So many of your sessions started after 20:00.</string>
+    <string name="review_why_streak">A %1$s-day streak says it all.</string>
+    <string name="review_why_rising">Keep logging and this word could change.</string>
+    <string name="review_my_year">My %1$s on Stryde</string>
+    <string name="review_hours_moving">hours moving</string>
+    <string name="review_top_activity">top activity</string>
+    <string name="review_busiest_month_label">busiest month</string>
+    <string name="review_closing">Here\'s to an even more active %1$s.</string>
+    <string name="review_distance_label_short">distance</string>
+    <string name="review_verb_ran">ran</string>
+    <string name="review_verb_rode">rode</string>
+    <string name="review_verb_swam">swam</string>
+    <string name="review_verb_hiked">hiked</string>
+    <string name="review_verb_walked">walked</string>
+</resources>
