@@ -228,149 +228,149 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
     val knownTags = remember(overview.sessions) { tagsByUse(overview.sessions.map { it.session.tags }) }
 
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Column(Modifier.weight(1f)) {
-                Text(if (form.id == 0L) "Log activity" else "Edit activity", style = MaterialTheme.typography.titleLarge)
-                form.prefilledFrom?.let {
-                    Text(if (it == "timer") "From the timer" else "From template “$it”", style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                }
-            }
-            if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete", tint = DA.bad) }
-        }
-        if (!form.loaded) return@Column
-
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (form.id == 0L && form.prefilledFrom == null) StartTimerCard(onClick = { nav.timer() })
-
-            Label("Activity")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideUp("log-types")) {
-                items(types, key = { it.id }) { t ->
-                    val selected = t.id == form.typeId
-                    Column(
-                        Modifier.clip(RoundedCornerShape(18.dp))
-                            .background(if (selected) t.tint.copy(alpha = 0.18f) else DA.surface)
-                            .clickable { vm.edit { it.copy(typeId = t.id) } }
-                            .padding(horizontal = 14.dp, vertical = 12.dp)
-                            .pop(selected, selected),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        ActivityBadge(t, size = 40.dp)
-                        Spacer(Modifier.height(6.dp))
-                        Text(t.name, style = MaterialTheme.typography.labelMedium, color = if (selected) DA.text else DA.text2)
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                Column(Modifier.weight(1f)) {
+                    Text(if (form.id == 0L) "Log activity" else "Edit activity", style = MaterialTheme.typography.titleLarge)
+                    form.prefilledFrom?.let {
+                        Text(if (it == "timer") "From the timer" else "From template “$it”", style = MaterialTheme.typography.labelMedium, color = DA.muted)
                     }
                 }
+                if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete", tint = DA.bad) }
             }
+            if (!form.loaded) return@Column
 
-            DACard(Modifier.fillMaxWidth().scaleUp("log-when")) {
-                Label("When")
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Chip(form.date.format(DateTimeFormatter.ofPattern("EEE d MMM yyyy")), Modifier.weight(1f)) { pickDate = true }
-                    Chip(form.time.format(DateTimeFormatter.ofPattern("HH:mm")), Modifier.width(96.dp)) { pickTime = true }
-                }
-                Spacer(Modifier.height(16.dp))
-                Label("Duration")
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    buildString { if (form.hours > 0) append("${form.hours} h "); append("${form.minutes} min") },
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Text("Hours", style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                Slider(
-                    form.hours.toFloat(), { v -> vm.edit { it.copy(hours = v.toInt()) } }, valueRange = 0f..12f, steps = 11,
-                    colors = sliderColors(),
-                )
-                Text("Minutes", style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                Slider(
-                    form.minutes.toFloat(), { v -> vm.edit { it.copy(minutes = (v.toInt() / 5) * 5) } }, valueRange = 0f..55f, steps = 10,
-                    colors = sliderColors(),
-                )
-            }
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                if (form.id == 0L && form.prefilledFrom == null) StartTimerCard(onClick = { nav.timer() })
 
-            if (type?.tracksDistance != false) {
-                OutlinedTextField(
-                    form.distance, { v -> vm.edit { it.copy(distance = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) } },
-                    label = { Text("Distance (${distanceUnit(miles)})") }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            OutlinedTextField(
-                form.place, { v -> vm.edit { it.copy(place = v) } }, label = { Text("Place (trail, route, gym…)") },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-
-            DACard(Modifier.fillMaxWidth().scaleUp("log-feel")) {
-                Label("Effort${form.effort?.let { " · $it/10" } ?: ""}")
-                Slider(
-                    (form.effort ?: 5).toFloat(), { v -> vm.edit { it.copy(effort = v.toInt()) } }, valueRange = 1f..10f, steps = 8,
-                    colors = sliderColors(DA.sunrise),
-                )
-                Label("Mood after")
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    MoodFaces.forEachIndexed { i, face ->
-                        val value = i + 1
-                        val selected = form.mood == value
-                        Box(
-                            Modifier.size(48.dp).clip(CircleShape)
-                                .background(if (selected) DA.volt.copy(alpha = 0.2f) else Color.Transparent)
-                                .clickable { vm.edit { it.copy(mood = if (selected) null else value) } }
+                Label("Activity")
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideUp("log-types")) {
+                    items(types, key = { it.id }) { t ->
+                        val selected = t.id == form.typeId
+                        Column(
+                            Modifier.clip(RoundedCornerShape(18.dp))
+                                .background(if (selected) t.tint.copy(alpha = 0.18f) else DA.surface)
+                                .clickable { vm.edit { it.copy(typeId = t.id) } }
+                                .padding(horizontal = 14.dp, vertical = 12.dp)
                                 .pop(selected, selected),
-                            contentAlignment = Alignment.Center,
-                        ) { Text(face, style = MaterialTheme.typography.headlineSmall) }
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            ActivityBadge(t, size = 40.dp)
+                            Spacer(Modifier.height(6.dp))
+                            Text(t.name, style = MaterialTheme.typography.labelMedium, color = if (selected) DA.text else DA.text2)
+                        }
                     }
                 }
-            }
 
-            OutlinedTextField(
-                form.notes, { v -> vm.edit { it.copy(notes = v) } }, label = { Text("Notes") },
-                minLines = 3, modifier = Modifier.fillMaxWidth(),
-            )
+                DACard(Modifier.fillMaxWidth().scaleUp("log-when")) {
+                    Label("When")
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Chip(form.date.format(DateTimeFormatter.ofPattern("EEE d MMM yyyy")), Modifier.weight(1f)) { pickDate = true }
+                        Chip(form.time.format(DateTimeFormatter.ofPattern("HH:mm")), Modifier.width(96.dp)) { pickTime = true }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Label("Duration")
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        buildString { if (form.hours > 0) append("${form.hours} h "); append("${form.minutes} min") },
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                    Text("Hours", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                    Slider(
+                        form.hours.toFloat(), { v -> vm.edit { it.copy(hours = v.toInt()) } }, valueRange = 0f..12f, steps = 11,
+                        colors = sliderColors(),
+                    )
+                    Text("Minutes", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                    Slider(
+                        form.minutes.toFloat(), { v -> vm.edit { it.copy(minutes = (v.toInt() / 5) * 5) } }, valueRange = 0f..55f, steps = 10,
+                        colors = sliderColors(),
+                    )
+                }
 
-            Label("Tags")
-            TagInput(form.tags, knownTags, onChange = { tags -> vm.edit { it.copy(tags = tags) } })
+                if (type?.tracksDistance != false) {
+                    OutlinedTextField(
+                        form.distance, { v -> vm.edit { it.copy(distance = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) } },
+                        label = { Text("Distance (${distanceUnit(miles)})") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                OutlinedTextField(
+                    form.place, { v -> vm.edit { it.copy(place = v) } }, label = { Text("Place (trail, route, gym…)") },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
 
-            Label("Photos")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(form.photos, key = { it }) { path ->
-                    Box(Modifier.size(96.dp).scaleUp(path)) {
-                        AsyncImage(
-                            File(path), "Photo", contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize().photoOrigin(viewer, path).clip(RoundedCornerShape(16.dp))
-                                .clickable { viewer.show(form.photos, form.photos.indexOf(path)) },
-                        )
+                DACard(Modifier.fillMaxWidth().scaleUp("log-feel")) {
+                    Label("Effort${form.effort?.let { " · $it/10" } ?: ""}")
+                    Slider(
+                        (form.effort ?: 5).toFloat(), { v -> vm.edit { it.copy(effort = v.toInt()) } }, valueRange = 1f..10f, steps = 8,
+                        colors = sliderColors(DA.sunrise),
+                    )
+                    Label("Mood after")
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        MoodFaces.forEachIndexed { i, face ->
+                            val value = i + 1
+                            val selected = form.mood == value
+                            Box(
+                                Modifier.size(48.dp).clip(CircleShape)
+                                    .background(if (selected) DA.volt.copy(alpha = 0.2f) else Color.Transparent)
+                                    .clickable { vm.edit { it.copy(mood = if (selected) null else value) } }
+                                    .pop(selected, selected),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(face, style = MaterialTheme.typography.headlineSmall) }
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    form.notes, { v -> vm.edit { it.copy(notes = v) } }, label = { Text("Notes") },
+                    minLines = 3, modifier = Modifier.fillMaxWidth(),
+                )
+
+                Label("Tags")
+                TagInput(form.tags, knownTags, onChange = { tags -> vm.edit { it.copy(tags = tags) } })
+
+                Label("Photos")
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(form.photos, key = { it }) { path ->
+                        Box(Modifier.size(96.dp).scaleUp(path)) {
+                            AsyncImage(
+                                File(path), "Photo", contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize().photoOrigin(viewer, path).clip(RoundedCornerShape(16.dp))
+                                    .clickable { viewer.show(form.photos, form.photos.indexOf(path)) },
+                            )
+                            Box(
+                                Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color(0xAA000000))
+                                    .clickable { vm.edit { it.copy(photos = it.photos - path) } },
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(Icons.Rounded.Close, "Remove photo", Modifier.size(16.dp)) }
+                        }
+                    }
+                    item {
                         Box(
-                            Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color(0xAA000000))
-                                .clickable { vm.edit { it.copy(photos = it.photos - path) } },
+                            Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(DA.surface)
+                                .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                             contentAlignment = Alignment.Center,
-                        ) { Icon(Icons.Rounded.Close, "Remove photo", Modifier.size(16.dp)) }
+                        ) { Icon(Icons.Rounded.AddPhotoAlternate, "Add photos", tint = DA.volt) }
                     }
                 }
-                item {
-                    Box(
-                        Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(DA.surface)
-                            .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Rounded.AddPhotoAlternate, "Add photos", tint = DA.volt) }
-                }
+                Spacer(Modifier.height(8.dp))
             }
-            Spacer(Modifier.height(8.dp))
-        }
 
-        Button(
-            { vm.save(miles, type) { nav.back() } },
-            enabled = form.valid,
-            colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
-            modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),
-        ) { Text(if (form.id == 0L) "Save activity" else "Save changes", style = MaterialTheme.typography.titleMedium) }
-    }
-    PhotoViewer(viewer)
+            Button(
+                { vm.save(miles, type) { nav.back() } },
+                enabled = form.valid,
+                colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
+                modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),
+            ) { Text(if (form.id == 0L) "Save activity" else "Save changes", style = MaterialTheme.typography.titleMedium) }
+        }
+        PhotoViewer(viewer)
     }
 
     if (pickDate) {

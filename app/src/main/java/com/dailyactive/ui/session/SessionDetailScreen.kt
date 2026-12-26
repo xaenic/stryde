@@ -235,12 +235,18 @@ private fun Hero(item: SessionWithPhotos, type: ActivityType?, miles: Boolean) {
             Brush.verticalGradient(0f to tint.copy(alpha = 0.32f), 0.6f to tint.copy(alpha = 0.10f), 1f to Color.Transparent),
         ),
     ) {
+        // Oversized, faint watermark of the type's icon behind the header.
         Icon(
-            iconFor(type?.icon ?: "bolt"), null, tint = tint.copy(alpha = 0.9f),
-            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 36.dp, end = 12.dp).size(150.dp)
-                .scaleUp("detail-hero-icon"),
+            iconFor(type?.icon ?: "bolt"), null, tint = tint.copy(alpha = 0.10f),
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 24.dp).size(220.dp)
+                .scaleUp("detail-hero-mark"),
         )
-        Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 120.dp, bottom = 12.dp).slideUp("detail-hero")) {
+        Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 64.dp, bottom = 12.dp).slideUp("detail-hero")) {
+            Box(
+                Modifier.size(88.dp).scaleUp("detail-hero-icon").clip(CircleShape).background(tint.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center,
+            ) { Icon(iconFor(type?.icon ?: "bolt"), type?.name, tint = tint, modifier = Modifier.size(52.dp)) }
+            Spacer(Modifier.height(16.dp))
             Text(start.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · HH:mm")).uppercase(), style = Eyebrow.copy(color = tint))
             Spacer(Modifier.height(4.dp))
             Text(type?.name ?: "Activity", style = MaterialTheme.typography.displaySmall)
