@@ -11,8 +11,8 @@ import androidx.room.RoomDatabase
  * drop data. Only a downgrade (installing an older APK) may wipe the database.
  */
 @Database(
-    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class, com.dailyactive.cloud.CloudRevision::class, SavedTrail::class, com.dailyactive.health.HealthLink::class],
-    version = 4,
+    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class, com.dailyactive.cloud.CloudRevision::class, SavedTrail::class, com.dailyactive.health.HealthLink::class, Vehicle::class, FuelFillEntity::class, ServiceItem::class, ServiceRecord::class, Gear::class, SessionVehicle::class, SessionGear::class],
+    version = 5,
     exportSchema = true,
     // 4: health_link (Health Connect sync). New table only, so Room migrates 3 -> 4 automatically;
     // 1 -> 2 (cloud) and 2 -> 3 (trails) are the manual migrations added in build().
@@ -33,11 +33,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun trails(): TrailDao
     abstract fun healthLinks(): com.dailyactive.health.HealthLinkDao
 
+    abstract fun garage(): GarageDao
+
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "daily-active.db")
                 .addMigrations(com.dailyactive.cloud.CloudMigration)
                 .addMigrations(TrailMigration)
+                .addMigrations(GarageMigration)
                 .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                 .build()
     }

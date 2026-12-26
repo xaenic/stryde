@@ -1,6 +1,8 @@
 package com.dailyactive
 
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasScrollToKeyAction
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
@@ -174,6 +176,89 @@ class AppLaunchTest {
             click("Follow this trail")
             compose.onNodeWithText("GPS tracking").assertExists()
             awaitText("GPS Ridge")
+        }
+    }
+
+    @Test fun garageOpensFromHomeAlertAndSettings() {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, animationSpeed = 0f) }
+            val today = LocalDate.now().toEpochDay()
+            val bike = graph.garage.saveVehicle(com.dailyactive.data.Vehicle(name = "Scrambler", make = "Ducati", year = 2022, odometerM = 5_000_000.0, odometerDay = today))
+            graph.garage.saveServiceItem(com.dailyactive.data.ServiceItem(vehicleId = bike, kind = "oil", name = "Oil change", intervalM = 1_000_000.0, baseDay = today, baseOdometerM = 0.0))
+            graph.garage.saveFill(com.dailyactive.data.FuelFillEntity(vehicleId = bike, epochDay = today - 10, odometerM = 4_700_000.0, litres = 9.0, cost = 540.0))
+            graph.garage.saveFill(com.dailyactive.data.FuelFillEntity(vehicleId = bike, epochDay = today - 2, odometerM = 5_000_000.0, litres = 10.0, cost = 600.0))
+            graph.garage.saveGear(com.dailyactive.data.Gear(name = "Road helmet", kind = "helmet", defaultTypes = "motorcycle"))
+            val ride = graph.sessions.save(
+                Session(typeId = "motorcycle", startAt = System.currentTimeMillis(), epochDay = 0, durationSec = 3600, distanceM = 80_000.0, place = "Coast road"),
+                emptyList(),
+            )
+            graph.db.garage().assign(ride, bike, emptySet())
+        }
+        compose.mainClock.autoAdvance = false
+        ActivityScenario.launch(MainActivity::class.java).use {
+            fun awaitText(label: String, substring: Boolean = false) {
+                compose.waitUntil(5_000) {
+                    advance(32)
+                    compose.onAllNodesWithText(label, substring = substring).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+            fun click(label: String, substring: Boolean = false) {
+                awaitText(label, substring)
+                compose.onAllNodesWithText(label, substring = substring)[0].performSemanticsAction(SemanticsActions.OnClick)
+                advance(1_500)
+            }
+            // Scrolls whichever lazy list holds [key]; scrolling by key is direct, unlike searching by text.
+            fun scrollToKey(key: String) {
+                compose.waitUntil(5_000) {
+                    advance(32)
+                    compose.onAllNodes(hasScrollToKeyAction()).fetchSemanticsNodes().isNotEmpty()
+                }
+                val lists = compose.onAllNodes(hasScrollToKeyAction())
+                val done = (0 until lists.fetchSemanticsNodes().size).any { index ->
+                    runCatching { lists[index].performScrollToKey(key) }.isSuccess
+                }
+                assertTrue("no list holds $key", done)
+                advance(500)
+            }
+
+            advance(3_000)
+            dismissCelebrations()
+            scrollToKey("garage")
+            click("Oil change overdue", substring = true)
+            awaitText("MAINTENANCE")
+            // Today's reading already includes today's ride.
+            awaitText("5,000 km", substring = true)
+            click("Done it")
+            awaitText("Log oil change")
+            click("Cancel")
+            scrollToKey("fuel-h")
+            click("Log fill-up")
+            awaitText("Filled to the top")
+            click("Cancel")
+            clickBack()
+
+            click("Settings")
+            scrollToKey("garage")
+            click("Garage & gear")
+            awaitText("Scrambler")
+            click("Gear")
+            awaitText("Road helmet")
+            click("Rides")
+            awaitText("LONGEST RIDE")
+            click("Vehicles")
+            click("Add vehicle")
+            awaitText("Odometer today (km)")
+            clickBack()
+            clickBack()
+
+            click("Today")
+            compose.onNodeWithContentDescription("Log activity").performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            click("Motorcycle ride")
+            awaitText("VEHICLE")
+            awaitText("Road helmet")
         }
     }
 

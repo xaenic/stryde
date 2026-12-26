@@ -177,6 +177,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                     }
                 }
                 item("auto-pause") { AutoPauseCard(autoPause, true) { autoPause = !autoPause } }
+                item("garage-picker") { com.dailyactive.ui.garage.TrackGaragePicker(type?.id) }
                 if (offersPace) item("pace-target") {
                     PaceTargetCard(targetEnabled, targetText, miles, { targetEnabled = it }, { targetText = it.take(5) })
                 }

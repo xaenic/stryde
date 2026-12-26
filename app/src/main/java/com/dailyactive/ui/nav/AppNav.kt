@@ -140,6 +140,14 @@ object Routes {
     @Serializable data class YearReview(val year: Int)
     /** Health Connect: connect, sync status, sources and sharing. */
     @Serializable data object HealthConnect
+
+    /** Garage: vehicles, fuel, maintenance, gear and ride stats. */
+    @Serializable data object Garage
+    @Serializable data class Vehicle(val id: Long)
+
+    /** Edit a vehicle or gear, or add one when [id] is 0. */
+    @Serializable data class EditVehicle(val id: Long = 0)
+    @Serializable data class EditGear(val id: Long = 0)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -295,6 +303,12 @@ fun AppNav() {
             }
             composable<Routes.YearReview> { com.dailyactive.ui.review.YearReviewScreen(nav, it.toRoute<Routes.YearReview>().year) }
             composable<Routes.HealthConnect> { com.dailyactive.ui.health.HealthConnectScreen(nav) }
+            composable<Routes.Garage>(deepLinks = listOf(navDeepLink { uriPattern = com.dailyactive.garage.GARAGE_URI })) {
+                com.dailyactive.ui.garage.GarageScreen(nav)
+            }
+            composable<Routes.Vehicle> { com.dailyactive.ui.garage.VehicleScreen(nav, it.toRoute<Routes.Vehicle>().id) }
+            composable<Routes.EditVehicle> { com.dailyactive.ui.garage.EditVehicleScreen(nav, it.toRoute<Routes.EditVehicle>().id) }
+            composable<Routes.EditGear> { com.dailyactive.ui.garage.EditGearScreen(nav, it.toRoute<Routes.EditGear>().id) }
         }
 
         AnimatedVisibility(

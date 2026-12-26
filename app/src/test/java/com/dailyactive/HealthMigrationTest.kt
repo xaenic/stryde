@@ -71,6 +71,7 @@ class HealthMigrationTest {
     private fun open(): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, name)
         .addMigrations(com.dailyactive.cloud.CloudMigration)
         .addMigrations(com.dailyactive.data.TrailMigration)
+        .addMigrations(com.dailyactive.data.GarageMigration)
         .allowMainThreadQueries().build().also { db = it }
 
     @Test fun version1DataSurvivesAllMigrations() = runBlocking {
