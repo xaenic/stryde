@@ -76,6 +76,8 @@ import com.dailyactive.ui.theme.LocalSpeed
 import com.dailyactive.ui.theme.MoveEasing
 import com.dailyactive.ui.theme.ms
 import com.dailyactive.ui.theme.pop
+import com.dailyactive.ui.wellness.WeightScreen
+import com.dailyactive.ui.wellness.rememberHaptics
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
 
@@ -110,6 +112,9 @@ object Routes {
     /** Weekly plan and per-activity goals. */
     @Serializable data object Goals
     @Serializable data class Calendar(val year: Int)
+
+    /** Body weight log: trend chart and weigh-ins. */
+    @Serializable data object Weight
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -168,6 +173,7 @@ fun AppNav() {
     val destination = entry?.destination
     val onTab = tabs.any { destination?.hasRoute(it.cls) == true }
     val logRequest = LocalLogRequest.current
+    val haptics = rememberHaptics()
     LaunchedEffect(logRequest, destination != null) {
         if (logRequest != null && destination != null) {
             nav.logSession(logRequest.typeId)
@@ -213,6 +219,7 @@ fun AppNav() {
             composable<Routes.Challenges> { ChallengesScreen(nav) }
             composable<Routes.Goals> { GoalsScreen(nav) }
             composable<Routes.Calendar> { CalendarScreen(nav, it.toRoute<Routes.Calendar>().year) }
+            composable<Routes.Weight> { WeightScreen(nav) }
         }
 
         AnimatedVisibility(
@@ -224,7 +231,7 @@ fun AppNav() {
             BottomBar(
                 selected = tabs.indexOfFirst { destination?.hasRoute(it.cls) == true }.coerceAtLeast(0),
                 onSelect = { nav.tab(tabs[it].route) },
-                onAdd = { nav.logSession() },
+                onAdd = { haptics.press(); nav.logSession() },
             )
         }
 

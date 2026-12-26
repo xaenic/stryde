@@ -9,6 +9,7 @@ import com.dailyactive.data.SessionRepository
 import com.dailyactive.data.SettingsRepository
 import com.dailyactive.data.TemplateRepository
 import com.dailyactive.data.TimerRepository
+import com.dailyactive.data.WeightRepository
 import com.dailyactive.platform.installPlatformIntegrations
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +26,7 @@ class AppGraph(app: Application) {
     val templates = TemplateRepository(db)
     val timer = TimerRepository(app)
     val gamification = Gamification(db, sessions, types, settings, scope)
+    val weights = WeightRepository(db)
 }
 
 class DailyActiveApp : Application() {

@@ -108,6 +108,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.dailyactive.ui.wellness.rememberHaptics
 
 /** Editable form state. Distance is kept as typed text in the user's unit. */
 data class LogForm(
@@ -226,6 +227,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
     var confirmDelete by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { vm.addPhotos(it) }
     val viewer = rememberPhotoViewer()
+    val haptics = rememberHaptics()
     val knownTags = remember(overview.sessions) { tagsByUse(overview.sessions.map { it.session.tags }) }
 
     Box(Modifier.fillMaxSize()) {
@@ -366,7 +368,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
             }
 
             Button(
-                { vm.save(miles, type) { nav.back() } },
+                { haptics.confirm(); vm.save(miles, type) { nav.back() } },
                 enabled = form.valid,
                 colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                 modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),

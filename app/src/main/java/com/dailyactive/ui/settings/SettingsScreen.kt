@@ -49,6 +49,8 @@ import com.dailyactive.ui.overviewViewModel
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.scaleUp
 import com.dailyactive.ui.theme.slideUp
+import com.dailyactive.ui.wellness.WellnessSettings
+import com.dailyactive.ui.wellness.rememberHaptics
 import kotlinx.coroutines.launch
 
 @Composable
@@ -58,6 +60,7 @@ fun SettingsScreen(nav: Nav) {
     val state by overviewViewModel().state.collectAsStateWithLifecycle()
     val s = state.settings
     fun update(f: (AppSettings) -> AppSettings) = scope.launch { graph.settings.update(f) }
+    val haptics = rememberHaptics()
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
@@ -119,7 +122,7 @@ fun SettingsScreen(nav: Nav) {
                             if (!type.countsAsActive) Text("Logged, not counted toward streaks", style = MaterialTheme.typography.bodySmall, color = DA.muted)
                         }
                         Switch(
-                            type.enabled, { on -> scope.launch { graph.types.save(type.copy(enabled = on)) } },
+                            type.enabled, { on -> haptics.toggle(on); scope.launch { graph.types.save(type.copy(enabled = on)) } },
                             colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
                         )
                     }
@@ -143,6 +146,7 @@ fun SettingsScreen(nav: Nav) {
 
         item("reminders") { RemindersSettings(s) }
         item("data") { DataSettings() }
+        item("wellness") { WellnessSettings(s, nav, Modifier.scaleUp("g-wellness")) }
     }
 }
 
@@ -157,10 +161,11 @@ fun Group(title: String, modifier: Modifier = Modifier, content: @Composable () 
 
 @Composable
 fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
+    val haptics = rememberHaptics()
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        FilledTonalIconButton(onMinus) { Icon(Icons.Rounded.Remove, "Less") }
+        FilledTonalIconButton({ haptics.tick(); onMinus() }) { Icon(Icons.Rounded.Remove, "Less") }
         Text(value, style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(72.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        FilledTonalIconButton(onPlus) { Icon(Icons.Rounded.Add, "More") }
+        FilledTonalIconButton({ haptics.tick(); onPlus() }) { Icon(Icons.Rounded.Add, "More") }
     }
 }
