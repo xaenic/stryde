@@ -3,6 +3,7 @@ package com.dailyactive.platform.tracking
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.dailyactive.domain.PaceTarget
 import com.dailyactive.domain.TrackStats
 import com.dailyactive.domain.distanceUnit
 import com.dailyactive.domain.fromMeters
@@ -21,6 +22,7 @@ data class LiveTrack(
     val locating: Boolean = true,
     val saving: Boolean = false,
     val error: String? = null,
+    val targetPace: PaceTarget? = null,
 )
 
 internal const val TRACK_URI = "dailyactive://tracking"
@@ -42,7 +44,10 @@ object Tracking {
         if (completion.compareAndSet(id, null)) TrackNotifications.dismissFinished(context)
     }
 
-    fun start(context: Context, typeId: String, name: String, autoPause: Boolean, miles: Boolean) {
+    fun start(context: Context, typeId: String, name: String, autoPause: Boolean, miles: Boolean) =
+        start(context, typeId, name, autoPause, miles, null)
+
+    fun start(context: Context, typeId: String, name: String, autoPause: Boolean, miles: Boolean, target: PaceTarget?) {
         reportError(null)
         val intent = Intent(context, TrackingService::class.java)
             .setAction(TrackingService.START)
@@ -50,6 +55,7 @@ object Tracking {
             .putExtra(TrackingService.NAME, name)
             .putExtra(TrackingService.AUTO_PAUSE_ENABLED, autoPause)
             .putExtra(TrackingService.MILES, miles)
+            .putExtra(TrackingService.TARGET_PACE, target?.seconds ?: 0)
         try {
             ContextCompat.startForegroundService(context, intent)
         } catch (_: SecurityException) {

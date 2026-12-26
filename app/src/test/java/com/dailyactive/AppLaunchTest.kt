@@ -76,6 +76,11 @@ class AppLaunchTest {
                     advance(1_200)
                 }
             }
+            compose.onAllNodesWithText("Interval training")[0].performClick()
+            advance(1_500)
+            assertTrue("interval editor not shown", compose.onAllNodesWithText("Workout setup").fetchSemanticsNodes().isNotEmpty())
+            compose.onNodeWithContentDescription("Back").performClick()
+            advance(1_500)
             compose.onNodeWithContentDescription("Log activity").performClick()
             advance(1_500)
             val texts: List<String> = compose.onAllNodes(androidx.compose.ui.test.isRoot().not()).fetchSemanticsNodes()

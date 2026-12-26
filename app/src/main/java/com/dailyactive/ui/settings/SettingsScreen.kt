@@ -144,6 +144,7 @@ fun SettingsScreen(nav: Nav) {
             }
         }
 
+        item("coaching") { com.dailyactive.coach.CoachSettingsCard(s.useMiles) }
         item("reminders") { RemindersSettings(s) }
         item("data") { DataSettings() }
         item("wellness") { WellnessSettings(s, nav, Modifier.scaleUp("g-wellness")) }
