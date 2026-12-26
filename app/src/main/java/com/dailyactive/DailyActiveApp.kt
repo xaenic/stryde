@@ -3,6 +3,7 @@ package com.dailyactive
 import android.app.Application
 import com.dailyactive.data.ActivityTypeRepository
 import com.dailyactive.data.AppDatabase
+import com.dailyactive.data.Gamification
 import com.dailyactive.data.PhotoStore
 import com.dailyactive.data.SessionRepository
 import com.dailyactive.data.SettingsRepository
@@ -22,6 +23,7 @@ class AppGraph(app: Application) {
     val settings = SettingsRepository(app)
     val templates = TemplateRepository(db)
     val timer = TimerRepository(app)
+    val gamification = Gamification(db, sessions, types, settings, scope)
 }
 
 class DailyActiveApp : Application() {

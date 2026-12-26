@@ -53,6 +53,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.dailyactive.ui.achievements.AchievementsScreen
+import com.dailyactive.ui.celebrate.CelebrationHost
+import com.dailyactive.ui.challenges.ChallengesScreen
+import com.dailyactive.ui.goals.GoalsScreen
 import com.dailyactive.ui.history.HistoryScreen
 import com.dailyactive.ui.home.HomeScreen
 import com.dailyactive.ui.log.LogSessionScreen
@@ -97,6 +101,11 @@ object Routes {
 
     /** Edit a type, or create one when [id] is empty. */
     @Serializable data class EditActivityType(val id: String = "")
+    @Serializable data object Achievements
+    @Serializable data object Challenges
+
+    /** Weekly plan and per-activity goals. */
+    @Serializable data object Goals
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -189,6 +198,9 @@ fun AppNav() {
             composable<Routes.Templates> { TemplatesScreen(nav) }
             composable<Routes.ActivityTypes> { ActivityTypesScreen(nav) }
             composable<Routes.EditActivityType> { EditActivityTypeScreen(nav, it.toRoute<Routes.EditActivityType>().id) }
+            composable<Routes.Achievements> { AchievementsScreen(nav) }
+            composable<Routes.Challenges> { ChallengesScreen(nav) }
+            composable<Routes.Goals> { GoalsScreen(nav) }
         }
 
         AnimatedVisibility(
@@ -205,6 +217,8 @@ fun AppNav() {
         }
 
         SessionSnackbarHost(onTab, Modifier.align(Alignment.BottomCenter))
+        // Above the tabs and the bar: badge unlocks, week goal, streak milestones, level-ups.
+        CelebrationHost()
     }
 }
 

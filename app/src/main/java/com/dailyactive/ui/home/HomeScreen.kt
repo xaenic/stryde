@@ -1,6 +1,7 @@
 package com.dailyactive.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +45,13 @@ import com.dailyactive.ui.components.ProgressBar
 import com.dailyactive.ui.components.ProgressRing
 import com.dailyactive.ui.components.SectionHeader
 import com.dailyactive.ui.components.tint
+import com.dailyactive.ui.achievements.AchievementsEntryCard
+import com.dailyactive.ui.challenges.ChallengesEntryCard
+import com.dailyactive.ui.goals.FreezeBank
+import com.dailyactive.ui.goals.IceBlue
+import com.dailyactive.ui.goals.LevelCard
+import com.dailyactive.ui.goals.PlanCard
+import com.dailyactive.ui.goals.weeklyPlan
 import com.dailyactive.ui.nav.Nav
 import com.dailyactive.ui.overviewViewModel
 import com.dailyactive.ui.session.TemplatesRow
@@ -75,7 +84,11 @@ fun HomeScreen(nav: Nav) {
         item("greeting") { Greeting(state, Modifier.slideUp("greeting")) }
         if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
         item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
+        item("plan") { PlanCard(state, nav, Modifier.scaleUp("plan")) }
+        item("level") { LevelCard(Modifier.scaleUp("level")) }
         item("year") { YearCard(state, Modifier.scaleUp("year")) }
+        item("achievements") { AchievementsEntryCard(nav, Modifier.scaleUp("achievements")) }
+        item("challenges") { ChallengesEntryCard(nav, Modifier.scaleUp("challenges")) }
         item("quick") { QuickLog(state.enabledTypes, onLog = { nav.logSession(it.id) }) }
         if (templates.isNotEmpty()) item("templates") { TemplatesRow(templates, nav) }
         if (state.sessions.isNotEmpty()) {
@@ -114,15 +127,17 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Rounded.LocalFireDepartment, null,
-                        tint = if (state.streak > 0) DA.sunrise else DA.muted,
-                        modifier = Modifier.size(30.dp).pop(state.streak),
+                        tint = if (state.freezes.streak > 0) DA.sunrise else DA.muted,
+                        modifier = Modifier.size(30.dp).pop(state.freezes.streak),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("${state.streak}", style = MaterialTheme.typography.displaySmall)
+                    Text("${state.freezes.streak}", style = MaterialTheme.typography.displaySmall)
                 }
                 Text("day streak", style = MaterialTheme.typography.labelLarge, color = DA.text2)
                 Spacer(Modifier.height(4.dp))
                 Text("Best ${state.bestStreak} days", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                Spacer(Modifier.height(6.dp))
+                FreezeBank(state.freezes.banked)
             }
             ProgressRing(state.week.dayFraction, size = 112.dp, stroke = 11.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -146,12 +161,15 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
 @Composable
 private fun WeekDots(state: Overview) {
     val start = weekStart(state.today)
+    val plan = weeklyPlan()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         for (i in 0L..6L) {
             val day = start.plusDays(i)
             val active = day in state.activeDays
             val minutes = state.minutesByDay[day] ?: 0
             val isToday = day == state.today
+            val frozen = day in state.freezes.frozenDays
+            val planned = plan.isPlanned(day)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     day.dayOfWeek.name.take(1), style = MaterialTheme.typography.labelSmall,
@@ -162,12 +180,15 @@ private fun WeekDots(state: Overview) {
                     Modifier.size(30.dp).clip(CircleShape).background(
                         when {
                             active -> DA.volt
+                            frozen -> IceBlue
                             minutes > 0 -> DA.volt.copy(alpha = 0.3f)
                             isToday -> DA.surface3
                             else -> DA.surface2
                         },
-                    ).pop(active, active),
-                )
+                    ).then(if (planned && !active && !frozen) Modifier.border(2.dp, DA.volt.copy(alpha = 0.75f), CircleShape) else Modifier)
+                        .pop(active, active),
+                    contentAlignment = Alignment.Center,
+                ) { if (frozen) Icon(Icons.Rounded.AcUnit, "Streak freeze", tint = DA.bg, modifier = Modifier.size(16.dp)) }
             }
         }
     }
