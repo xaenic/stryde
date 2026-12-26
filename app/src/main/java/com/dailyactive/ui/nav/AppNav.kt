@@ -127,6 +127,10 @@ object Routes {
 
     /** Body weight log: trend chart and weigh-ins. */
     @Serializable data object Weight
+    @Serializable data class FullRouteMap(val sessionId: Long)
+    @Serializable data object RouteHeatmap
+    @Serializable data object Trails
+    @Serializable data class TrailTrack(val trailId: Long, val typeId: String)
     @Serializable data class Cloud(val invite: String? = null)
 }
 
@@ -183,6 +187,7 @@ class Nav(private val controller: NavHostController) {
             entry.toRoute<Routes.LogSession>().sessionId == id
         ) return
         if (entry?.destination?.hasRoute(Routes.Track::class) == true) controller.popBackStack()
+        if (entry?.destination?.hasRoute(Routes.TrailTrack::class) == true) controller.popBackStack()
         editSession(id)
     }
 }
@@ -266,6 +271,13 @@ fun AppNav() {
             composable<Routes.Goals> { GoalsScreen(nav) }
             composable<Routes.Calendar> { CalendarScreen(nav, it.toRoute<Routes.Calendar>().year) }
             composable<Routes.Weight> { WeightScreen(nav) }
+            composable<Routes.FullRouteMap> { com.dailyactive.ui.map.FullRouteMapScreen(nav, it.toRoute<Routes.FullRouteMap>().sessionId) }
+            composable<Routes.RouteHeatmap> { com.dailyactive.ui.map.RouteHeatmapScreen(nav) }
+            composable<Routes.Trails> { com.dailyactive.ui.trails.TrailsScreen(nav) }
+            composable<Routes.TrailTrack> {
+                val route = it.toRoute<Routes.TrailTrack>()
+                TrackScreen(nav, Routes.Track(route.typeId), route.trailId)
+            }
             composable<Routes.Cloud>(deepLinks = listOf(navDeepLink { uriPattern = "stryde://friend/{invite}" })) {
                 com.dailyactive.ui.social.SocialScreen(nav, it.toRoute<Routes.Cloud>().invite)
             }

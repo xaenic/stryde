@@ -1,5 +1,9 @@
 package com.dailyactive
 
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -90,6 +94,91 @@ class AppLaunchTest {
         } finally {
             graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
         }
+    }
+
+    @Test fun mapsAndSavedTrailsOpenWithGpsHistory() {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, animationSpeed = 0f) }
+            com.dailyactive.ui.map.saveTileUrl(
+                ApplicationProvider.getApplicationContext(), "https://127.0.0.1:1/{z}/{x}/{y}.png",
+            )
+            val id = graph.sessions.save(
+                Session(typeId = "hiking", startAt = System.currentTimeMillis(), epochDay = 0,
+                    durationSec = 90, distanceM = 120.0, place = "GPS Ridge", source = "gps"),
+                emptyList(),
+            )
+            val points = listOf(
+                com.dailyactive.data.TrackPoint(sessionId = id, lat = 14.0, lon = 121.0,
+                    altitude = null, accuracy = 4.0, time = 0, segmentMeters = 0.0,
+                    segmentSeconds = 0.0, smoothedAltitude = null),
+                com.dailyactive.data.TrackPoint(sessionId = id, lat = 14.001, lon = 121.0,
+                    altitude = null, accuracy = 4.0, time = 10, segmentMeters = 120.0,
+                    segmentSeconds = 10.0, smoothedAltitude = null),
+            )
+            graph.db.tracks().insert(points)
+        }
+        compose.mainClock.autoAdvance = false
+        ActivityScenario.launch(MainActivity::class.java).use {
+            fun awaitText(label: String, substring: Boolean = false) {
+                compose.waitUntil(5_000) {
+                    advance(32)
+                    compose.onAllNodesWithText(label, substring = substring).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+            fun click(label: String, substring: Boolean = false) {
+                awaitText(label, substring)
+                compose.onNodeWithText(label, substring = substring).performSemanticsAction(SemanticsActions.OnClick)
+                advance(1_500)
+            }
+            fun scrollToDetailsRoute() {
+                compose.waitUntil(5_000) {
+                    advance(32)
+                    compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty()
+                }
+                // The seeded session has a hero, statistics and place before its GPS route.
+                compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(3)
+                advance(1_500)
+            }
+
+            advance(3_000)
+            dismissCelebrations()
+            click("History")
+            compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(hasText("GPS Ridge", substring = true))
+            click("GPS Ridge", substring = true)
+            scrollToDetailsRoute()
+            click("Full-screen map")
+            awaitText("Route map")
+            clickBack()
+            scrollToDetailsRoute()
+            click("Save trail")
+            awaitText("Save favourite trail")
+            click("Save")
+            compose.waitUntil(5_000) {
+                advance(32)
+                compose.onAllNodesWithText("Save favourite trail").fetchSemanticsNodes().isEmpty()
+            }
+            clickBack()
+            click("Stats")
+            click("Route heatmap")
+            awaitText("All years")
+            click("Hiking")
+            clickBack()
+            click("Favourite trails")
+            awaitText("GPS Ridge")
+            click("Offline maps")
+            awaitText("Tile server URL")
+            click("Cancel")
+            click("Follow this trail")
+            compose.onNodeWithText("GPS tracking").assertExists()
+            awaitText("GPS Ridge")
+        }
+    }
+
+    private fun clickBack() {
+        compose.onNodeWithContentDescription("Back").performSemanticsAction(SemanticsActions.OnClick)
+        advance(1_500)
     }
 
     @Test fun everyTabOpensWithHistory() {

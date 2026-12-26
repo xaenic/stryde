@@ -88,6 +88,12 @@ fun StatsScreen(nav: Nav) {
                 }
             }
         }
+        item("route-maps") {
+            Row(Modifier.fillMaxWidth().slideUp("route-maps"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { nav.to(Routes.RouteHeatmap) }) { Text("Route heatmap") }
+                OutlinedButton(onClick = { nav.to(Routes.Trails) }) { Text("Favourite trails") }
+            }
+        }
         item("years") {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),

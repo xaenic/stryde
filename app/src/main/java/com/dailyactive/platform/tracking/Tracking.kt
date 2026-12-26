@@ -21,6 +21,8 @@ data class LiveTrack(
     val locating: Boolean = true,
     val saving: Boolean = false,
     val error: String? = null,
+    val position: com.dailyactive.domain.RouteCoordinate? = null,
+    val trailId: Long? = null,
 )
 
 internal const val TRACK_URI = "dailyactive://tracking"
@@ -42,7 +44,7 @@ object Tracking {
         if (completion.compareAndSet(id, null)) TrackNotifications.dismissFinished(context)
     }
 
-    fun start(context: Context, typeId: String, name: String, autoPause: Boolean, miles: Boolean) {
+    fun start(context: Context, typeId: String, name: String, autoPause: Boolean, miles: Boolean, trailId: Long? = null) {
         reportError(null)
         val intent = Intent(context, TrackingService::class.java)
             .setAction(TrackingService.START)
@@ -50,6 +52,7 @@ object Tracking {
             .putExtra(TrackingService.NAME, name)
             .putExtra(TrackingService.AUTO_PAUSE_ENABLED, autoPause)
             .putExtra(TrackingService.MILES, miles)
+            .apply { trailId?.let { putExtra(TrackingService.TRAIL, it) } }
         try {
             ContextCompat.startForegroundService(context, intent)
         } catch (_: SecurityException) {

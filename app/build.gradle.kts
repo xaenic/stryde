@@ -109,6 +109,9 @@ dependencies {
     implementation(libs.work.runtime.ktx)
     implementation(libs.androidx.glance.appwidget)
 
+    implementation(libs.osmdroid.android)
+    implementation(libs.okhttp)
+
     testImplementation(libs.junit)
     // Launch smoke test on the JVM (no emulator): app/src/test/.../AppLaunchTest.kt
     testImplementation(platform(libs.compose.bom))

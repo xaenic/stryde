@@ -11,8 +11,8 @@ import androidx.room.RoomDatabase
  * drop data. Only a downgrade (installing an older APK) may wipe the database.
  */
 @Database(
-    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class, com.dailyactive.cloud.CloudRevision::class],
-    version = 2,
+    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class, com.dailyactive.cloud.CloudRevision::class, SavedTrail::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -27,10 +27,13 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun weights(): WeightDao
     abstract fun cloudLedger(): com.dailyactive.cloud.CloudLedger
 
+    abstract fun trails(): TrailDao
+
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "daily-active.db")
                 .addMigrations(com.dailyactive.cloud.CloudMigration)
+                .addMigrations(TrailMigration)
                 .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                 .build()
     }
