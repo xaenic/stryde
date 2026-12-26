@@ -35,6 +35,8 @@ class AppGraph(app: Application) {
     val zepp = com.dailyactive.zepp.ZeppBridge(app, this)
     val health by lazy { com.dailyactive.health.HealthSync(app, db, sessions, types) }
     val wear = com.dailyactive.wear.WearSync(app, this)
+    val hydration = com.dailyactive.data.HydrationRepository(app, db)
+    val sleep = com.dailyactive.data.SleepRepository(db)
 }
 
 class DailyActiveApp : Application() {
@@ -45,6 +47,7 @@ class DailyActiveApp : Application() {
         super.onCreate()
         graph = AppGraph(this)
         installPlatformIntegrations(this)
+        com.dailyactive.platform.WaterReminders.install(this)
         graph.cloud.start()
         com.dailyactive.health.installHealthSync(this)
         graph.scope.launch { graph.types.ensureBuiltIns() }

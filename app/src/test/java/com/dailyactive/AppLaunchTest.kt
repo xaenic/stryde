@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -303,6 +305,75 @@ class AppLaunchTest {
             assertTrue("log screen not shown; on screen: ${texts.take(40)}", texts.any { "Log activity" in it || "Save activity" in it })
         }
     }
+    @Test fun recoveryCardsOpenReadinessWaterAndSleep() {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, animationSpeed = 1f) }
+            val zone = ZoneId.systemDefault()
+            (1..20).forEach { daysAgo ->
+                val start = LocalDate.now().minusDays(daysAgo.toLong()).atTime(7, 0).atZone(zone).toInstant().toEpochMilli()
+                graph.sessions.save(
+                    Session(typeId = "jogging", startAt = start, epochDay = 0, durationSec = 40 * 60, effort = 6, mood = 4),
+                    emptyList(),
+                )
+            }
+            graph.hydration.add(500)
+            val (bed, wake) = com.dailyactive.domain.nightTimes(LocalDate.now(), java.time.LocalTime.of(23, 0), java.time.LocalTime.of(6, 30), zone)
+            graph.sleep.save(bed, wake, 4)
+        }
+        compose.mainClock.autoAdvance = false
+        ActivityScenario.launch(MainActivity::class.java).use {
+            fun awaitText(label: String) = compose.waitUntil(5_000) {
+                advance(32)
+                compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()
+            }
+            fun openFromHome(eyebrow: String) {
+                dismissCelebrations()
+                compose.waitUntil(5_000) {
+                    advance(32)
+                    compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty()
+                }
+                // Swipe rather than performScrollToNode, which hangs on this screen under Robolectric.
+                compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(0)
+                advance(600)
+                var swipes = 0
+                while (compose.onAllNodesWithText(eyebrow).fetchSemanticsNodes().isEmpty() && swipes++ < 20) {
+                    compose.onAllNodes(hasScrollToIndexAction())[0].performTouchInput { swipeUp(durationMillis = 200) }
+                    advance(600)
+                }
+                compose.onAllNodesWithText(eyebrow)[0].performSemanticsAction(SemanticsActions.OnClick)
+                advance(1_500)
+            }
+
+            advance(3_000)
+            openFromHome("READINESS")
+            awaitText("Readiness")
+            assertTrue("no advice shown: ${visibleTexts().take(30)}", visibleTexts().any {
+                it == "Go hard today" || it == "Easy day" || it == "Rest day suggested"
+            })
+            clickBack()
+            openFromHome("WATER")
+            awaitText("Water")
+            awaitText("500 ml")
+            compose.onAllNodesWithText("+250 ml")[0].performClick()
+            compose.waitUntil(5_000) {
+                advance(32)
+                Thread.sleep(10)
+                compose.onAllNodesWithText("750 ml").fetchSemanticsNodes().isNotEmpty()
+            }
+            clickBack()
+            openFromHome("SLEEP")
+            awaitText("LAST TWO WEEKS")
+            compose.onNode(
+                androidx.compose.ui.test.hasClickAction() and androidx.compose.ui.test.hasAnyDescendant(hasText("Log sleep")),
+                useUnmergedTree = true,
+            ).performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            awaitText("Log a night")
+        }
+    }
+
     private fun openReviewFromStats() {
         advance(3_000)
         dismissCelebrations()

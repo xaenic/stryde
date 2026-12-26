@@ -148,6 +148,13 @@ object Routes {
     /** Edit a vehicle or gear, or add one when [id] is 0. */
     @Serializable data class EditVehicle(val id: Long = 0)
     @Serializable data class EditGear(val id: Long = 0)
+
+    /** Water goal, history and reminders (ui/recovery/). */
+    @Serializable data object Hydration
+    @Serializable data object Sleep
+
+    /** Readiness detail: factors and the training load chart. */
+    @Serializable data object Recovery
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -309,6 +316,9 @@ fun AppNav() {
             composable<Routes.Vehicle> { com.dailyactive.ui.garage.VehicleScreen(nav, it.toRoute<Routes.Vehicle>().id) }
             composable<Routes.EditVehicle> { com.dailyactive.ui.garage.EditVehicleScreen(nav, it.toRoute<Routes.EditVehicle>().id) }
             composable<Routes.EditGear> { com.dailyactive.ui.garage.EditGearScreen(nav, it.toRoute<Routes.EditGear>().id) }
+            composable<Routes.Hydration> { com.dailyactive.ui.recovery.HydrationScreen(nav) }
+            composable<Routes.Sleep> { com.dailyactive.ui.recovery.SleepScreen(nav) }
+            composable<Routes.Recovery> { com.dailyactive.ui.recovery.RecoveryScreen(nav) }
         }
 
         AnimatedVisibility(
