@@ -44,7 +44,7 @@ internal object TrackNotifications {
             .setOngoing(true)
             .apply {
                 if (!track.saving) {
-                    val action = if (track.paused || stats.autoPaused) "Resume" else appString(R.string.action_pause)
+                    val action = if (track.paused || stats.autoPaused) appString(R.string.action_resume) else appString(R.string.action_pause)
                     addAction(0, action, control(context, TrackingService.TOGGLE, 311))
                     addAction(0, appString(R.string.action_stop), control(context, TrackingService.STOP, 312))
                 }

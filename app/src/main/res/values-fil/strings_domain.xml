@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="d_b944bcbf" formatted="false">Bronze</string>
+    <string name="d_28f71d6d" formatted="false">Silver</string>
+    <string name="d_e79bb26f" formatted="false">Gold</string>
+    <string name="d_d6c45e3b" formatted="false">Platinum</string>
+    <string name="d_e93f7f84" formatted="false">Mga una</string>
+    <string name="d_9618e4e0" formatted="false">Mga streak</string>
+    <string name="d_e5e4f8d7" formatted="false">Distansya</string>
+    <string name="d_cfa6377b" formatted="false">Oras</string>
+    <string name="d_a2ed240c" formatted="false">Mga ugali</string>
+    <string name="d_57aa8254" formatted="false">Mga milestone</string>
+    <string name="d_809435c6" formatted="false">Unang hakbang</string>
+    <string name="d_cbd5e5f5" formatted="false">Itala ang una mong session.</string>
+    <string name="d_ff8d3836" formatted="false">Simula ng trail</string>
+    <string name="d_4890c3ec" formatted="false">Itala ang una mong hike.</string>
+    <string name="d_9f583837" formatted="false">Takbo na</string>
+    <string name="d_cea0b482" formatted="false">Itala ang una mong jog.</string>
+    <string name="d_a44d7085" formatted="false">Tayo na ang kickstand</string>
+    <string name="d_3f3a94e0" formatted="false">Itala ang una mong ride sa motorsiklo.</string>
+    <string name="d_5a8925da" formatted="false">Lakad lang</string>
+    <string name="d_f458d05b" formatted="false">Itala ang una mong paglalakad.</string>
+    <string name="d_fc0460f1" formatted="false">Dalawang gulong</string>
+    <string name="d_e9dbea98" formatted="false">Itala ang una mong pagbibisikleta.</string>
+    <string name="d_ecf6f9e3" formatted="false">Buhat na</string>
+    <string name="d_02ab5a27" formatted="false">Itala ang una mong gym session.</string>
+    <string name="d_58ca331a" formatted="false">Gumagawa ng alon</string>
+    <string name="d_243b1bb5" formatted="false">Itala ang una mong paglangoy.</string>
+    <string name="d_d53b7763" formatted="false">Snapshot</string>
+    <string name="d_326b4847" formatted="false">Magdagdag ng larawan sa isang session.</string>
+    <string name="d_62463903" formatted="false">Nagpapainit</string>
+    <string name="d_72f5985d" formatted="false">Matatag na linggo</string>
+    <string name="d_7ef6aa6b" formatted="false">Dalawang linggo</string>
+    <string name="d_b8aa15cd" formatted="false">Buwanang galaw</string>
+    <string name="d_ff237b65" formatted="false">Hindi mapigilan</string>
+    <string name="d_6af8f0e5" formatted="false">Sandaang streak</string>
+    <string name="d_0f01324c" formatted="false">Taon ng galaw</string>
+    <string name="d_8460e220">Panatilihin ang %1$s-araw na streak.</string>
+    <string name="d_3f7c91de" formatted="false">Unang sampu</string>
+    <string name="d_eeab7ab0" formatted="false">Limampu na</string>
+    <string name="d_5ae837c9" formatted="false">Tatlong digit</string>
+    <string name="d_6c596a59" formatted="false">Mahabang daan</string>
+    <string name="d_febdc01a" formatted="false">Thousand club</string>
+    <string name="d_f1486b18">Umabot ng %1$s km sa kabuuan gamit ang sariling lakas.</string>
+    <string name="d_f0c2115d" formatted="false">Malaking araw</string>
+    <string name="d_e8e62a3f">Umabot ng %1$s km sa isang araw.</string>
+    <string name="d_31aa4020" formatted="false">Half marathon</string>
+    <string name="d_77da5421">Mag-jog ng %1$s km sa isang session.</string>
+    <string name="d_fdc5b742" formatted="false">Road tripper</string>
+    <string name="d_4df019d7">Mag-ride ng %1$s km sa motorsiklo.</string>
+    <string name="d_c1a1d215" formatted="false">Sampung oras</string>
+    <string name="d_4d8ff0e0" formatted="false">Limampung oras</string>
+    <string name="d_fc8e8948" formatted="false">Sandaang oras</string>
+    <string name="d_c5cdf44e">Maging aktibo nang %1$s oras.</string>
+    <string name="d_7916afcf" formatted="false">Mahabang biyahe</string>
+    <string name="d_db91f36d">Manatiling aktibo nang %1$s oras sa isang session.</string>
+    <string name="d_1e718316" formatted="false">Maagang ibon</string>
+    <string name="d_3f743488">Magsimula ng session bago mag-%1$s:%2$s.</string>
+    <string name="d_5eda2f99" formatted="false">Kuwago sa gabi</string>
+    <string name="d_0f3e111f">Magsimula ng session nang %1$s:%2$s o mas huli.</string>
+    <string name="d_25566ab2" formatted="false">Mandirigma ng weekend</string>
+    <string name="d_748e714a" formatted="false">Maging aktibo sa isang Sabado at sa Linggong kasunod nito.</string>
+    <string name="d_1e89ceb8" formatted="false">Explorer</string>
+    <string name="d_ec317929">Magtala ng %1$s iba\'t ibang uri ng aktibidad.</string>
+    <string name="d_521e9d81" formatted="false">Bagong taon, bagong galaw</string>
+    <string name="d_60b542c6">Maging aktibo sa %1$s Enero %2$s.</string>
+    <string name="d_36fb20ac" formatted="false">Kuwentista</string>
+    <string name="d_e6de5c35">Magsulat ng notes sa %1$s session.</string>
+    <string name="d_ba7def6b" formatted="false">Todo-bigay</string>
+    <string name="d_27e456ac">I-rate ang pagod sa isang session nang %1$s sa %2$s.</string>
+    <string name="d_c7c1e8c1" formatted="false">Good vibes</string>
+    <string name="d_7ac87e6d">Tapusin ang %1$s session nang nasa pinakamagandang pakiramdam.</string>
+    <string name="d_0e02a187" formatted="false">Photographer</string>
+    <string name="d_526e6c9f">Magdagdag ng %1$s larawan sa iyong mga session.</string>
+    <string name="d_e2fe4498" formatted="false">Abot-layunin</string>
+    <string name="d_9b83dcd8" formatted="false">Abutin ang iyong lingguhang layunin.</string>
+    <string name="d_db72852e" formatted="false">Apat na sunod</string>
+    <string name="d_5b08e64f">Abutin ang iyong lingguhang layunin nang %1$s linggong sunod-sunod.</string>
+    <string name="d_3ab2762e" formatted="false">Matatag na quarter</string>
+    <string name="d_85cc3a48" formatted="false">Regular</string>
+    <string name="d_27047002" formatted="false">Committed</string>
+    <string name="d_2d4a31ec" formatted="false">Centurion</string>
+    <string name="d_d5ffd0f6">Magtala ng %1$s session.</string>
+    <string name="d_0c701205">%1$s aktibong araw</string>
+    <string name="d_36e6688f">Maging aktibo sa %1$s magkakaibang araw.</string>
+    <string name="d_af3d703d" formatted="false">Motibasyon</string>
+    <string name="d_45620ee1" formatted="false">Hiking</string>
+    <string name="d_66f86e5c" formatted="false">Jogging</string>
+    <string name="d_84ab67c5" formatted="false">Kaligtasan sa pagmomotor</string>
+    <string name="d_0a35f19f" formatted="false">Recovery</string>
+    <string name="d_46295998" formatted="false">Hydration</string>
+    <string name="d_c29832ac" formatted="false">Bilang pa rin ang dalawampung minuto. Sumipot, kahit kaunti.</string>
+    <string name="d_e04241b4" formatted="false">Simulan ang hike nang mas mabagal kaysa sa gusto mo. Magpapasalamat ang mga binti mo pababa.</string>
+    <string name="d_330b7eea" formatted="false">Tumakbo sa bilis na kaya mo pang makipagkuwentuhan. Ang magagaang kilometro ang bumubuo ng makina.</string>
+    <string name="d_aae08efd" formatted="false">Gumawa ng mabilisang T-CLOCS check bago mag-ride: gulong, controls, ilaw, langis, chassis, stand.</string>
+    <string name="d_047df0d4" formatted="false">Training din ang tulog. Karamihan ng iyong progreso ay nangyayari sa gabi.</string>
+    <string name="d_14dbd513" formatted="false">Uminom ng isang basong tubig bago lumabas, hindi lang pagkatapos.</string>
+    <string name="d_a5b33097" formatted="false">Hindi mo kailangan ng motibasyon araw-araw. Kailangan mo ng ugali para sa mga araw na wala ka nito.</string>
+    <string name="d_a4d78dd4" formatted="false">Sabihin sa isang tao ang iyong ruta at kung kailan ka babalik.</string>
+    <string name="d_be572fda" formatted="false">Paikliin ang hakbang sa paakyat at hayaang itulak ka ng mga braso mo.</string>
+    <string name="d_339e4712" formatted="false">Ipagpalagay na walang driver na nakakita sa iyo. Mag-ride para makita at mag-iwan ng daanang matatakbuhan.</string>
+    <string name="d_178f07b0" formatted="false">Bahagi ng plano ang araw ng pahinga, hindi pahinga mula rito.</string>
+    <string name="d_88f9e0cc" formatted="false">Mapusyaw na dilaw ang layunin. Kapag madilim ang ihi, uminom pa.</string>
+    <string name="d_264ed1b8" formatted="false">Nabubuo ang streak isang ordinaryong araw sa bawat pagkakataon.</string>
+    <string name="d_ee9a3a28" formatted="false">Dalhin ang ten essentials, kahit maikli ang trail. Mabilis magbago ang panahon sa itaas.</string>
+    <string name="d_1b28cde9" formatted="false">Palitan ang isang takbo bawat linggo ng mabagal at mas mahaba. Nagbubunga ang pasensya.</string>
+    <string name="d_f586c5f4" formatted="false">Magbihis para sa pagkadulas, hindi para sa ride: jacket, gloves, boots, helmet. Palagi.</string>
+    <string name="d_19cd2c01" formatted="false">Mas mabilis makabawi ang mga binti sa magaang paglalakad kinabukasan ng mabigat na ehersisyo kaysa sa pag-upo.</string>
+    <string name="d_5edeac95">Sa mahahabang ehersisyo, uminom nang paunti-unti bawat %1$s–%2$s minuto sa halip na lumagok nang marami.</string>
+    <string name="d_ae9fcd0a" formatted="false">Pinakamahirap ang unang limang minuto. Magsimula, saka magpasya.</string>
+    <string name="d_3a8056b4" formatted="false">Gumamit ng trekking pole sa matatarik na pababa para maingatan ang tuhod.</string>
+    <string name="d_1f4ec308" formatted="false">Bagong sapatos? Ihalo ito sa loob ng ilang linggo sa halip na gamitin agad nang buo.</string>
+    <string name="d_35dda5d3" formatted="false">Mas mahina ang kapit ng malamig na gulong. Dahan-dahan sa mga unang kurbada.</string>
+    <string name="d_79ead5e3" formatted="false">Mag-stretch kapag mainit na ang katawan, pagkatapos ng session, hindi bago.</string>
+    <string name="d_d20a3cc2" formatted="false">Mainit na araw? Lagyan ng kaunting electrolytes ang bote mo sa mahahabang lakad.</string>
+    <string name="d_100868d8" formatted="false">Ikumpara ang sarili mo sa nakaraang buwan, hindi sa iba.</string>
+    <string name="d_637380ca" formatted="false">Mas mahalaga ang oras ng pagbalik kaysa sa tuktok. Itakda ito bago magsimula.</string>
+    <string name="d_53e018eb" formatted="false">Ilapag ang paa sa ilalim ng balakang, hindi sa harap mo.</string>
+    <string name="d_87a4e104" formatted="false">Tumingin kung saan mo gustong pumunta. Sinusundan ng motor ang mga mata mo.</string>
+    <string name="d_fc773b12" formatted="false">Masakit nang higit sa ilang araw? Magdahan-dahan. Impormasyon ang sakit.</string>
+    <string name="d_0e0482cb" formatted="false">Bilang na likido ang kape, pero tubig pa rin dapat ang karamihan.</string>
+    <string name="d_9f3e735e" formatted="false">Hindi mas disiplinado ang mga aktibong tao. Pinadali lang nila ang pagsisimula.</string>
+    <string name="d_16da5ef6" formatted="false">Sanayin ang bagong boots sa maiikling lakad bago ang malaking biyahe.</string>
+    <string name="d_7f57bc52" formatted="false">Mag-warm up nang limang minutong mabilis na lakad o magaang jog.</string>
+    <string name="d_8affb045" formatted="false">Panatilihin ang dalawang segundong pagitan. Gawin itong apat kapag umuulan.</string>
+    <string name="d_145c6f11" formatted="false">Nakakatulong sa muling pagbuo ng kalamnan ang protina sa loob ng ilang oras pagkatapos mag-training.</string>
+    <string name="d_ca9faaed" formatted="false">Magdala ng tubig na maaabot mo nang hindi humihinto, at talagang iinumin mo ito.</string>
+    <string name="d_a0840236" formatted="false">Ilagay ang sapatos sa tabi ng pinto ngayong gabi. Mapapansin ito ng ikaw bukas.</string>
+    <string name="d_e39b4d1f" formatted="false">Hakbangan ang mga bato at ugat, huwag tapakan, lalo na kapag basa.</string>
+    <string name="d_62a3603f" formatted="false">Sa mainit na araw, tumakbo ayon sa pagod, hindi sa pace. Pinahihirap ng init ang lahat.</string>
+    <string name="d_b2975734" formatted="false">May hindi napapansin ang pagod na mata. Magpahinga bawat isa o dalawang oras sa mahahabang ride.</string>
+    <string name="d_eb3bc1ae" formatted="false">Mas mabuti ang limang minutong foam rolling kaysa sa isang oras na hindi mo ginagawa.</string>
+    <string name="d_2a39dfa0" formatted="false">Nahuhuli ang uhaw sa pangangailangan. Uminom bago mo ito maramdaman sa mahahabang ehersisyo.</string>
+    <string name="d_2d27cc23" formatted="false">Ibang uri lang ng session ang masamang panahon.</string>
+    <string name="d_b09d84da" formatted="false">Akyatin ang matatarik na bahagi sa maliliit na hakbang. Itabi ang malalaking hakbang sa patag.</string>
+    <string name="d_7712ba78">Magdagdag ng strides: apat na %1$s-segundong pagbilis pagkatapos ng magaang takbo para humusay ang porma mo.</string>
+    <string name="d_be9bbc96" formatted="false">Kasing dulas ng yelo ang basang pinturang linya at takip ng manhole. Iwasan ang mga ito.</string>
+    <string name="d_9327b1ca" formatted="false">Dalawang mabigat na araw nang sunod? Gawing magaan ang ikatlo.</string>
+    <string name="d_dd4430b1" formatted="false">Kainin din ang tubig: nakakatulong ang prutas at gulay para manatiling hydrated.</string>
+    <string name="d_63f5dad1" formatted="false">Bawat session na itinatala mo ay boto para sa taong ginagawa mo sa sarili mo.</string>
+    <string name="d_da7e7da1" formatted="false">Huwag mag-iwan ng bakas: iuwi ang lahat ng dinala mo.</string>
+    <string name="d_5888beae" formatted="false">Kapag naninikip ang dibdib, huminga palabas nang mas matagal kaysa paloob.</string>
+    <string name="d_c6cccac2" formatted="false">Tingnan ang salamin at lumingon bago lumipat ng lane.</string>
+    <string name="d_f5eb7cbf" formatted="false">Mabigat ang binti nang ilang araw? Tingnan muna ang tulog at pagkain mo bago magdagdag ng training.</string>
+    <string name="d_d527c636" formatted="false">Timbangin ang sarili bago at pagkatapos ng mahaba at pawisang takbo. Bawat kilong nawala ay mga isang litrong dapat palitan.</string>
+    <string name="d_963fd74e" formatted="false">Mas mabuti ang tapos kaysa perpekto. Mas mabuti ang maikling lakad kaysa nilaktawang workout.</string>
+    <string name="d_96fecdb9" formatted="false">Magsimula nang maaga sa mainit na araw. Mas malamig ang umaga at mas tahimik ang mga trail.</string>
+    <string name="d_9335f3df" formatted="false">Dapat magaan ang pakiramdam sa magagaang araw. Itabi ang bigay sa mga araw na humihingi nito.</string>
+    <string name="d_639cafbe" formatted="false">Sundin ang sarili mong bilis kapag grupo. Huwag kailanman bumilis nang higit sa kaya mong makita.</string>
+    <string name="d_9f577133" formatted="false">Perpektong active recovery day ang magaang yoga o mobility session.</string>
+    <string name="d_007f6d68" formatted="false">Nakaka-dehydrate ang alak. Uminom ng isang basong tubig sa bawat inom bago ang malaking araw.</string>
+    <string name="d_05550f1e" formatted="false">Planuhin ngayong gabi ang session bukas. Mas madaling magpasya nang maaga.</string>
+    <string name="d_5fba1c0f" formatted="false">Tingnan ang forecast sa tuktok, hindi sa bayan sa ibaba.</string>
+    <string name="d_f668f548" formatted="false">Patakbuhin ang unang kalahati nang bahagyang mas mabagal kaysa sa ikalawa. Ang sarap ng negative split.</string>
+    <string name="d_e5f46467" formatted="false">Pisilin ang preno nang paunti-unti. Nayayanig ang motor kapag biglang hinatak.</string>
+    <string name="d_11c5dea9" formatted="false">Pakinggan ang resting heart rate mo. Kapag ilang tibok na mas mataas, baka kailangan mo ng pahinga.</string>
+    <string name="d_bae572d9" formatted="false">Simulan ang bawat umaga sa isang malaking basong tubig bago ang kape.</string>
+    <string name="d_45c66e6e" formatted="false">Baguhan</string>
+    <string name="d_f3f917a0" formatted="false">Gumagalaw</string>
+    <string name="d_0f86babd" formatted="false">Atleta</string>
+    <string name="d_fc758406" formatted="false">Trailblazer</string>
+    <string name="d_dab8e618" formatted="false">Makina</string>
+    <string name="d_c1c6b690" formatted="false">Alamat</string>
+    <string name="d_9294600c" formatted="false">nagsisimula pa lang</string>
+    <string name="d_69663f19" formatted="false">isang ikot sa running track</string>
+    <string name="d_c379af1c" formatted="false">ang Golden Gate Bridge</string>
+    <string name="d_bba551b4" formatted="false">isang parkrun</string>
+    <string name="d_6cd2a863" formatted="false">isang half marathon</string>
+    <string name="d_13a09ea1" formatted="false">ang English Channel</string>
+    <string name="d_313f13f3" formatted="false">isang marathon</string>
+    <string name="d_8ea1e6bc" formatted="false">London hanggang Brighton</string>
+    <string name="d_8436b94c" formatted="false">Amsterdam hanggang Rotterdam</string>
+    <string name="d_1d3725ad" formatted="false">Maynila hanggang Baguio</string>
+    <string name="d_c954e316" formatted="false">Maynila</string>
+    <string name="d_a9693d80" formatted="false">Paris hanggang Brussels</string>
+    <string name="d_df4f7f2f" formatted="false">Lisbon hanggang Madrid</string>
+    <string name="d_9db8a8a5" formatted="false">London hanggang Edinburgh</string>
+    <string name="d_ed828b16" formatted="false">San Francisco hanggang Los Angeles</string>
+    <string name="d_4a3e252c" formatted="false">Sydney hanggang Melbourne</string>
+    <string name="d_c8f8e780" formatted="false">ang Camino de Santiago</string>
+    <string name="d_635c93c2" formatted="false">New York hanggang Chicago</string>
+    <string name="d_976829b0" formatted="false">Land\'s End hanggang John o\' Groats</string>
+    <string name="d_7a30940c" formatted="false">ang Appalachian Trail</string>
+    <string name="d_6b499658" formatted="false">New York hanggang Los Angeles</string>
+    <string name="d_b482ef5f" formatted="false">Bagong Simula</string>
+    <string name="d_def4f4bc" formatted="false">Nagsisimula ang kuwento mo sa unang session.</string>
+    <string name="d_2739b35b" formatted="false">Sumisikat na Bituin</string>
+    <string name="d_6404f5e1" formatted="false">Ilang session pa lang, gumagalaw na.</string>
+    <string name="d_0b6ec2fe" formatted="false">Rider sa Gabi</string>
+    <string name="d_1c426dd4" formatted="false">Pagkagabi, sa dalawang gulong.</string>
+    <string name="d_66976979" formatted="false">Kuwago sa Gabi</string>
+    <string name="d_f841eb95" formatted="false">Pagkagabi lumabas ang pinakamagaling mong galaw.</string>
+    <string name="d_be432c28" formatted="false">Maagang Ibon</string>
+    <string name="d_1c27716e" formatted="false">Nasa labas na bago pa magising ang mundo.</string>
+    <string name="d_f93d0c33" formatted="false">Hindi Matitinag</string>
+    <string name="d_a4105a87" formatted="false">Araw-araw, tuloy ka lang.</string>
+    <string name="d_61896a5f" formatted="false">Metronome</string>
+    <string name="d_94d973b7" formatted="false">Tuloy-tuloy, regular, walang tigil.</string>
+    <string name="d_354b51d0" formatted="false">Paakyat sa burol at palayo sa karaniwang daan.</string>
+    <string name="d_5281e40b" formatted="false">Road Captain</string>
+    <string name="d_92a6bf46" formatted="false">Milya-milyang bukas na kalsada sa likod mo.</string>
+    <string name="d_5b2c4024" formatted="false">Pacesetter</string>
+    <string name="d_dd2f678c" formatted="false">Itali ang sintas, lumabas, itakda ang bilis.</string>
+    <string name="d_86bd396e" formatted="false">Gumagawa ng Alon</string>
+    <string name="d_22535d10" formatted="false">Isang lap, isa pa, at isa pa.</string>
+    <string name="d_28dba532" formatted="false">Spoke Spinner</string>
+    <string name="d_e15f7986" formatted="false">Dalawang gulong, puro sariling lakas.</string>
+    <string name="d_681c8451" formatted="false">Bakal na Loob</string>
+    <string name="d_0afbfbbd" formatted="false">Rep sa rep, binuo mo ito.</string>
+    <string name="d_ed289ed9" formatted="false">Makina ng Distansya</string>
+    <string name="d_4a9d50ad" formatted="false">Kilometro pagkatapos ng kilometro.</string>
+    <string name="d_eaeb532e" formatted="false">Mandirigma ng Weekend</string>
+    <string name="d_08c8ce3c" formatted="false">Sa iyo ang mga Sabado at Linggo.</string>
+    <string name="d_eb3041c6" formatted="false">Laging sumusubok ng bago.</string>
+    <string name="d_dfe004e0" formatted="false">Makina ng Tibay</string>
+    <string name="d_e145aecf" formatted="false">Mahahabang session, walang shortcut.</string>
+    <string name="d_84c6f8cd" formatted="false">Sumipot ka at patuloy na gumalaw.</string>
+    <string name="d_edc0bb38" formatted="false">Ibang app</string>
+    <string name="d_2cb41d43" formatted="false">Ngayon lang</string>
+    <string name="d_590dfd85">%1$s min ang nakalipas</string>
+    <string name="d_d3414a45">%1$s h ang nakalipas</string>
+    <string name="d_30b8f280">%1$s araw ang nakalipas</string>
+    <string name="d_dbe48d14" formatted="false">Hindi pa</string>
+    <string name="d_2ff3fca0" formatted="false">Mas sariwa kaysa karaniwan</string>
+    <string name="d_f47a6c22" formatted="false">Nasa sweet spot</string>
+    <string name="d_d8d95a1b" formatted="false">Mabilis ang pagtaas</string>
+    <string name="d_ea088ed9" formatted="false">Panganib ng injury</string>
+    <string name="d_e2609fb5" formatted="false">Training load</string>
+    <string name="d_902b7ec2" formatted="false">Magtala ng ilang session para makita kung paano ikinukumpara ang linggong ito sa karaniwan mo.</string>
+    <string name="d_ddacd182">Inaalam pa ang karaniwan mong load: kailangan nito ng dalawang linggong kasaysayan (%1$s sa ngayon).</string>
+    <string name="d_cef2eda8" formatted="false">Tulog</string>
+    <string name="d_8c287b73" formatted="false">Walang naitalang tulog kagabi.</string>
+    <string name="d_c30adb82">Kagabi %1$s. %2$s–%3$s h ang target.</string>
+    <string name="d_b7c71a82" formatted="false">Sunod-sunod na araw</string>
+    <string name="d_9dddf62d" formatted="false">Walang session kahapon o ngayon: pahinga ka na.</string>
+    <string name="d_9aee7369">%1$s araw nang sunod-sunod. Nabubuo ang lakas habang nagpapahinga, kaya magdahan-dahan sa ilan.</string>
+    <string name="d_a30b01c8" formatted="false">Pakiramdam</string>
+    <string name="d_75ab2886" formatted="false">I-rate ang pakiramdam pagkatapos ng session para maisama ito.</string>
+    <string name="d_792ed649" formatted="false">Todo-bigay ngayon</string>
+    <string name="d_4620dfc4" formatted="false">Nakabawi ka nang husto. Mapapalakas ka ng mas mahaba o mas mabigat na session.</string>
+    <string name="d_ea39f6dc" formatted="false">Magaang araw</string>
+    <string name="d_2e3acdc4" formatted="false">Bilang na ang araw na ito. Kung uulit ka, panatilihing relaks.</string>
+    <string name="d_8aa81f58">Panatilihing katamtaman: tuloy-tuloy na bilis na kaya mong makipagkuwentuhan, pagod na mga %1$s sa %2$s.</string>
+    <string name="d_2e442ccc" formatted="false">Mungkahi: araw ng pahinga</string>
+    <string name="d_b5eddf2e" formatted="false">Bilang na ang araw na ito, kaya magpahinga na sa natitirang oras.</string>
+    <string name="d_fb73206d">Kailangan ng katawan mo ng recovery. Ang magaang %1$s minutong lakad o stretch ay nagpapanatili ng %2$s-araw mong streak nang walang dagdag na load.</string>
+    <string name="d_b4a6ae6e" formatted="false">Magdahan-dahan ngayon. Sapat na ang maikling lakad kung gusto mong gumalaw.</string>
+    <string name="d_6ebe8331" formatted="false">Motorsiklo</string>
+    <string name="d_17a7c332" formatted="false">Bisikleta</string>
+    <string name="d_4f70a07d" formatted="false">Kotse</string>
+    <string name="d_18991a24" formatted="false">Iba pa</string>
+    <string name="d_c597d04f" formatted="false">Change oil</string>
+    <string name="d_c93561a6" formatted="false">Chain lube</string>
+    <string name="d_9b75725a" formatted="false">Gulong</string>
+    <string name="d_412fd2c1" formatted="false">Brake pads</string>
+    <string name="d_8dfc62d8" formatted="false">Air filter</string>
+    <string name="d_f22813ad" formatted="false">Sarili</string>
+    <string name="d_d50eae93" formatted="false">Sapatos</string>
+    <string name="d_7d06eb90" formatted="false">Helmet</string>
+    <string name="d_99a080bf" formatted="false">Jacket</string>
+    <string name="d_1de24de8" formatted="false">Gloves</string>
+    <string name="d_46800b08" formatted="false">Boots</string>
+    <string name="d_088d7414" formatted="false">papalitan na</string>
+    <string name="d_b8644ac6" formatted="false">Warm-up ng Disyembre</string>
+    <string name="d_2446d155">Maging aktibo nang %1$s araw sa Disyembre %2$s.</string>
+    <string name="d_a59bff1f" formatted="false">Simula ng Enero</string>
+    <string name="d_75af0125">Maging aktibo nang %1$s araw sa Enero %2$s.</string>
+    <string name="d_9c27bb9c" formatted="false">Mga jog ng Pebrero</string>
+    <string name="d_65d56f6f">Mag-jog nang %1$s beses sa Pebrero %2$s.</string>
+    <string name="d_805769a4">Q%1$s trailblazer</string>
+    <string name="d_3252540e">Mag-hike ng %1$s km mula Enero hanggang Marso %2$s.</string>
+    <string name="d_a947573e" formatted="false">Sandaan ng tag-araw</string>
+    <string name="d_bd85cb37">Umabot ng %1$s km mula Marso hanggang Mayo %2$s.</string>
+    <string name="d_b97d9567">Summer %1$s</string>
+    <string name="d_1eae7e04">Gumugol ng %1$s aktibong minuto mula Hunyo hanggang Agosto %2$s.</string>
+    <string name="d_d5477029" formatted="false">Bukas na kalsada</string>
+    <string name="d_0f16c6eb">Mag-ride ng %1$s km sa motorsiklo sa %2$s.</string>
+    <string name="d_3a756cd1">Maging aktibo sa %1$s araw sa %2$s.</string>
+    <string name="d_09c79d2e" formatted="false">Napakaregular</string>
+    <string name="d_11a0547c" formatted="false">Medyo regular</string>
+    <string name="d_ad50ebb5" formatted="false">Hindi regular</string>
+    <string name="d_9979d64d" formatted="false">Pabago-bago</string>
+    <string name="d_f1ac5b2f">%1$s taon ang nakalipas</string>
+    <string name="d_34607ebf">%1$s taon ang nakalipas</string>
+    <string name="d_63ad446d">%1$s buwan ang nakalipas</string>
+    <string name="d_ac205f1c">%1$s buwan ang nakalipas</string>
+    <string name="d_6b0bf488" formatted="false">Takbo-lakad</string>
+</resources>

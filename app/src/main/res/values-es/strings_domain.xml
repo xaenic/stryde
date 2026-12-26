@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="d_b944bcbf" formatted="false">Bronce</string>
+    <string name="d_28f71d6d" formatted="false">Plata</string>
+    <string name="d_e79bb26f" formatted="false">Oro</string>
+    <string name="d_d6c45e3b" formatted="false">Platino</string>
+    <string name="d_e93f7f84" formatted="false">Primeras veces</string>
+    <string name="d_9618e4e0" formatted="false">Rachas</string>
+    <string name="d_e5e4f8d7" formatted="false">Distancia</string>
+    <string name="d_cfa6377b" formatted="false">Tiempo</string>
+    <string name="d_a2ed240c" formatted="false">Hábitos</string>
+    <string name="d_57aa8254" formatted="false">Hitos</string>
+    <string name="d_809435c6" formatted="false">Primer paso</string>
+    <string name="d_cbd5e5f5" formatted="false">Registra tu primera sesión.</string>
+    <string name="d_ff8d3836" formatted="false">Inicio del sendero</string>
+    <string name="d_4890c3ec" formatted="false">Registra tu primera caminata por la montaña.</string>
+    <string name="d_9f583837" formatted="false">En marcha</string>
+    <string name="d_cea0b482" formatted="false">Registra tu primera carrera.</string>
+    <string name="d_a44d7085" formatted="false">Arriba la pata de cabra</string>
+    <string name="d_3f3a94e0" formatted="false">Registra tu primera ruta en moto.</string>
+    <string name="d_5a8925da" formatted="false">A pasear</string>
+    <string name="d_f458d05b" formatted="false">Registra tu primer paseo.</string>
+    <string name="d_fc0460f1" formatted="false">Dos ruedas</string>
+    <string name="d_e9dbea98" formatted="false">Registra tu primera salida en bici.</string>
+    <string name="d_ecf6f9e3" formatted="false">A por las pesas</string>
+    <string name="d_02ab5a27" formatted="false">Registra tu primera sesión de gimnasio.</string>
+    <string name="d_58ca331a" formatted="false">Haciendo olas</string>
+    <string name="d_243b1bb5" formatted="false">Registra tu primer nado.</string>
+    <string name="d_d53b7763" formatted="false">Instantánea</string>
+    <string name="d_326b4847" formatted="false">Añade una foto a una sesión.</string>
+    <string name="d_62463903" formatted="false">Calentando</string>
+    <string name="d_72f5985d" formatted="false">Semana fuerte</string>
+    <string name="d_7ef6aa6b" formatted="false">Quincena</string>
+    <string name="d_b8aa15cd" formatted="false">Constancia mensual</string>
+    <string name="d_ff237b65" formatted="false">Imparable</string>
+    <string name="d_6af8f0e5" formatted="false">Racha centenaria</string>
+    <string name="d_0f01324c" formatted="false">Año en movimiento</string>
+    <string name="d_8460e220">Mantén una racha de %1$s días.</string>
+    <string name="d_3f7c91de" formatted="false">Los primeros diez</string>
+    <string name="d_eeab7ab0" formatted="false">Cincuenta fuera</string>
+    <string name="d_5ae837c9" formatted="false">Tres cifras</string>
+    <string name="d_6c596a59" formatted="false">Camino largo</string>
+    <string name="d_febdc01a" formatted="false">Club de los mil</string>
+    <string name="d_f1486b18">Recorre %1$s km en total con tu propia fuerza.</string>
+    <string name="d_f0c2115d" formatted="false">Gran día</string>
+    <string name="d_e8e62a3f">Recorre %1$s km en un solo día.</string>
+    <string name="d_31aa4020" formatted="false">Media maratón</string>
+    <string name="d_77da5421">Corre %1$s km en una sesión.</string>
+    <string name="d_fdc5b742" formatted="false">Viajero de carretera</string>
+    <string name="d_4df019d7">Recorre %1$s km en moto.</string>
+    <string name="d_c1a1d215" formatted="false">Diez horas</string>
+    <string name="d_4d8ff0e0" formatted="false">Cincuenta horas</string>
+    <string name="d_fc8e8948" formatted="false">Cien horas</string>
+    <string name="d_c5cdf44e">Pasa %1$s horas en actividad.</string>
+    <string name="d_7916afcf" formatted="false">Larga distancia</string>
+    <string name="d_db91f36d">Mantente activo %1$s horas en una sesión.</string>
+    <string name="d_1e718316" formatted="false">Madrugador</string>
+    <string name="d_3f743488">Empieza una sesión antes de las %1$s:%2$s.</string>
+    <string name="d_5eda2f99" formatted="false">Ave nocturna</string>
+    <string name="d_0f3e111f">Empieza una sesión a las %1$s:%2$s o más tarde.</string>
+    <string name="d_25566ab2" formatted="false">Guerrero de fin de semana</string>
+    <string name="d_748e714a" formatted="false">Muévete un sábado y el domingo siguiente.</string>
+    <string name="d_1e89ceb8" formatted="false">Explorador</string>
+    <string name="d_ec317929">Registra %1$s tipos de actividad distintos.</string>
+    <string name="d_521e9d81" formatted="false">Año nuevo, movimientos nuevos</string>
+    <string name="d_60b542c6">Muévete el %1$s de enero de %2$s.</string>
+    <string name="d_36fb20ac" formatted="false">Cuentacuentos</string>
+    <string name="d_e6de5c35">Escribe notas en %1$s sesiones.</string>
+    <string name="d_ba7def6b" formatted="false">A tope</string>
+    <string name="d_27e456ac">Valora el esfuerzo de una sesión con un %1$s de %2$s.</string>
+    <string name="d_c7c1e8c1" formatted="false">Buen rollo</string>
+    <string name="d_7ac87e6d">Termina %1$s sesiones con el mejor ánimo.</string>
+    <string name="d_0e02a187" formatted="false">Fotógrafo</string>
+    <string name="d_526e6c9f">Añade %1$s fotos a tus sesiones.</string>
+    <string name="d_e2fe4498" formatted="false">Meta cumplida</string>
+    <string name="d_9b83dcd8" formatted="false">Alcanza tu meta semanal.</string>
+    <string name="d_db72852e" formatted="false">Cuatro seguidas</string>
+    <string name="d_5b08e64f">Alcanza tu meta semanal %1$s semanas seguidas.</string>
+    <string name="d_3ab2762e" formatted="false">Trimestre fuerte</string>
+    <string name="d_85cc3a48" formatted="false">Habitual</string>
+    <string name="d_27047002" formatted="false">Comprometido</string>
+    <string name="d_2d4a31ec" formatted="false">Centurión</string>
+    <string name="d_d5ffd0f6">Registra %1$s sesiones.</string>
+    <string name="d_0c701205">%1$s días activos</string>
+    <string name="d_36e6688f">Muévete en %1$s días distintos.</string>
+    <string name="d_af3d703d" formatted="false">Motivación</string>
+    <string name="d_45620ee1" formatted="false">Senderismo</string>
+    <string name="d_66f86e5c" formatted="false">Correr</string>
+    <string name="d_84ab67c5" formatted="false">Seguridad en moto</string>
+    <string name="d_0a35f19f" formatted="false">Recuperación</string>
+    <string name="d_46295998" formatted="false">Hidratación</string>
+    <string name="d_c29832ac" formatted="false">Veinte minutos también cuentan. Preséntate, aunque sea poco.</string>
+    <string name="d_e04241b4" formatted="false">Empieza una caminata más despacio de lo que te pide el cuerpo. Tus piernas te lo agradecerán en la bajada.</string>
+    <string name="d_330b7eea" formatted="false">Corre a un ritmo al que puedas charlar. Los kilómetros fáciles construyen el motor.</string>
+    <string name="d_aae08efd" formatted="false">Haz una revisión rápida antes de salir en moto: neumáticos, mandos, luces, aceite, chasis y pata.</string>
+    <string name="d_047df0d4" formatted="false">Dormir también es entrenar. La mayor parte de tu progreso ocurre por la noche.</string>
+    <string name="d_14dbd513" formatted="false">Bebe un vaso de agua antes de salir, no solo después.</string>
+    <string name="d_a5b33097" formatted="false">No necesitas motivación todos los días. Necesitas un hábito para los días en que no la tienes.</string>
+    <string name="d_a4d78dd4" formatted="false">Cuéntale a alguien tu ruta y a qué hora piensas volver.</string>
+    <string name="d_be572fda" formatted="false">Acorta la zancada en las cuestas y deja que los brazos te empujen hacia arriba.</string>
+    <string name="d_339e4712" formatted="false">Da por hecho que ningún conductor te ha visto. Conduce para que te vean y déjate una salida.</string>
+    <string name="d_178f07b0" formatted="false">Un día de descanso es parte del plan, no una pausa en él.</string>
+    <string name="d_88f9e0cc" formatted="false">El objetivo es un amarillo pálido. Una orina oscura significa que debes beber más.</string>
+    <string name="d_264ed1b8" formatted="false">Las rachas se construyen un día normal tras otro.</string>
+    <string name="d_ee9a3a28" formatted="false">Lleva lo esencial, incluso en un sendero corto. El tiempo cambia rápido en altura.</string>
+    <string name="d_1b28cde9" formatted="false">Cambia una carrera a la semana por una más lenta y larga. La paciencia compensa.</string>
+    <string name="d_f586c5f4" formatted="false">Vístete para la caída, no para el paseo: chaqueta, guantes, botas y casco. Siempre.</string>
+    <string name="d_19cd2c01" formatted="false">Caminar suave al día siguiente de un gran esfuerzo recupera las piernas más rápido que quedarte sentado.</string>
+    <string name="d_5edeac95">En esfuerzos largos, bebe a sorbos cada %1$s–%2$s minutos en vez de tragar de golpe.</string>
+    <string name="d_ae9fcd0a" formatted="false">Lo más difícil son los primeros cinco minutos. Empieza y luego decide.</string>
+    <string name="d_3a8056b4" formatted="false">Usa bastones en las bajadas empinadas para cuidar tus rodillas.</string>
+    <string name="d_1f4ec308" formatted="false">¿Zapatillas nuevas? Ve alternándolas durante un par de semanas en lugar de estrenarlas de golpe.</string>
+    <string name="d_35dda5d3" formatted="false">Los neumáticos fríos agarran menos. Toma las primeras curvas con suavidad.</string>
+    <string name="d_79ead5e3" formatted="false">Estira cuando estés caliente, después de la sesión, no antes.</string>
+    <string name="d_d20a3cc2" formatted="false">¿Día caluroso? Añade un poco de electrolitos a tu botella en las salidas largas.</string>
+    <string name="d_100868d8" formatted="false">Compárate con el mes pasado, no con nadie más.</string>
+    <string name="d_637380ca" formatted="false">La hora de dar la vuelta importa más que la cumbre. Fíjala antes de empezar.</string>
+    <string name="d_53e018eb" formatted="false">Apoya el pie bajo la cadera, no por delante de ti.</string>
+    <string name="d_87a4e104" formatted="false">Mira hacia donde quieres ir. La moto sigue a tus ojos.</string>
+    <string name="d_fc773b12" formatted="false">¿Dolor durante más de unos días? Afloja. El dolor es información.</string>
+    <string name="d_0e0482cb" formatted="false">El café cuenta como líquido, pero la mayor parte debería seguir siendo agua.</string>
+    <string name="d_9f3e735e" formatted="false">La gente activa no es más disciplinada. Se lo puso más fácil para empezar.</string>
+    <string name="d_16da5ef6" formatted="false">Domestica las botas nuevas en paseos cortos antes de la gran salida.</string>
+    <string name="d_7f57bc52" formatted="false">Calienta con cinco minutos de caminata rápida o trote suave.</string>
+    <string name="d_8affb045" formatted="false">Mantén dos segundos de distancia. Cuatro con lluvia.</string>
+    <string name="d_145c6f11" formatted="false">Tomar proteína un par de horas después de entrenar ayuda a reconstruir los músculos.</string>
+    <string name="d_ca9faaed" formatted="false">Lleva el agua donde la alcances sin parar, y de verdad la beberás.</string>
+    <string name="d_a0840236" formatted="false">Deja las zapatillas junto a la puerta esta noche. Tu yo de mañana lo notará.</string>
+    <string name="d_e39b4d1f" formatted="false">Pasa por encima de piedras y raíces, no las pises, sobre todo si están mojadas.</string>
+    <string name="d_62a3603f" formatted="false">En días calurosos corre por sensaciones, no por ritmo. El calor lo hace todo más duro.</string>
+    <string name="d_b2975734" formatted="false">Los ojos cansados se pierden cosas. Descansa cada una o dos horas en rutas largas.</string>
+    <string name="d_eb3bc1ae" formatted="false">Cinco minutos de rodillo de espuma valen más que una hora que nunca haces.</string>
+    <string name="d_2a39dfa0" formatted="false">La sed llega tarde. En esfuerzos largos, bebe antes de sentirla.</string>
+    <string name="d_2d27cc23" formatted="false">El mal tiempo es solo otro tipo de sesión.</string>
+    <string name="d_b09d84da" formatted="false">Sube los tramos empinados con pasos cortos. Guarda las zancadas largas para el llano.</string>
+    <string name="d_7712ba78">Añade progresiones: cuatro aceleraciones de %1$s segundos tras una carrera suave afinan tu técnica.</string>
+    <string name="d_be9bbc96" formatted="false">Las líneas pintadas mojadas y las tapas de alcantarilla resbalan como el hielo. Rodéalas.</string>
+    <string name="d_9327b1ca" formatted="false">¿Dos días duros seguidos? Haz que el tercero sea suave.</string>
+    <string name="d_dd4430b1" formatted="false">El agua también se come: la fruta y la verdura te ayudan a hidratarte.</string>
+    <string name="d_63f5dad1" formatted="false">Cada sesión que registras es un voto por la persona en la que te estás convirtiendo.</string>
+    <string name="d_da7e7da1" formatted="false">No dejes rastro: llévate todo lo que traigas.</string>
+    <string name="d_5888beae" formatted="false">Cuando notes el pecho tenso, exhala durante más tiempo del que inhalas.</string>
+    <string name="d_c6cccac2" formatted="false">Mira los retrovisores y gira la cabeza antes de cada cambio de carril.</string>
+    <string name="d_f5eb7cbf" formatted="false">¿Piernas pesadas durante días? Revisa tu sueño y tu alimentación antes de entrenar más.</string>
+    <string name="d_d527c636" formatted="false">Pésate antes y después de una carrera larga con mucho sudor. Cada kilo perdido es aproximadamente un litro que reponer.</string>
+    <string name="d_963fd74e" formatted="false">Hecho es mejor que perfecto. Un paseo corto vence a un entrenamiento saltado.</string>
+    <string name="d_96fecdb9" formatted="false">Empieza temprano en días calurosos. Las mañanas son más frescas y los senderos, más tranquilos.</string>
+    <string name="d_9335f3df" formatted="false">Tus días fáciles deberían sentirse fáciles. Guarda el esfuerzo para los días que lo piden.</string>
+    <string name="d_639cafbe" formatted="false">En grupo, ve a tu ritmo. Nunca vayas más rápido de lo que alcanzas a ver.</string>
+    <string name="d_9f577133" formatted="false">Una sesión suave de yoga o movilidad es un día de recuperación activa perfecto.</string>
+    <string name="d_007f6d68" formatted="false">El alcohol deshidrata. Bebe un vaso de agua por cada copa la noche antes de un gran día.</string>
+    <string name="d_05550f1e" formatted="false">Planifica esta noche la sesión de mañana. Es más fácil decidir con antelación.</string>
+    <string name="d_5fba1c0f" formatted="false">Mira la previsión de la cumbre, no la del pueblo de abajo.</string>
+    <string name="d_f668f548" formatted="false">Corre la primera mitad un poco más lenta que la segunda. Los parciales negativos sientan genial.</string>
+    <string name="d_e5f46467" formatted="false">Aprieta los frenos de forma progresiva. Frenar de golpe desestabiliza la moto.</string>
+    <string name="d_11c5dea9" formatted="false">Escucha tu frecuencia cardiaca en reposo. Unas pulsaciones de más pueden indicar que necesitas descansar.</string>
+    <string name="d_bae572d9" formatted="false">Empieza cada mañana con un buen vaso de agua antes del café.</string>
+    <string name="d_45c66e6e" formatted="false">Novato</string>
+    <string name="d_f3f917a0" formatted="false">En movimiento</string>
+    <string name="d_0f86babd" formatted="false">Atleta</string>
+    <string name="d_fc758406" formatted="false">Pionero</string>
+    <string name="d_dab8e618" formatted="false">Máquina</string>
+    <string name="d_c1c6b690" formatted="false">Leyenda</string>
+    <string name="d_9294600c" formatted="false">acabas de empezar</string>
+    <string name="d_8ea1e6bc" formatted="false">Londres a Brighton</string>
+    <string name="d_69663f19" formatted="false">una vuelta a una pista de atletismo</string>
+    <string name="d_c379af1c" formatted="false">el puente Golden Gate</string>
+    <string name="d_bba551b4" formatted="false">un parkrun</string>
+    <string name="d_6cd2a863" formatted="false">una media maratón</string>
+    <string name="d_13a09ea1" formatted="false">el canal de la Mancha</string>
+    <string name="d_313f13f3" formatted="false">una maratón</string>
+    <string name="d_0e7253d3" formatted="false">Londres</string>
+    <string name="d_8436b94c" formatted="false">Ámsterdam a Róterdam</string>
+    <string name="d_b9e28734" formatted="false">Ámsterdam</string>
+    <string name="d_ab2dc073" formatted="false">Róterdam</string>
+    <string name="d_1d3725ad" formatted="false">Manila a Baguio</string>
+    <string name="d_a9693d80" formatted="false">París a Bruselas</string>
+    <string name="d_57ede4e6" formatted="false">París</string>
+    <string name="d_a722df02" formatted="false">Bruselas</string>
+    <string name="d_df4f7f2f" formatted="false">Lisboa a Madrid</string>
+    <string name="d_27cc5583" formatted="false">Lisboa</string>
+    <string name="d_9db8a8a5" formatted="false">Londres a Edimburgo</string>
+    <string name="d_8bce470c" formatted="false">Edimburgo</string>
+    <string name="d_ed828b16" formatted="false">San Francisco a Los Ángeles</string>
+    <string name="d_c042c9d4" formatted="false">Los Ángeles</string>
+    <string name="d_4a3e252c" formatted="false">Sídney a Melbourne</string>
+    <string name="d_08448940" formatted="false">Sídney</string>
+    <string name="d_c8f8e780" formatted="false">el Camino de Santiago</string>
+    <string name="d_635c93c2" formatted="false">Nueva York a Chicago</string>
+    <string name="d_65ba1118" formatted="false">Nueva York</string>
+    <string name="d_976829b0" formatted="false">Land\'s End a John o\' Groats</string>
+    <string name="d_7a30940c" formatted="false">el sendero de los Apalaches</string>
+    <string name="d_6b499658" formatted="false">Nueva York a Los Ángeles</string>
+    <string name="d_b482ef5f" formatted="false">Nuevo comienzo</string>
+    <string name="d_def4f4bc" formatted="false">Tu historia empieza con la primera sesión.</string>
+    <string name="d_2739b35b" formatted="false">Estrella emergente</string>
+    <string name="d_6404f5e1" formatted="false">Unas pocas sesiones y ya en movimiento.</string>
+    <string name="d_0b6ec2fe" formatted="false">Jinete nocturno</string>
+    <string name="d_1c426dd4" formatted="false">De noche, sobre dos ruedas.</string>
+    <string name="d_66976979" formatted="false">Ave nocturna</string>
+    <string name="d_f841eb95" formatted="false">Tus mejores movimientos llegaron de noche.</string>
+    <string name="d_be432c28" formatted="false">Madrugador</string>
+    <string name="d_1c27716e" formatted="false">En la calle antes de que el mundo despertara.</string>
+    <string name="d_f93d0c33" formatted="false">Inquebrantable</string>
+    <string name="d_a4105a87" formatted="false">Día tras día, seguiste adelante.</string>
+    <string name="d_61896a5f" formatted="false">Metrónomo</string>
+    <string name="d_94d973b7" formatted="false">Constante, regular, implacable.</string>
+    <string name="d_354b51d0" formatted="false">Cuesta arriba y fuera de los caminos trillados.</string>
+    <string name="d_5281e40b" formatted="false">Capitán de ruta</string>
+    <string name="d_92a6bf46" formatted="false">Kilómetros de carretera abierta a tus espaldas.</string>
+    <string name="d_5b2c4024" formatted="false">Marcapasos</string>
+    <string name="d_dd2f678c" formatted="false">Átate las zapatillas, sal y marca el ritmo.</string>
+    <string name="d_86bd396e" formatted="false">Hacedor de olas</string>
+    <string name="d_22535d10" formatted="false">Largo tras largo tras largo.</string>
+    <string name="d_28dba532" formatted="false">Gira radios</string>
+    <string name="d_e15f7986" formatted="false">Dos ruedas, toda la fuerza tuya.</string>
+    <string name="d_681c8451" formatted="false">Voluntad de hierro</string>
+    <string name="d_0afbfbbd" formatted="false">Repetición a repetición, lo construiste.</string>
+    <string name="d_ed289ed9" formatted="false">Máquina de distancia</string>
+    <string name="d_4a9d50ad" formatted="false">Kilómetro tras kilómetro.</string>
+    <string name="d_eaeb532e" formatted="false">Guerrero de fin de semana</string>
+    <string name="d_08c8ce3c" formatted="false">Los sábados y domingos son tuyos.</string>
+    <string name="d_eb3041c6" formatted="false">Siempre probando algo nuevo.</string>
+    <string name="d_dfe004e0" formatted="false">Motor de resistencia</string>
+    <string name="d_e145aecf" formatted="false">Sesiones largas, sin atajos.</string>
+    <string name="d_84c6f8cd" formatted="false">Te presentaste y seguiste moviéndote.</string>
+    <string name="d_edc0bb38" formatted="false">Otra app</string>
+    <string name="d_2cb41d43" formatted="false">Ahora mismo</string>
+    <string name="d_590dfd85">Hace %1$s min</string>
+    <string name="d_d3414a45">Hace %1$s h</string>
+    <string name="d_30b8f280">Hace %1$s días</string>
+    <string name="d_dbe48d14" formatted="false">Nunca</string>
+    <string name="d_2ff3fca0" formatted="false">Más fresco de lo habitual</string>
+    <string name="d_f47a6c22" formatted="false">En la zona ideal</string>
+    <string name="d_d8d95a1b" formatted="false">Subiendo rápido</string>
+    <string name="d_ea088ed9" formatted="false">Riesgo de lesión</string>
+    <string name="d_e2609fb5" formatted="false">Carga de entrenamiento</string>
+    <string name="d_902b7ec2" formatted="false">Registra algunas sesiones para ver cómo se compara esta semana con lo habitual.</string>
+    <string name="d_ddacd182">Todavía aprendiendo tu carga habitual: necesita dos semanas de historial (%1$s hasta ahora).</string>
+    <string name="d_cef2eda8" formatted="false">Sueño</string>
+    <string name="d_8c287b73" formatted="false">No hay sueño registrado de anoche.</string>
+    <string name="d_c30adb82">Anoche %1$s. El objetivo es %2$s–%3$s h.</string>
+    <string name="d_b7c71a82" formatted="false">Días seguidos</string>
+    <string name="d_9dddf62d" formatted="false">Sin sesiones ayer ni hoy: estás descansado.</string>
+    <string name="d_9aee7369">%1$s días seguidos. La forma se construye mientras te recuperas, así que afloja en algunos.</string>
+    <string name="d_a30b01c8" formatted="false">Ánimo</string>
+    <string name="d_75ab2886" formatted="false">Valora tu ánimo después de las sesiones para incluirlo.</string>
+    <string name="d_792ed649" formatted="false">Dale fuerte hoy</string>
+    <string name="d_4620dfc4" formatted="false">Estás bien recuperado. Una sesión más larga o más dura mejorará tu forma.</string>
+    <string name="d_ea39f6dc" formatted="false">Día suave</string>
+    <string name="d_2e3acdc4" formatted="false">Hoy ya cuenta. Si vuelves a salir, tómatelo con calma.</string>
+    <string name="d_8aa81f58">Mantenlo moderado: un ritmo constante al que puedas charlar, con un esfuerzo de unos %1$s sobre %2$s.</string>
+    <string name="d_2e442ccc" formatted="false">Se sugiere descansar</string>
+    <string name="d_b5eddf2e" formatted="false">Hoy ya cuenta, así que descansa el resto del día.</string>
+    <string name="d_fb73206d">Tu cuerpo necesita recuperarse. Un paseo o estiramiento suave de %1$s minutos mantiene viva tu racha de %2$s días sin añadir carga.</string>
+    <string name="d_b4a6ae6e" formatted="false">Tómatelo con calma hoy. Un paseo corto basta si te apetece moverte.</string>
+    <string name="d_6ebe8331" formatted="false">Moto</string>
+    <string name="d_17a7c332" formatted="false">Bicicleta</string>
+    <string name="d_4f70a07d" formatted="false">Coche</string>
+    <string name="d_18991a24" formatted="false">Otro</string>
+    <string name="d_c597d04f" formatted="false">Cambio de aceite</string>
+    <string name="d_c93561a6" formatted="false">Engrase de cadena</string>
+    <string name="d_9b75725a" formatted="false">Neumáticos</string>
+    <string name="d_412fd2c1" formatted="false">Pastillas de freno</string>
+    <string name="d_8dfc62d8" formatted="false">Filtro de aire</string>
+    <string name="d_f22813ad" formatted="false">Personalizado</string>
+    <string name="d_d50eae93" formatted="false">Zapatillas</string>
+    <string name="d_7d06eb90" formatted="false">Casco</string>
+    <string name="d_99a080bf" formatted="false">Chaqueta</string>
+    <string name="d_1de24de8" formatted="false">Guantes</string>
+    <string name="d_46800b08" formatted="false">Botas</string>
+    <string name="d_088d7414" formatted="false">retirar pronto</string>
+    <string name="d_b8644ac6" formatted="false">Calentamiento de diciembre</string>
+    <string name="d_2446d155">Muévete %1$s días en diciembre de %2$s.</string>
+    <string name="d_a59bff1f" formatted="false">Arranque de enero</string>
+    <string name="d_75af0125">Muévete %1$s días en enero de %2$s.</string>
+    <string name="d_9c27bb9c" formatted="false">Carreras de febrero</string>
+    <string name="d_65d56f6f">Sal a correr %1$s veces en febrero de %2$s.</string>
+    <string name="d_805769a4">Pionero del T%1$s</string>
+    <string name="d_3252540e">Camina %1$s km por la montaña entre enero y marzo de %2$s.</string>
+    <string name="d_a947573e" formatted="false">Cien de primavera</string>
+    <string name="d_bd85cb37">Recorre %1$s km entre marzo y mayo de %2$s.</string>
+    <string name="d_b97d9567">Verano %1$s</string>
+    <string name="d_1eae7e04">Suma %1$s minutos activos entre junio y agosto de %2$s.</string>
+    <string name="d_d5477029" formatted="false">Carretera abierta</string>
+    <string name="d_0f16c6eb">Recorre %1$s km en moto en %2$s.</string>
+    <string name="d_3a756cd1">Muévete %1$s días en %2$s.</string>
+    <string name="d_09c79d2e" formatted="false">Muy regular</string>
+    <string name="d_11a0547c" formatted="false">Bastante regular</string>
+    <string name="d_ad50ebb5" formatted="false">Irregular</string>
+    <string name="d_9979d64d" formatted="false">Sin ningún orden</string>
+    <string name="d_f1ac5b2f">Hace %1$s año</string>
+    <string name="d_34607ebf">Hace %1$s años</string>
+    <string name="d_63ad446d">Hace %1$s mes</string>
+    <string name="d_ac205f1c">Hace %1$s meses</string>
+    <string name="d_6b0bf488" formatted="false">Correr y caminar</string>
+</resources>

@@ -42,9 +42,12 @@ private const val KIND = "kind"
 private const val DAY = "day"
 private const val MINUTE = "minute"
 
-enum class ReminderKind(val channel: String, val label: String, val notificationId: Int) {
-    Daily("daily-reminder", appString(R.string.rem_daily_reminder), 1),
-    Streak("streak-reminder", appString(R.string.rem_streak_at_risk), 2);
+enum class ReminderKind(val channel: String, @androidx.annotation.StringRes val labelRes: Int, val notificationId: Int) {
+    Daily("daily-reminder", R.string.rem_daily_reminder, 1),
+    Streak("streak-reminder", R.string.rem_streak_at_risk, 2);
+
+    /** Read on each use so it follows the app language. */
+    val label: String get() = appString(labelRes)
 
     fun minute(settings: AppSettings): Int? = when (this) {
         Daily -> settings.dailyReminderMinute.takeIf { settings.dailyReminderEnabled }

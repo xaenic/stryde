@@ -137,7 +137,7 @@ private fun ReminderRow(kind: ReminderKind, enabled: Boolean, minute: Int, onTog
 
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(kind.label, style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(kind.labelRes), style = MaterialTheme.typography.titleSmall)
             TextButton(onClick = { picking = true }) { Text(label) }
         }
         Switch(
@@ -152,7 +152,7 @@ private fun ReminderRow(kind: ReminderKind, enabled: Boolean, minute: Int, onTog
         val picker = rememberTimePickerState(time.hour, time.minute, format24h)
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text(kind.label) },
+            title = { Text(stringResource(kind.labelRes)) },
             text = { TimePicker(picker) },
             confirmButton = {
                 TextButton(onClick = {
