@@ -206,6 +206,11 @@ class AppLaunchTest {
                 if (tab == "Settings") compose.onNodeWithText("Cloud & friends").assertDoesNotExist()
             }
             dismissCelebrations()
+            compose.onAllNodesWithText("Interval training")[0].performClick()
+            advance(1_500)
+            assertTrue("interval editor not shown", compose.onAllNodesWithText("Workout setup").fetchSemanticsNodes().isNotEmpty())
+            compose.onNodeWithContentDescription("Back").performClick()
+            advance(1_500)
             compose.onNodeWithContentDescription("Log activity").performSemanticsAction(SemanticsActions.OnClick)
             advance(1_500)
             val texts = visibleTexts()

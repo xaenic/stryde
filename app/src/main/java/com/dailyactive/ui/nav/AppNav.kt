@@ -63,6 +63,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.platform.LocalContext
 import com.dailyactive.platform.tracking.TRACK_LOG_URI
 import com.dailyactive.platform.tracking.TRACK_URI
+import com.dailyactive.coach.INTERVAL_URI
+import com.dailyactive.ui.intervals.IntervalScreen
 import com.dailyactive.platform.tracking.Tracking
 import com.dailyactive.ui.achievements.AchievementsScreen
 import com.dailyactive.ui.celebrate.CelebrationHost
@@ -123,6 +125,7 @@ object Routes {
     /** Weekly plan and per-activity goals. */
     @Serializable data object Goals
     @Serializable data class Calendar(val year: Int)
+    @Serializable data object Intervals
     @Serializable data class Track(val typeId: String? = null)
 
     /** Body weight log: trend chart and weigh-ins. */
@@ -179,6 +182,7 @@ class Nav(private val controller: NavHostController) {
     fun templates() = controller.navigate(Routes.Templates)
     fun activityTypes() = controller.navigate(Routes.ActivityTypes)
     fun editActivityType(id: String = "") = controller.navigate(Routes.EditActivityType(id))
+    fun intervals() = controller.navigate(Routes.Intervals) { launchSingleTop = true }
     fun track(typeId: String?) = controller.navigate(Routes.Track(typeId)) { launchSingleTop = true }
 
     fun finishTracking(id: Long) {
@@ -256,6 +260,9 @@ fun AppNav() {
             composable<Routes.Settings> { SettingsScreen(nav) }
             composable<Routes.LogSession>(deepLinks = listOf(navDeepLink { uriPattern = "$TRACK_LOG_URI/{sessionId}" })) {
                 LogSessionScreen(nav, it.toRoute<Routes.LogSession>())
+            }
+            composable<Routes.Intervals>(deepLinks = listOf(navDeepLink { uriPattern = INTERVAL_URI })) {
+                IntervalScreen(nav)
             }
             composable<Routes.Track>(deepLinks = listOf(navDeepLink { uriPattern = TRACK_URI })) {
                 TrackScreen(nav, it.toRoute<Routes.Track>())

@@ -18,9 +18,12 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.room.withTransaction
 import com.dailyactive.DailyActiveApp
+import com.dailyactive.coach.CoachStore
+import com.dailyactive.coach.TrackCoach
 import com.dailyactive.data.Session
 import com.dailyactive.data.TrackPoint
 import com.dailyactive.domain.GeoFix
+import com.dailyactive.domain.PaceTarget
 import com.dailyactive.domain.TrackRecorder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +51,8 @@ class TrackingService : Service(), LocationListener {
     private var latestAccuracy: Double? = null
     private var notificationContent: LiveTrack? = null
     private var lastNotificationAt = 0L
+    private var coach: TrackCoach? = null
+    private var coachHaptics = true
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -86,11 +91,12 @@ class TrackingService : Service(), LocationListener {
             Tracking.reportError("Allow precise location to start tracking.")
             return
         }
+        miles = intent.getBooleanExtra(MILES, false)
         val initial = LiveTrack(
             typeId, intent.getStringExtra(NAME) ?: "Activity", autoPause = intent.getBooleanExtra(AUTO_PAUSE_ENABLED, true),
             trailId = intent.getLongExtra(TRAIL, 0L).takeIf { it > 0 },
+            targetPace = intent.getIntExtra(TARGET_PACE, 0).takeIf { it in 60..3599 }?.let { PaceTarget(it, miles) },
         )
-        miles = intent.getBooleanExtra(MILES, false)
         TrackNotifications.createChannel(this)
         try {
             ServiceCompat.startForeground(
@@ -104,6 +110,10 @@ class TrackingService : Service(), LocationListener {
         }
         track = initial
         Tracking.update(initial)
+        val trackCoach = TrackCoach(this, miles)
+        coach = trackCoach
+        scope.launch { CoachStore(this@TrackingService).preferences.collect { trackCoach.configure(it, track) } }
+        scope.launch { graph.settings.settings.collect { coachHaptics = it.hapticsEnabled } }
         startedAt = System.currentTimeMillis()
         val startedElapsed = SystemClock.elapsedRealtime()
         scope.launch {
@@ -242,6 +252,7 @@ class TrackingService : Service(), LocationListener {
         )
         track = snapshot
         Tracking.update(snapshot)
+        coach?.update(snapshot, now, coachHaptics)
         val previous = notificationContent
         if (previous == null ||
             now / 1000 != lastNotificationAt / 1000 || previous.paused != snapshot.paused ||
@@ -265,6 +276,7 @@ class TrackingService : Service(), LocationListener {
     override fun onDestroy() {
         locations.removeUpdates(this)
         scope.cancel()
+        coach?.close()
         Tracking.update(null)
         super.onDestroy()
     }
@@ -278,6 +290,7 @@ class TrackingService : Service(), LocationListener {
         internal const val NAME = "name"
         internal const val AUTO_PAUSE_ENABLED = "autoPause"
         internal const val MILES = "miles"
+        internal const val TARGET_PACE = "targetPace"
         private const val TAG = "TrackingService"
         const val TRAIL = "trailId"
         private const val POINT_ERROR = "Track points are waiting to be saved."

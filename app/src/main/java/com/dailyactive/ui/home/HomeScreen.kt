@@ -101,6 +101,7 @@ fun HomeScreen(nav: Nav) {
         item("greeting") { Greeting(state, Modifier.slideUp("greeting").collapsingTitle(listState)) }
         if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
         item("start-tracking") { StartTrackingButton(nav) }
+        item("intervals") { com.dailyactive.ui.intervals.IntervalEntry(nav) }
         item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
         item("today") { TodayTimelineCard(state, nav, Modifier.scaleUp("today")) }
         item("steps") { StepsCard(state.settings.stepGoal, Modifier.scaleUp("steps")) }
