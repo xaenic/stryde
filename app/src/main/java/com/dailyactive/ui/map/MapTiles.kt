@@ -1,0 +1,229 @@
+package com.dailyactive.ui.map
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Drawable
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.dailyactive.BuildConfig
+import com.dailyactive.domain.RouteTile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import okhttp3.Cache
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.MapTileProviderArray
+import org.osmdroid.tileprovider.MapTileRequestState
+import org.osmdroid.tileprovider.modules.IFilesystemCache
+import org.osmdroid.tileprovider.modules.MapTileDownloader
+import org.osmdroid.tileprovider.modules.MapTileSqlCacheProvider
+import org.osmdroid.tileprovider.modules.NetworkAvailabliltyCheck
+import org.osmdroid.tileprovider.modules.SqlTileWriter
+import org.osmdroid.tileprovider.modules.TileDownloader
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
+import org.osmdroid.tileprovider.tilesource.TileSourcePolicy
+import org.osmdroid.tileprovider.util.SimpleRegisterReceiver
+import org.osmdroid.util.MapTileIndex
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+internal const val OFFLINE_ZOOM = 16
+internal const val OFFLINE_TILE_LIMIT = 256
+private const val OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+private const val MAX_TILE_BYTES = 512 * 1024L
+private const val OFFLINE_BYTES = 96 * 1024 * 1024L
+private const val WEEK_MS = 7 * 24 * 60 * 60 * 1000L
+private val userAgent = "Stryde/${BuildConfig.VERSION_NAME} (+https://github.com/xaenic/stryde)"
+private val Context.mapSettings by preferencesDataStore("route_maps")
+private val sourceKey = stringPreferencesKey("offline_tile_url")
+
+internal fun tileUrls(context: Context) = context.mapSettings.data.catch {
+    if (it is IOException) emit(emptyPreferences()) else throw it
+}.map { it[sourceKey].orEmpty() }
+
+internal suspend fun saveTileUrl(context: Context, url: String) {
+    context.mapSettings.edit { it[sourceKey] = url }
+}
+
+internal fun validOfflineTileUrl(template: String): Boolean {
+    if (!listOf("{z}", "{x}", "{y}").all { it in template }) return false
+    val url = template.replace("{z}", "16").replace("{x}", "0").replace("{y}", "0").toHttpUrlOrNull() ?: return false
+    val host = url.host.trimEnd('.')
+    return url.isHttps && url.username.isEmpty() && url.password.isEmpty() &&
+        !host.endsWith(".openstreetmap.org") && host != "openstreetmap.org" &&
+        !host.endsWith(".osm.org") && host != "osm.org"
+}
+
+internal class RasterSource(context: Context, template: String) : OnlineTileSourceBase(
+    if (template.isBlank()) "stryde-osm" else UUID.nameUUIDFromBytes(template.toByteArray()).toString(),
+    0, if (template.isBlank()) 19 else OFFLINE_ZOOM, 256, ".png", emptyArray(),
+    "© OpenStreetMap contributors",
+    TileSourcePolicy(2, TileSourcePolicy.FLAG_NO_PREVENTIVE or TileSourcePolicy.FLAG_NO_BULK),
+) {
+    val canDownload = validOfflineTileUrl(template)
+    private val url = if (canDownload) template else OSM_URL
+    private val offlineRoot = File(context.noBackupFilesDir, "offline-route-tiles")
+    private val offline = File(offlineRoot, name())
+    private val http = TileNetwork.client(context)
+
+    override fun getTileURLString(index: Long): String = url
+        .replace("{z}", MapTileIndex.getZoom(index).toString())
+        .replace("{x}", MapTileIndex.getX(index).toString())
+        .replace("{y}", MapTileIndex.getY(index).toString())
+
+    fun offlineTile(index: Long): File = File(offline, index.toString())
+
+    fun fetch(index: Long): TileResponse? {
+        val request = Request.Builder().url(getTileURLString(index)).header("User-Agent", userAgent).build()
+        return try {
+            http.newCall(request).execute().use { response ->
+                val body = response.body ?: return null
+                if (!response.isSuccessful || body.contentType()?.type != "image") return null
+                val stream = body.source()
+                if (body.contentLength() > MAX_TILE_BYTES || stream.request(MAX_TILE_BYTES + 1)) return null
+                val now = System.currentTimeMillis()
+                val date = response.headers.getDate("Date")?.time ?: now
+                val age = response.header("Age")?.toLongOrNull()?.coerceIn(0, WEEK_MS / 1000) ?: 0
+                val expiry = when {
+                    response.cacheControl.noCache || response.cacheControl.noStore -> now
+                    response.cacheControl.maxAgeSeconds >= 0 ->
+                        minOf(date, now - age * 1000) + response.cacheControl.maxAgeSeconds * 1000L
+                    else -> response.headers.getDate("Expires")?.time ?: (now + WEEK_MS)
+                }
+                val bytes = stream.readByteArray()
+                val image = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, image)
+                if (image.outWidth != 256 || image.outHeight != 256) return null
+                TileResponse(bytes, expiry, response.cacheControl.noStore)
+            }
+        } catch (_: IOException) {
+            null
+        }
+    }
+
+    suspend fun downloadArea(tiles: List<RouteTile>, progress: suspend (Int) -> Unit) = withContext(Dispatchers.IO) {
+        check(canDownload && tiles.size <= OFFLINE_TILE_LIMIT)
+        TileNetwork.downloadLock.withLock {
+            offline.mkdirs()
+            var used = offlineRoot.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+            for ((position, tile) in tiles.withIndex()) {
+                currentCoroutineContext().ensureActive()
+                val index = MapTileIndex.getTileIndex(tile.zoom, tile.x, tile.y)
+                val target = offlineTile(index)
+                if (!target.isFile) {
+                    val response = fetch(index) ?: throw IOException("The tile server could not supply every tile.")
+                    if (response.noStore) throw IOException("The tile server marks its tiles as non-storable.")
+                    if (used + response.bytes.size > OFFLINE_BYTES) throw IOException("Offline tile storage is full.")
+                    val temporary = File.createTempFile("tile-", ".tmp", offline)
+                    try {
+                        temporary.writeBytes(response.bytes)
+                        if (!temporary.renameTo(target)) throw IOException("Couldn’t save an offline tile.")
+                    } finally {
+                        temporary.delete()
+                    }
+                    used += response.bytes.size
+                }
+                progress(position + 1)
+            }
+        }
+    }
+
+    suspend fun clearDownloads() = withContext(Dispatchers.IO) {
+        TileNetwork.downloadLock.withLock {
+            if (!offlineRoot.deleteRecursively()) throw IOException("Couldn’t clear offline areas.")
+        }
+    }
+}
+
+internal data class TileResponse(val bytes: ByteArray, val expiry: Long, val noStore: Boolean)
+
+private object TileNetwork {
+    val downloadLock = Mutex()
+    private var http: OkHttpClient? = null
+
+    @Synchronized
+    fun client(context: Context): OkHttpClient {
+        http?.let { return it }
+        val tileCache = File(context.cacheDir, "viewed-route-tiles").apply { mkdirs() }
+        Configuration.getInstance().apply {
+            osmdroidBasePath = tileCache
+            osmdroidTileCache = tileCache
+            userAgentValue = userAgent
+            tileFileSystemCacheMaxBytes = 64 * 1024 * 1024L
+            tileFileSystemCacheTrimBytes = 52 * 1024 * 1024L
+        }
+        return OkHttpClient.Builder()
+            // The HTTP cache retains validators for conditional requests once a viewed tile expires.
+            .cache(Cache(File(tileCache, "http"), 32 * 1024 * 1024L))
+            .followRedirects(false)
+            .callTimeout(12, TimeUnit.SECONDS)
+            .build().also { http = it }
+    }
+}
+
+internal class RouteTileProvider(
+    context: Context,
+    source: RasterSource,
+    receiver: SimpleRegisterReceiver = SimpleRegisterReceiver(context.applicationContext),
+    private val network: NetworkAvailabliltyCheck = NetworkAvailabliltyCheck(context.applicationContext),
+) : MapTileProviderArray(
+    source, receiver, arrayOf(
+        object : MapTileSqlCacheProvider(receiver, source) {
+            override fun getTileLoader(): TileLoader = object : TileLoader() {
+                override fun loadTile(index: Long): Drawable? {
+                    val file = source.offlineTile(index)
+                    if (source.canDownload && file.isFile) source.getDrawable(file.absolutePath)?.let { return it }
+                    return super.loadTile(index)
+                }
+            }
+        },
+        RouteTileDownloader(source, SqlTileWriter(), network),
+    ),
+) {
+    override fun isDowngradedMode(index: Long): Boolean = !useDataConnection() || !network.networkAvailable
+}
+
+private class RouteTileDownloader(
+    source: RasterSource,
+    writer: SqlTileWriter,
+    network: NetworkAvailabliltyCheck,
+) : MapTileDownloader(source, writer, network) {
+    init {
+        setTileDownloader(object : TileDownloader() {
+            override fun downloadTile(
+                index: Long,
+                redirectCount: Int,
+                targetUrl: String?,
+                cache: IFilesystemCache?,
+                source: OnlineTileSourceBase,
+            ): Drawable? {
+                val response = (source as RasterSource).fetch(index) ?: return null
+                val drawable = source.getDrawable(response.bytes.inputStream()) ?: return null
+                if (!response.noStore) cache?.saveFile(source, index, response.bytes.inputStream(), response.expiry)
+                return drawable
+            }
+        })
+    }
+
+    private val renderLoader = object : TileLoader() {
+        override fun tileLoaded(state: MapTileRequestState, drawable: Drawable) {
+            // Return the response directly, including tiles the server marks non-storable.
+            removeTileFromQueues(state.mapTile)
+            state.callback.mapTileRequestCompleted(state, drawable)
+        }
+    }
+
+    override fun getTileLoader(): TileLoader = renderLoader
+}
