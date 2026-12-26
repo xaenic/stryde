@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.dailyactive.data.Session
@@ -83,6 +84,29 @@ class AppLaunchTest {
                     node.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.joinToString()
                 }
             assertTrue("log screen not shown; on screen: ${texts.take(40)}", texts.any { "Log activity" in it || "Save activity" in it })
+        }
+    }
+
+    /** Settings → Health Connect opens even though this "phone" has no Health Connect to talk to. */
+    @Test fun healthConnectScreenOpens() {
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, name = "Tester") }
+        }
+        compose.mainClock.autoAdvance = false
+        ActivityScenario.launch(MainActivity::class.java).use {
+            advance(3_000)
+            compose.onAllNodesWithText("Settings")[0].performClick()
+            advance(1_500)
+            compose.onNode(androidx.compose.ui.test.hasScrollAction())
+                .performScrollToNode(androidx.compose.ui.test.hasText("Set up Health Connect"))
+            advance(500)
+            compose.onAllNodesWithText("Set up Health Connect")[0].performClick()
+            advance(2_000)
+            assertTrue(
+                "Health Connect screen not shown",
+                compose.onAllNodesWithText("Your watch, in Stryde").fetchSemanticsNodes().isNotEmpty(),
+            )
         }
     }
 }

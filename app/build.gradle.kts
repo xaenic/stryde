@@ -100,6 +100,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.work.runtime.ktx)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.health.connect.client)
 
     testImplementation(libs.junit)
     // Launch smoke test on the JVM (no emulator): app/src/test/.../AppLaunchTest.kt

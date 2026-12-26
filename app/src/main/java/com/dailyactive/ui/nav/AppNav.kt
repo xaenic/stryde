@@ -126,6 +126,9 @@ object Routes {
 
     /** Body weight log: trend chart and weigh-ins. */
     @Serializable data object Weight
+
+    /** Health Connect: connect, sync status, sources and sharing. */
+    @Serializable data object HealthConnect
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -256,6 +259,7 @@ fun AppNav() {
             composable<Routes.Goals> { GoalsScreen(nav) }
             composable<Routes.Calendar> { CalendarScreen(nav, it.toRoute<Routes.Calendar>().year) }
             composable<Routes.Weight> { WeightScreen(nav) }
+            composable<Routes.HealthConnect> { com.dailyactive.ui.health.HealthConnectScreen(nav) }
         }
 
         AnimatedVisibility(

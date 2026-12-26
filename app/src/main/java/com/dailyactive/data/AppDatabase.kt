@@ -11,9 +11,11 @@ import androidx.room.RoomDatabase
  * drop data. Only a downgrade (installing an older APK) may wipe the database.
  */
 @Database(
-    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class],
-    version = 1,
+    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class, com.dailyactive.health.HealthLink::class],
+    version = 2,
     exportSchema = true,
+    // 2: health_link (Health Connect sync). New table only, so Room can migrate automatically.
+    autoMigrations = [androidx.room.AutoMigration(from = 1, to = 2)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun activityTypes(): ActivityTypeDao
@@ -25,6 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun goals(): GoalsDao
     abstract fun tracks(): TrackDao
     abstract fun weights(): WeightDao
+    abstract fun healthLinks(): com.dailyactive.health.HealthLinkDao
 
     companion object {
         fun build(context: Context): AppDatabase =
