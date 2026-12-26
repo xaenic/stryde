@@ -43,6 +43,10 @@ class DailyActiveApp : Application() {
     lateinit var graph: AppGraph
         private set
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(com.dailyactive.platform.AppLanguage.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         graph = AppGraph(this)

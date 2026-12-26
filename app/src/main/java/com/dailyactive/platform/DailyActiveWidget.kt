@@ -44,7 +44,11 @@ import com.dailyactive.domain.activeDays
 import com.dailyactive.domain.activeMinutesByDay
 import com.dailyactive.domain.currentStreak
 import com.dailyactive.domain.weekProgress
-import com.dailyactive.ui.theme.DA
+import com.dailyactive.domain.Accent
+import com.dailyactive.domain.ThemeMode
+import com.dailyactive.domain.resolve
+import com.dailyactive.ui.theme.Palette
+import com.dailyactive.ui.theme.Palettes
 import java.time.LocalDate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -65,7 +69,10 @@ class DailyActiveWidget : GlanceAppWidget() {
             val active = activeDays(minutes, settings.activeDayMinutes)
             val week = weekProgress(minutes, settings.activeDayMinutes, today, settings.weeklyGoalDays, settings.weeklyGoalMinutes)
             val todayMinutes = sessions.filter { it.epochDay == today.toEpochDay() }.sumOf { it.durationSec.toLong() } / 60
-            WidgetProgress(currentStreak(active, today), todayMinutes, week.activeDays, week.goalDays, week.dayFraction)
+            val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val palette = Palettes.of(ThemeMode.of(settings.theme).resolve(night), Accent.of(settings.accent))
+            WidgetProgress(currentStreak(active, today), todayMinutes, week.activeDays, week.goalDays, week.dayFraction, palette)
         }
         val initial = data.first()
         provideContent {
@@ -81,26 +88,29 @@ private data class WidgetProgress(
     val weekDays: Int,
     val goalDays: Int,
     val fraction: Float,
+    /** The app's theme, so the widget matches Stryde in dark, AMOLED and light. */
+    val palette: Palette,
 )
 
 @Composable
 private fun WidgetContent(progress: WidgetProgress) {
     val context = LocalContext.current
     val wide = LocalSize.current.width >= 245.dp
-    val ring = remember(progress.fraction) { ringBitmap(progress.fraction) }
+    val p = progress.palette
+    val ring = remember(progress.fraction, p) { ringBitmap(progress.fraction, p) }
     Row(
-        modifier = GlanceModifier.fillMaxSize().background(DA.surface).cornerRadius(22.dp).padding(10.dp),
+        modifier = GlanceModifier.fillMaxSize().background(p.surface).cornerRadius(22.dp).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-            Text("🔥 ${progress.streak}d", style = TextStyle(color = ColorProvider(DA.text), fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            Text("${progress.todayMinutes} min today", style = TextStyle(color = ColorProvider(DA.text2), fontSize = 11.sp), maxLines = 1)
+            Text("🔥 ${progress.streak}d", style = TextStyle(color = ColorProvider(p.text), fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            Text("${progress.todayMinutes} min today", style = TextStyle(color = ColorProvider(p.text2), fontSize = 11.sp), maxLines = 1)
             Spacer(GlanceModifier.height(5.dp))
             Text(
                 "+ Log",
-                modifier = GlanceModifier.background(DA.volt).cornerRadius(12.dp)
+                modifier = GlanceModifier.background(p.volt).cornerRadius(12.dp)
                     .clickable(actionStartActivity(logIntent(context))).padding(horizontal = 9.dp, vertical = 4.dp),
-                style = TextStyle(color = ColorProvider(DA.voltInk), fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = ColorProvider(p.voltInk), fontSize = 12.sp, fontWeight = FontWeight.Bold),
             )
         }
         Spacer(GlanceModifier.width(4.dp))
@@ -112,25 +122,25 @@ private fun WidgetContent(progress: WidgetProgress) {
             )
             Text(
                 if (wide) "${progress.weekDays}/${progress.goalDays} days this week" else "${progress.weekDays}/${progress.goalDays}",
-                style = TextStyle(color = ColorProvider(DA.text2), fontSize = 10.sp),
+                style = TextStyle(color = ColorProvider(p.text2), fontSize = 10.sp),
                 maxLines = 1,
             )
         }
     }
 }
 
-private fun ringBitmap(fraction: Float): Bitmap {
+private fun ringBitmap(fraction: Float, p: Palette): Bitmap {
     val bitmap = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 12f
         strokeCap = Paint.Cap.ROUND
-        color = DA.surface3.toArgb()
+        color = p.surface3.toArgb()
     }
     canvas.drawCircle(72f, 72f, 58f, paint)
     if (fraction > 0f) {
-        paint.color = DA.volt.toArgb()
+        paint.color = p.volt.toArgb()
         canvas.drawArc(14f, 14f, 130f, 130f, -90f, 360f * fraction, false, paint)
     }
     return bitmap

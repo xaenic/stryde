@@ -26,6 +26,7 @@ import com.dailyactive.ui.splash.Intro
 import com.dailyactive.ui.splash.SplashOverlay
 import com.dailyactive.ui.theme.DailyActiveTheme
 import com.dailyactive.ui.theme.appBackground
+import com.dailyactive.ui.theme.appearanceChoice
 
 class MainActivity : ComponentActivity() {
     private var logRequest by mutableStateOf<LogRequest?>(null)
@@ -38,8 +39,10 @@ class MainActivity : ComponentActivity() {
         val graph = (application as DailyActiveApp).graph
         setContent {
             val settings by graph.settings.settings.collectAsStateWithLifecycle(AppSettings())
-            DailyActiveTheme(speed = settings.animationSpeed) {
+            val loaded by graph.settings.settings.collectAsStateWithLifecycle<AppSettings?>(null)
+            DailyActiveTheme(speed = settings.animationSpeed, appearance = loaded?.appearanceChoice()) {
                 var intro by remember { mutableStateOf(!Intro.played) }
+                com.dailyactive.ui.theme.SystemBarsFollowTheme(forceDark = intro)
                 Box(Modifier.fillMaxSize().appBackground()) {
                     CompositionLocalProvider(LocalLogRequest provides logRequest) {
                         AppNav()
@@ -50,6 +53,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.dailyactive.platform.AppLanguage.wrap(newBase))
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dailyactive.domain.Tier
 import com.dailyactive.ui.components.ActivityIcons
-import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.DADark
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -79,15 +79,15 @@ fun badgeIcon(key: String): ImageVector = BadgeIcons[key] ?: ActivityIcons[key] 
 data class MedalStyle(val light: Color, val dark: Color, val glow: Color)
 
 object MedalStyles {
-    private fun of(base: Color, lift: Float = 0.25f) = MedalStyle(lerp(base, DA.ivory, lift), lerp(base, DA.bg, 0.5f), base)
+    private fun of(base: Color, lift: Float = 0.25f) = MedalStyle(lerp(base, DADark.ivory, lift), lerp(base, DADark.bg, 0.5f), base)
 
-    val bronze = of(DA.sunrise)
-    val silver = MedalStyle(DA.ivory, lerp(DA.text2, DA.bg, 0.5f), DA.text2)
-    val gold = of(lerp(DA.volt, DA.sunrise, 0.45f), 0.1f)
-    val platinum = of(DA.sky, 0.45f)
-    val volt = of(DA.volt, 0.1f)
-    val ember = of(DA.ember, 0.2f)
-    val locked = MedalStyle(DA.muted, DA.surface3, Color.Transparent)
+    val bronze = of(DADark.sunrise)
+    val silver = MedalStyle(DADark.ivory, lerp(DADark.text2, DADark.bg, 0.5f), DADark.text2)
+    val gold = of(lerp(DADark.volt, DADark.sunrise, 0.45f), 0.1f)
+    val platinum = of(DADark.sky, 0.45f)
+    val volt = of(DADark.volt, 0.1f)
+    val ember = of(DADark.ember, 0.2f)
+    val locked = MedalStyle(DADark.muted, DADark.surface3, Color.Transparent)
 
     fun forTier(tier: Tier) = when (tier) {
         Tier.Bronze -> bronze
@@ -124,7 +124,7 @@ fun Medallion(
             drawPath(rosette, Brush.linearGradient(listOf(s.light, s.dark), Offset.Zero, Offset(this.size.width, this.size.height)))
             drawCircle(Brush.linearGradient(listOf(s.dark, s.light, s.dark), Offset.Zero, Offset(this.size.width, this.size.height)), r * 0.78f)
             drawCircle(
-                Brush.radialGradient(listOf(lerp(s.dark, DA.bg, 0.25f), lerp(s.dark, DA.bg, 0.7f)), c - Offset(r * 0.25f, r * 0.25f), r * 0.95f),
+                Brush.radialGradient(listOf(lerp(s.dark, DADark.bg, 0.25f), lerp(s.dark, DADark.bg, 0.7f)), c - Offset(r * 0.25f, r * 0.25f), r * 0.95f),
                 r * 0.66f,
             )
             drawCircle(s.light.copy(alpha = if (locked) 0.25f else 0.55f), r * 0.66f, style = Stroke(r * 0.035f))
@@ -140,7 +140,7 @@ fun Medallion(
                     val x = -w * 0.6f + shine * w * 2.2f
                     drawRect(
                         Brush.horizontalGradient(
-                            listOf(Color.Transparent, DA.ivory.copy(alpha = 0.6f), Color.Transparent),
+                            listOf(Color.Transparent, DADark.ivory.copy(alpha = 0.6f), Color.Transparent),
                             startX = x - w * 0.18f, endX = x + w * 0.18f,
                         ),
                         topLeft = Offset(-w, -w), size = Size(w * 3, w * 3),
@@ -149,7 +149,7 @@ fun Medallion(
             }
         }
         when {
-            locked -> Icon(icon ?: Icons.Rounded.Lock, contentDescription, tint = DA.muted.copy(alpha = 0.7f), modifier = Modifier.size(size * 0.34f))
+            locked -> Icon(icon ?: Icons.Rounded.Lock, contentDescription, tint = DADark.muted.copy(alpha = 0.7f), modifier = Modifier.size(size * 0.34f))
             icon != null -> Icon(icon, contentDescription, tint = s.light, modifier = Modifier.size(size * 0.38f))
             else -> content()
         }

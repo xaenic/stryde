@@ -91,6 +91,8 @@ fun SettingsScreen(nav: Nav) {
             }
         }
 
+        item("appearance") { com.dailyactive.ui.appearance.AppearanceSettings(s, Modifier.scaleUp("g-appearance")) }
+
         item {
             Group("Goals", Modifier.scaleUp("g-goals")) {
                 Stepper("Active day", "${s.activeDayMinutes} min", { update { it.copy(activeDayMinutes = (it.activeDayMinutes - 5).coerceAtLeast(5)) } }) {

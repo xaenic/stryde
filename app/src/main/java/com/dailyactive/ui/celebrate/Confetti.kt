@@ -46,7 +46,7 @@ private const val DRAG = 2.2f // per second: pieces lose speed quickly, then dri
 private const val FALL = 210f // dp per second terminal fall speed
 private const val LIFE = 3.4f // seconds
 
-private val palette = listOf(DA.volt, DA.sunrise, DA.sky, DA.ember, DA.ivory, DA.good, IceBlue, lerp(DA.volt, DA.sunrise, 0.45f))
+private val palette get() = listOf(DA.volt, DA.sunrise, DA.sky, DA.ember, DA.ivory, DA.good, IceBlue, lerp(DA.volt, DA.sunrise, 0.45f))
 
 private fun burst(seed: Int): List<Piece> {
     val rnd = Random(seed)

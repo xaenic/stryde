@@ -58,7 +58,7 @@ private fun growIn(key: Any): Float {
     return progress.value
 }
 
-private val axisStyle = TextStyle(fontFamily = DAFonts.body, fontSize = 10.sp, color = DA.muted)
+private val axisStyle get() = TextStyle(fontFamily = DAFonts.body, fontSize = 10.sp, color = DA.muted)
 private val dayFmt = DateTimeFormatter.ofPattern("d MMM")
 
 /**

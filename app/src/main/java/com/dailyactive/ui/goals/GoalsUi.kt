@@ -44,7 +44,7 @@ import com.dailyactive.ui.theme.ms
 import com.dailyactive.ui.theme.pop
 
 /** Frozen streak days and banked freezes. Derived from the palette so it sits with sky. */
-val IceBlue: Color = lerp(DA.sky, DA.ivory, 0.45f)
+val IceBlue: Color get() = lerp(DA.sky, DA.ivory, 0.45f)
 
 /** The gamification state (badges, level, challenges, goals, plan), shared app-wide. */
 @Composable

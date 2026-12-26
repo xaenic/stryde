@@ -36,7 +36,7 @@ import com.dailyactive.domain.activeMinutesByDay
 import com.dailyactive.domain.currentStreak
 import com.dailyactive.domain.formatDistance
 import com.dailyactive.domain.formatDuration
-import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.DADark
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -92,7 +92,7 @@ fun ShareSessionButton(sessionId: Long) {
 }
 
 private fun renderCard(context: Context, session: Session, type: ActivityType?, streak: Int, miles: Boolean): Bitmap {
-    val accent = type?.let { Color(it.color.toInt()) } ?: DA.volt
+    val accent = type?.let { Color(it.color.toInt()) } ?: DADark.volt
     val bitmap = Bitmap.createBitmap(1080, 1350, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val padding = 74f
@@ -101,10 +101,10 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
     val body = ResourcesCompat.getFont(context, R.font.jakarta_600) ?: Typeface.DEFAULT
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    canvas.drawColor(DA.bg.toArgb())
+    canvas.drawColor(DADark.bg.toArgb())
     paint.shader = LinearGradient(
         80f, 40f, 980f, 1150f,
-        intArrayOf(lerp(DA.bg2, accent, .62f).toArgb(), lerp(DA.bg, accent, .14f).toArgb(), DA.bg.toArgb()),
+        intArrayOf(lerp(DADark.bg2, accent, .62f).toArgb(), lerp(DADark.bg, accent, .14f).toArgb(), DADark.bg.toArgb()),
         floatArrayOf(0f, .46f, 1f), Shader.TileMode.CLAMP,
     )
     canvas.drawRoundRect(26f, 26f, 1054f, 1324f, 62f, 62f, paint)
@@ -112,7 +112,7 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
 
     paint.style = Paint.Style.STROKE
     paint.strokeWidth = 2f
-    paint.color = DA.text.copy(alpha = .12f).toArgb()
+    paint.color = DADark.text.copy(alpha = .12f).toArgb()
     canvas.save()
     canvas.clipRect(60f, 170f, 1018f, 520f)
     for (radius in listOf(136f, 171f, 207f, 244f)) {
@@ -120,30 +120,30 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
     }
     canvas.restore()
     paint.style = Paint.Style.FILL
-    paint.color = DA.volt.toArgb()
+    paint.color = DADark.volt.toArgb()
     canvas.drawRoundRect(padding, 76f, 110f, 112f, 12f, 12f, paint)
 
-    canvas.cardText("STRYDE", 130f, 73f, 450, 30f, display, DA.text)
-    canvas.cardText(type?.name ?: session.typeId, padding, 292f, width, 98f, display, DA.text, 2)
+    canvas.cardText("STRYDE", 130f, 73f, 450, 30f, display, DADark.text)
+    canvas.cardText(type?.name ?: session.typeId, padding, 292f, width, 98f, display, DADark.text, 2)
     val date = LocalDate.ofEpochDay(session.epochDay).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
-    canvas.cardText(date, padding, 545f, width, 36f, body, DA.text)
+    canvas.cardText(date, padding, 545f, width, 36f, body, DADark.text)
     if (session.place.isNotBlank()) {
-        canvas.cardText(session.place, padding, 603f, width, 34f, body, DA.text2, 2)
+        canvas.cardText(session.place, padding, 603f, width, 34f, body, DADark.text2, 2)
     }
 
-    paint.color = DA.text.copy(alpha = .11f).toArgb()
+    paint.color = DADark.text.copy(alpha = .11f).toArgb()
     canvas.drawRect(padding, 745f, 1006f, 747f, paint)
-    canvas.cardText("DURATION", padding, 790f, width, 27f, body, DA.text2)
-    canvas.cardText(formatDuration(session.durationSec), padding, 828f, width, 78f, display, DA.text)
+    canvas.cardText("DURATION", padding, 790f, width, 27f, body, DADark.text2)
+    canvas.cardText(formatDuration(session.durationSec), padding, 828f, width, 78f, display, DADark.text)
 
     session.distanceM?.let {
-        canvas.cardText("DISTANCE", padding, 946f, width, 27f, body, DA.text2)
-        canvas.cardText(formatDistance(it, miles), padding, 984f, width, 78f, display, DA.text)
+        canvas.cardText("DISTANCE", padding, 946f, width, 27f, body, DADark.text2)
+        canvas.cardText(formatDistance(it, miles), padding, 984f, width, 78f, display, DADark.text)
     }
 
-    paint.color = DA.volt.toArgb()
+    paint.color = DADark.volt.toArgb()
     canvas.drawRoundRect(padding, 1170f, 1006f, 1260f, 28f, 28f, paint)
-    canvas.cardText("🔥  $streak-day streak", 104f, 1191f, 870, 40f, display, DA.voltInk)
+    canvas.cardText("🔥  $streak-day streak", 104f, 1191f, 870, 40f, display, DADark.voltInk)
     return bitmap
 }
 

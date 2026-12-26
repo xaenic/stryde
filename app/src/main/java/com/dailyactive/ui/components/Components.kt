@@ -129,7 +129,7 @@ val ActivityIcons: Map<String, ImageVector> = mapOf(
 )
 
 fun iconFor(key: String): ImageVector = ActivityIcons[key] ?: Icons.Rounded.Bolt
-val ActivityType.tint get() = Color(color)
+val ActivityType.tint get() = DA.readable(Color(color))
 
 /** Round tinted badge with the activity's icon. */
 @Composable
