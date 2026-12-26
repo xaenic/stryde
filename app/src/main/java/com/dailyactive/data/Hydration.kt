@@ -18,6 +18,7 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** One drink. [epochDay] is the local date of [at], derived by [HydrationRepository.add]. */
+@kotlinx.serialization.Serializable
 @Entity(tableName = "water_entry", indices = [Index("epochDay")])
 data class WaterEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spoken by the voice coach (TrackCoach, IntervalService), not shown on screen. -->
+<resources>
+    <string name="coach_voice_app_language">App language</string>
+    <string name="coach_say_auto_paused">Auto-paused</string>
+    <string name="coach_say_resumed">Resumed</string>
+    <string name="coach_say_too_fast">Too fast. Slow down</string>
+    <string name="coach_say_too_slow">Too slow. Pick up the pace</string>
+    <string name="coach_say_unavailable">unavailable</string>
+    <string name="coach_say_per_mile">per mile</string>
+    <string name="coach_say_per_kilometer">per kilometer</string>
+    <string name="coach_say_miles">%1$s miles</string>
+    <string name="coach_say_kilometers">%1$s kilometers</string>
+    <string name="coach_say_time">Time %1$s</string>
+    <string name="coach_say_current_pace">Current pace %1$s</string>
+    <string name="coach_say_average_pace">Average pace %1$s</string>
+    <string name="coach_say_same_pace">Same pace as last split</string>
+    <string name="coach_say_faster">%1$s faster than last split</string>
+    <string name="coach_say_slower">%1$s slower than last split</string>
+    <string name="coach_say_warm_up">Warm up</string>
+    <string name="coach_say_work">Work</string>
+    <string name="coach_say_rest">Rest</string>
+    <string name="coach_say_cool_down">Cool down</string>
+    <plurals name="coach_say_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="coach_say_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="coach_say_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+</resources>

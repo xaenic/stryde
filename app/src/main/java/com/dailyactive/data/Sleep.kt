@@ -18,6 +18,7 @@ import java.time.ZoneId
  * One stretch of sleep. [wakeDay] is the local date of [wakeAt]: a night belongs to the morning it
  * ended on. [externalId] is set for imported records (Health Connect) so a re-import never duplicates.
  */
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "sleep_entry",
     indices = [Index("wakeDay"), Index(value = ["externalId"], unique = true)],

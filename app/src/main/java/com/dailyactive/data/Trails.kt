@@ -12,6 +12,7 @@ import com.dailyactive.domain.RouteVertex
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 
+@kotlinx.serialization.Serializable
 @Entity(tableName = "saved_trail")
 data class SavedTrail(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

@@ -1,6 +1,9 @@
 package com.dailyactive.coach
 
 import android.content.Context
+import android.content.res.Configuration
+import androidx.annotation.StringRes
+import com.dailyactive.R
 import android.os.PowerManager
 import com.dailyactive.domain.CoachSplit
 import com.dailyactive.domain.MAX_TRACK_ACCURACY_METERS
@@ -41,26 +44,29 @@ internal class TrackCoach(private val context: Context, private val miles: Boole
             return
         }
         val stats = track.stats
-        val words = CoachWords(settings.language)
         val split = schedule?.update(stats, miles)
         val band = trackPaceBand(track)
         val alert = alerts.update(band, now)
         if (alert != null && haptics) coachVibrate(context)
-        val cue = buildList {
-            if (stats.autoPaused != autoPaused && !track.paused) {
-                add(if (stats.autoPaused) words.pick("Auto-paused", "Pausa automática") else words.pick("Resumed", "Actividad reanudada"))
-            }
-            if (split != null && settings.voice) add(words.split(split, miles, settings.stats))
-            when (alert) {
-                PaceBand.FAST -> add(words.pick("Too fast. Slow down", "Demasiado rápido. Reduce el ritmo"))
-                PaceBand.SLOW -> add(words.pick("Too slow. Pick up the pace", "Demasiado lento. Aumenta el ritmo"))
-                else -> Unit
-            }
-        }
+        val pauseChanged = stats.autoPaused != autoPaused && !track.paused
+        val autoPausedNow = stats.autoPaused
+        val voice = settings.voice
         autoPaused = stats.autoPaused
-        if (settings.voice || alert != null) {
+        if (!pauseChanged && (split == null || !voice) && alert == null) return
+        if (voice || alert != null) {
             if (speech == null && alert != null) speech = CoachSpeech(context)
-            speech?.say(cue.filter { it.isNotBlank() }.joinToString(". "), settings)
+            val chosen = settings
+            speech?.say(chosen) { words ->
+                buildList {
+                    if (pauseChanged) add(words.text(if (autoPausedNow) R.string.coach_say_auto_paused else R.string.coach_say_resumed))
+                    if (split != null && voice) add(words.split(split, miles, chosen.stats))
+                    when (alert) {
+                        PaceBand.FAST -> add(words.text(R.string.coach_say_too_fast))
+                        PaceBand.SLOW -> add(words.text(R.string.coach_say_too_slow))
+                        else -> Unit
+                    }
+                }.filter { it.isNotBlank() }.joinToString(". ")
+            }
         }
     }
 
@@ -94,46 +100,49 @@ internal fun trackPaceBand(track: LiveTrack): PaceBand {
     return target.band(track.stats.currentSpeed)
 }
 
-internal class CoachWords(language: CoachLanguage) {
-    private val spanish = language == CoachLanguage.SPANISH
-    private val locale = Locale.forLanguageTag(language.tag)
-    fun pick(english: String, translated: String) = if (spanish) translated else english
+/** Spoken cue text in one language, from the strings_coach_voice.xml resources. */
+internal class CoachWords(context: Context, tag: String) {
+    private val locale = Locale.forLanguageTag(tag)
+    private val resources = context.createConfigurationContext(
+        Configuration(context.resources.configuration).apply { setLocale(locale) },
+    ).resources
+
+    fun text(@StringRes id: Int, vararg args: Any): String = resources.getString(id, *args)
 
     private fun duration(seconds: Int): String {
         val hours = seconds / 3600
         val minutes = seconds / 60 % 60
         val remainder = seconds % 60
         return buildList {
-            if (hours != 0) add("$hours " + if (hours == 1) pick("hour", "hora") else pick("hours", "horas"))
-            if (minutes != 0) add("$minutes " + if (minutes == 1) pick("minute", "minuto") else pick("minutes", "minutos"))
-            if (remainder != 0 || isEmpty()) add("$remainder " + if (remainder == 1) pick("second", "segundo") else pick("seconds", "segundos"))
+            if (hours != 0) add(resources.getQuantityString(R.plurals.coach_say_hours, hours, hours))
+            if (minutes != 0) add(resources.getQuantityString(R.plurals.coach_say_minutes, minutes, minutes))
+            if (remainder != 0 || isEmpty()) add(resources.getQuantityString(R.plurals.coach_say_seconds, remainder, remainder))
         }.joinToString(" ")
     }
 
     private fun pace(speed: Double, miles: Boolean): String =
         paceSeconds(speed, miles)?.let { duration(it.roundToInt()) + " " + perUnit(miles) }
-            ?: pick("unavailable", "no disponible")
+            ?: text(R.string.coach_say_unavailable)
 
-    private fun perUnit(miles: Boolean) =
-        if (miles) pick("per mile", "por milla") else pick("per kilometer", "por kilómetro")
+    private fun perUnit(miles: Boolean) = text(if (miles) R.string.coach_say_per_mile else R.string.coach_say_per_kilometer)
 
     fun split(split: CoachSplit, miles: Boolean, stats: Set<CoachStat>) = buildList {
         val totals = split.totals
         if (CoachStat.DISTANCE in stats) {
-            val distance = totals.meters / coachUnitMeters(miles)
-            val unit = if (miles) pick("miles", "millas") else pick("kilometers", "kilómetros")
-            add(String.format(locale, "%.2f %s", distance, unit))
+            val distance = String.format(locale, "%.2f", totals.meters / coachUnitMeters(miles))
+            add(text(if (miles) R.string.coach_say_miles else R.string.coach_say_kilometers, distance))
         }
-        if (CoachStat.TIME in stats) add(pick("Time", "Tiempo") + " " + duration((totals.elapsedMs / 1000).toInt()))
-        if (CoachStat.CURRENT in stats) add(pick("Current pace", "Ritmo actual") + " " + pace(totals.currentSpeed, miles))
-        if (CoachStat.AVERAGE in stats) add(pick("Average pace", "Ritmo medio") + " " + pace(totals.averageSpeed, miles))
+        if (CoachStat.TIME in stats) add(text(R.string.coach_say_time, duration((totals.elapsedMs / 1000).toInt())))
+        if (CoachStat.CURRENT in stats) add(text(R.string.coach_say_current_pace, pace(totals.currentSpeed, miles)))
+        if (CoachStat.AVERAGE in stats) add(text(R.string.coach_say_average_pace, pace(totals.averageSpeed, miles)))
         val change = split.paceChangeSeconds
         if (CoachStat.COMPARISON in stats && change != null) {
             add(
-                if (abs(change) < 1) pick("Same pace as last split", "Mismo ritmo que el parcial anterior")
-                else duration(abs(change).roundToInt()) + " " + perUnit(miles) + " " +
-                    if (change < 0) pick("faster than last split", "más rápido que el parcial anterior")
-                    else pick("slower than last split", "más lento que el parcial anterior"),
+                if (abs(change) < 1) text(R.string.coach_say_same_pace)
+                else text(
+                    if (change < 0) R.string.coach_say_faster else R.string.coach_say_slower,
+                    duration(abs(change).roundToInt()) + " " + perUnit(miles),
+                ),
             )
         }
     }.joinToString(". ")

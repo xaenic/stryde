@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.first
  * untouched. Distances are meters, days are epoch days.
  */
 
+@kotlinx.serialization.Serializable
 @Entity(tableName = "vehicle")
 data class Vehicle(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -45,6 +46,7 @@ data class Vehicle(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "fuel_fill",
     foreignKeys = [ForeignKey(Vehicle::class, ["id"], ["vehicleId"], onDelete = ForeignKey.CASCADE)],
@@ -61,6 +63,7 @@ data class FuelFillEntity(
     val fullTank: Boolean = true,
 )
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "service_item",
     foreignKeys = [ForeignKey(Vehicle::class, ["id"], ["vehicleId"], onDelete = ForeignKey.CASCADE)],
@@ -79,6 +82,7 @@ data class ServiceItem(
     val baseOdometerM: Double,
 )
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "service_record",
     foreignKeys = [ForeignKey(ServiceItem::class, ["id"], ["itemId"], onDelete = ForeignKey.CASCADE)],
@@ -93,6 +97,7 @@ data class ServiceRecord(
     val notes: String = "",
 )
 
+@kotlinx.serialization.Serializable
 @Entity(tableName = "gear")
 data class Gear(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -112,6 +117,7 @@ data class Gear(
     val defaultTypeIds: Set<String> get() = defaultTypes.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 }
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "session_vehicle",
     foreignKeys = [
@@ -122,6 +128,7 @@ data class Gear(
 )
 data class SessionVehicle(@PrimaryKey val sessionId: Long, val vehicleId: Long)
 
+@kotlinx.serialization.Serializable
 @Entity(
     tableName = "session_gear",
     primaryKeys = ["sessionId", "gearId"],
