@@ -1,5 +1,6 @@
 package com.dailyactive.ui.log
 
+import com.dailyactive.ui.share.ShareSessionButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -190,6 +191,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
             Text(if (form.id == 0L) "Log activity" else "Edit activity", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (form.id != 0L) ShareSessionButton(form.id)
             if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete", tint = DA.bad) }
         }
         if (!form.loaded) return@Column

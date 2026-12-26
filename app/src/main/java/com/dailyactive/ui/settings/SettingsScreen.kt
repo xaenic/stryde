@@ -133,6 +133,9 @@ fun SettingsScreen(nav: Nav) {
                 }
             }
         }
+
+        item("reminders") { RemindersSettings(s) }
+        item("data") { DataSettings() }
     }
 }
 

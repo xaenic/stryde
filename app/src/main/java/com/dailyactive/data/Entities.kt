@@ -6,9 +6,11 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import kotlinx.serialization.Serializable
 
 /** One kind of activity (hiking, jogging…). Built-ins are seeded by [ActivityTypeRepository.ensureBuiltIns]. */
 @Entity(tableName = "activity_type")
+@Serializable
 data class ActivityType(
     @PrimaryKey val id: String,
     val name: String,
@@ -28,6 +30,7 @@ data class ActivityType(
     tableName = "session",
     indices = [Index("epochDay"), Index("typeId")],
 )
+@Serializable
 data class Session(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val typeId: String,

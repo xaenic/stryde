@@ -1,5 +1,7 @@
 package com.dailyactive.ui.nav
 
+import androidx.compose.runtime.LaunchedEffect
+import com.dailyactive.platform.LocalLogRequest
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -110,6 +112,13 @@ fun AppNav() {
     val entry by controller.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onTab = tabs.any { destination?.hasRoute(it.cls) == true }
+    val logRequest = LocalLogRequest.current
+    LaunchedEffect(logRequest, destination != null) {
+        if (logRequest != null && destination != null) {
+            nav.logSession(logRequest.typeId)
+            logRequest.consume()
+        }
+    }
 
     fun AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.isTabSwitch() =
         tabs.any { initialState.destination.hasRoute(it.cls) } && tabs.any { targetState.destination.hasRoute(it.cls) }

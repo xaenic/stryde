@@ -18,6 +18,8 @@ class SessionRepository(
     private val photoStore: PhotoStore,
     private val zone: () -> ZoneId = { ZoneId.systemDefault() },
 ) {
+    internal var onSessionsChanged: () -> Unit = {}
+
     val all: Flow<List<SessionWithPhotos>> = db.sessions().observeAll()
 
     fun range(fromDay: Long, toDay: Long) = db.sessions().observeRange(fromDay, toDay)
@@ -33,6 +35,7 @@ class SessionRepository(
         db.photos().deleteForSession(id)
         db.photos().insert(photoPaths.mapIndexed { i, p -> Photo(sessionId = id, path = p, sortOrder = i) })
         (old - photoPaths.toSet()).forEach(photoStore::delete)
+        onSessionsChanged()
         return id
     }
 
@@ -40,6 +43,7 @@ class SessionRepository(
     suspend fun delete(id: Long): SessionWithPhotos? {
         val existing = db.sessions().get(id) ?: return null
         db.sessions().delete(id)
+        onSessionsChanged()
         return existing
     }
 
