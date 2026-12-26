@@ -102,6 +102,9 @@ fun HomeScreen(nav: Nav) {
         if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
         item("start-tracking") { StartTrackingButton(nav) }
         item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
+        com.dailyactive.domain.homeReviewYear(state.today)?.takeIf { state.inYear(it).isNotEmpty() }?.let { year ->
+            item("year-review") { com.dailyactive.ui.review.YearReviewHomeCard(year, nav, Modifier.scaleUp("year-review")) }
+        }
         item("today") { TodayTimelineCard(state, nav, Modifier.scaleUp("today")) }
         item("steps") { StepsCard(state.settings.stepGoal, Modifier.scaleUp("steps")) }
         item("tip") { TipCard(state.today, Modifier.scaleUp("tip")) }
