@@ -1,0 +1,163 @@
+package com.dailyactive.platform
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.dailyactive.DailyActiveApp
+import com.dailyactive.R
+import com.dailyactive.data.AppSettings
+import com.dailyactive.domain.activeDays
+import com.dailyactive.domain.activeMinutesByDay
+import com.dailyactive.domain.nextReminder
+import com.dailyactive.domain.streakAtRisk
+import java.time.Duration
+import java.time.ZonedDateTime
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+private const val KIND = "kind"
+private const val DAY = "day"
+private const val MINUTE = "minute"
+
+enum class ReminderKind(val channel: String, val label: String, val notificationId: Int) {
+    Daily("daily-reminder", "Daily reminder", 1),
+    Streak("streak-reminder", "Streak at risk", 2);
+
+    fun minute(settings: AppSettings): Int? = when (this) {
+        Daily -> settings.dailyReminderMinute.takeIf { settings.dailyReminderEnabled }
+        Streak -> settings.streakReminderMinute.takeIf { settings.streakReminderEnabled }
+    }
+}
+
+fun canNotify(context: Context): Boolean =
+    (Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+object Reminders {
+    private val scheduleLock = Mutex()
+
+    fun createChannels(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannels(ReminderKind.entries.map {
+            NotificationChannel(it.channel, it.label, NotificationManager.IMPORTANCE_DEFAULT)
+        })
+    }
+
+    suspend fun schedule(context: Context, kind: ReminderKind, minute: Int?, policy: ExistingWorkPolicy) {
+        scheduleLock.withLock {
+            val graph = (context.applicationContext as DailyActiveApp).graph
+            if (kind.minute(graph.settings.settings.first()) != minute) return
+            withContext(Dispatchers.IO) {
+                val work = WorkManager.getInstance(context)
+                if (minute == null) {
+                    work.cancelUniqueWork(kind.channel).result.get()
+                    context.getSystemService(NotificationManager::class.java).cancel(kind.notificationId)
+                } else {
+                    val now = ZonedDateTime.now()
+                    val target = nextReminder(now, minute)
+                    val request = OneTimeWorkRequestBuilder<ReminderWorker>()
+                        .setInitialDelay(Duration.between(now, target).toMillis(), TimeUnit.MILLISECONDS)
+                        .setInputData(workDataOf(KIND to kind.name, DAY to target.toLocalDate().toEpochDay(), MINUTE to minute))
+                        .build()
+                    work.enqueueUniqueWork(kind.channel, policy, request).result.get()
+                }
+            }
+        }
+    }
+}
+
+class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result = try {
+        deliverAndReschedule()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        Result.retry()
+    }
+
+    private suspend fun deliverAndReschedule(): Result {
+        val kind = ReminderKind.entries.firstOrNull { it.name == inputData.getString(KIND) } ?: return Result.failure()
+        val graph = (applicationContext as DailyActiveApp).graph
+        val settings = graph.settings.settings.first()
+        val minute = kind.minute(settings) ?: return Result.success()
+        if (minute != inputData.getInt(MINUTE, -1)) return Result.success()
+
+        val today = ZonedDateTime.now().toLocalDate()
+        if (today.toEpochDay() == inputData.getLong(DAY, Long.MIN_VALUE) && canNotify(applicationContext)) {
+            when (kind) {
+                ReminderKind.Daily -> post(kind, "Make time to move today", "Open Daily Active to log your activity.")
+                ReminderKind.Streak -> {
+                    val types = graph.types.all.first().associateBy { it.id }
+                    val sessions = graph.sessions.all.first().map { it.session }
+                    val active = activeDays(activeMinutesByDay(sessions, types), settings.activeDayMinutes)
+                    val streak = streakAtRisk(active, today)
+                    if (streak > 0 && ZonedDateTime.now().toLocalDate() == today &&
+                        kind.minute(graph.settings.settings.first()) == minute
+                    ) {
+                        post(kind, "Streak at risk", "Your $streak-day streak ends at midnight 🔥")
+                    }
+                }
+            }
+        }
+
+        Reminders.schedule(applicationContext, kind, minute, ExistingWorkPolicy.APPEND_OR_REPLACE)
+        return Result.success()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun post(kind: ReminderKind, title: String, body: String) {
+        val notification = NotificationCompat.Builder(applicationContext, kind.channel)
+            .setSmallIcon(R.drawable.ic_log_activity)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(logPendingIntent(applicationContext))
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .build()
+        try {
+            NotificationManagerCompat.from(applicationContext).notify(kind.notificationId, notification)
+        } catch (_: SecurityException) {
+            // The permission can be revoked between checking it and posting.
+        }
+    }
+}
+
+/** WorkManager persists the chain across reboots. Rebase it when the local clock changes. */
+class ReminderClockReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext as DailyActiveApp
+        val pending = goAsync()
+        app.graph.scope.launch {
+            try {
+                val settings = app.graph.settings.settings.first()
+                ReminderKind.entries.forEach { Reminders.schedule(app, it, it.minute(settings), ExistingWorkPolicy.REPLACE) }
+                refreshPlatform(app)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}

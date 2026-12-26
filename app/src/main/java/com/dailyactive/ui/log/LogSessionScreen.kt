@@ -1,5 +1,6 @@
 package com.dailyactive.ui.log
 
+import com.dailyactive.ui.share.ShareSessionButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -237,6 +238,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                         Text(if (it == "timer") "From the timer" else "From template “$it”", style = MaterialTheme.typography.labelMedium, color = DA.muted)
                     }
                 }
+                if (form.id != 0L) ShareSessionButton(form.id)
                 if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete", tint = DA.bad) }
             }
             if (!form.loaded) return@Column

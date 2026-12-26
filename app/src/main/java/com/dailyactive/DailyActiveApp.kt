@@ -9,6 +9,7 @@ import com.dailyactive.data.SessionRepository
 import com.dailyactive.data.SettingsRepository
 import com.dailyactive.data.TemplateRepository
 import com.dailyactive.data.TimerRepository
+import com.dailyactive.platform.installPlatformIntegrations
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -33,6 +34,7 @@ class DailyActiveApp : Application() {
     override fun onCreate() {
         super.onCreate()
         graph = AppGraph(this)
+        installPlatformIntegrations(this)
         graph.scope.launch { graph.types.ensureBuiltIns() }
     }
 }

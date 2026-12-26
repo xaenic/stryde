@@ -35,6 +35,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import com.dailyactive.ui.share.ShareSessionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -207,6 +208,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                 colors = IconButtonDefaults.iconButtonColors(containerColor = DA.bg.copy(alpha = 0.45f)),
             ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
             Spacer(Modifier.weight(1f))
+            if (item != null) ShareSessionButton(item.session.id)
             if (item != null) IconButton(
                 { nav.editSession(item.session.id) },
                 colors = IconButtonDefaults.iconButtonColors(containerColor = DA.bg.copy(alpha = 0.45f)),

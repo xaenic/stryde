@@ -10,7 +10,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class AppSettings(
     val name: String = "",
     /** Animation duration multiplier: 0 = off, 0.5, 1, 1.5. */
@@ -24,6 +26,10 @@ data class AppSettings(
     val yearGoalKm: Int = 1000,
     /** The year the goals and stats are about. */
     val goalYear: Int = 2027,
+    val dailyReminderEnabled: Boolean = false,
+    val dailyReminderMinute: Int = 9 * 60,
+    val streakReminderEnabled: Boolean = false,
+    val streakReminderMinute: Int = 19 * 60 + 30,
 )
 
 private val Context.store by preferencesDataStore("settings")
@@ -39,6 +45,10 @@ class SettingsRepository(private val context: Context) {
         val yearDays = intPreferencesKey("year_goal_days")
         val yearKm = intPreferencesKey("year_goal_km")
         val year = intPreferencesKey("goal_year")
+        val dailyReminderEnabled = booleanPreferencesKey("daily_reminder_enabled")
+        val dailyReminderMinute = intPreferencesKey("daily_reminder_minute")
+        val streakReminderEnabled = booleanPreferencesKey("streak_reminder_enabled")
+        val streakReminderMinute = intPreferencesKey("streak_reminder_minute")
     }
 
     val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
@@ -54,6 +64,10 @@ class SettingsRepository(private val context: Context) {
             yearGoalDays = this[K.yearDays] ?: d.yearGoalDays,
             yearGoalKm = this[K.yearKm] ?: d.yearGoalKm,
             goalYear = this[K.year] ?: d.goalYear,
+            dailyReminderEnabled = this[K.dailyReminderEnabled] ?: d.dailyReminderEnabled,
+            dailyReminderMinute = this[K.dailyReminderMinute] ?: d.dailyReminderMinute,
+            streakReminderEnabled = this[K.streakReminderEnabled] ?: d.streakReminderEnabled,
+            streakReminderMinute = this[K.streakReminderMinute] ?: d.streakReminderMinute,
         )
     }
 
@@ -69,6 +83,10 @@ class SettingsRepository(private val context: Context) {
             p[K.yearDays] = s.yearGoalDays
             p[K.yearKm] = s.yearGoalKm
             p[K.year] = s.goalYear
+            p[K.dailyReminderEnabled] = s.dailyReminderEnabled
+            p[K.dailyReminderMinute] = s.dailyReminderMinute
+            p[K.streakReminderEnabled] = s.streakReminderEnabled
+            p[K.streakReminderMinute] = s.streakReminderMinute
         }
     }
 }
