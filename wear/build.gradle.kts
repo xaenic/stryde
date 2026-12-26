@@ -28,7 +28,7 @@ android {
         // under one applicationId and every APK of an app needs its own versionCode. Bump n by one
         // for each watch release.
         versionCode = 100_001
-        versionName = "1.0.0"
+        versionName = "1.1.0"
     }
 
     signingConfigs {
