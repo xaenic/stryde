@@ -40,6 +40,8 @@ import com.dailyactive.ui.appGraph
 import com.dailyactive.ui.components.ActivityBadge
 import com.dailyactive.ui.components.DACard
 import com.dailyactive.ui.components.SectionHeader
+import com.dailyactive.ui.goals.TypeGoalsGroup
+import com.dailyactive.ui.goals.WeeklyPlanGroup
 import com.dailyactive.ui.home.BottomBarClearance
 import com.dailyactive.ui.nav.Nav
 import com.dailyactive.ui.overviewViewModel
@@ -101,6 +103,9 @@ fun SettingsScreen(nav: Nav) {
                 }
             }
         }
+
+        item { TypeGoalsGroup(Modifier.scaleUp("g-type-goals")) }
+        item { WeeklyPlanGroup(Modifier.scaleUp("g-plan")) }
 
         item {
             Group("Activities", Modifier.scaleUp("g-types")) {

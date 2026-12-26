@@ -12,11 +12,13 @@ import com.dailyactive.DailyActiveApp
 import com.dailyactive.data.ActivityType
 import com.dailyactive.data.AppSettings
 import com.dailyactive.data.SessionWithPhotos
+import com.dailyactive.domain.FreezeStreak
 import com.dailyactive.domain.WeekProgress
 import com.dailyactive.domain.activeDays
 import com.dailyactive.domain.activeMinutesByDay
 import com.dailyactive.domain.bestStreak
 import com.dailyactive.domain.currentStreak
+import com.dailyactive.domain.currentStreakWithFreezes
 import com.dailyactive.domain.weekProgress
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +49,8 @@ data class Overview(
     val bestStreak: Int = 0,
     val week: WeekProgress = WeekProgress(0, 4, 0, 150),
     val today: LocalDate = LocalDate.now(),
+    /** The streak with freezes applied (domain/Freezes.kt): bridged days, banked freezes. */
+    val freezes: FreezeStreak = FreezeStreak(),
 ) {
     val typesById: Map<String, ActivityType> by lazy { types.associateBy { it.id } }
     val enabledTypes: List<ActivityType> get() = types.filter { it.enabled }
@@ -73,6 +77,7 @@ class OverviewViewModel(graph: AppGraph) : ViewModel() {
             bestStreak = bestStreak(active),
             week = weekProgress(minutes, settings.activeDayMinutes, today, settings.weeklyGoalDays, settings.weeklyGoalMinutes),
             today = today,
+            freezes = currentStreakWithFreezes(active, today),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Overview())
 }
