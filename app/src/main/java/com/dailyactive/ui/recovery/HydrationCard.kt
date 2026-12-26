@@ -78,7 +78,7 @@ fun HydrationCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text("WATER", style = Eyebrow)
+                Text(stringResource(R.string.rec_water_eyebrow), style = Eyebrow)
                 Text(
                     formatWater(shown), style = MaterialTheme.typography.displaySmall,
                     color = if (reached) DA.volt else DA.text, modifier = Modifier.pop(data.todayMl),

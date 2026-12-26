@@ -1,5 +1,6 @@
 package com.dailyactive.ui.wellness
 
+import com.dailyactive.ui.i18n.tr
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
@@ -115,13 +116,13 @@ private fun TipContent(tip: Tip, onNext: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(tip.kind.icon, null, tint = accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(tip.kind.label.uppercase() + stringResource(R.string.well_tip_of_the_day), style = Eyebrow, color = accent, modifier = Modifier.weight(1f))
+        Text(tr(tip.kind.label).uppercase() + stringResource(R.string.well_tip_of_the_day), style = Eyebrow, color = accent, modifier = Modifier.weight(1f))
         IconButton(onNext, modifier = Modifier.size(32.dp)) {
             Icon(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.well_next_tip), tint = DA.muted, modifier = Modifier.size(18.dp))
         }
     }
     Spacer(Modifier.height(6.dp))
-    Text(tip.text, style = MaterialTheme.typography.titleMedium)
+    Text(tr(tip.text), style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(6.dp))
     Text(stringResource(R.string.well_swipe_for_another), style = MaterialTheme.typography.labelSmall, color = DA.muted)
 }

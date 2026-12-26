@@ -55,4 +55,5 @@
     <string name="well_body_weight_log">Body weight log</string>
     <string name="well_show_tour">Show the welcome tour again</string>
     <string name="well_memory_headline">%1$s, you were out moving.</string>
+    <string name="well_steps_eyebrow">STEPS</string>
 </resources>

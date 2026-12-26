@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Apariencia</string>
+    <string name="appearance_theme">Tema</string>
+    <string name="appearance_accent">Color de acento</string>
+    <string name="appearance_language">Idioma</string>
+    <string name="appearance_language_system">Idioma del teléfono</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_system">Sistema</string>
+    <string name="accent_volt">Volt</string>
+    <string name="accent_sky">Cielo</string>
+    <string name="accent_sunrise">Amanecer</string>
+    <string name="accent_rose">Rosa</string>
+    <string name="accent_violet">Violeta</string>
+    <string name="accent_mint">Menta</string>
+</resources>

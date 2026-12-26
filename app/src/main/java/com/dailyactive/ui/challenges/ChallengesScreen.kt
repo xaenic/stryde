@@ -1,5 +1,6 @@
 package com.dailyactive.ui.challenges
 
+import com.dailyactive.ui.i18n.tr
 import com.dailyactive.ui.i18n.appPlural
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.pluralStringResource
@@ -139,9 +140,9 @@ private fun ChallengeCard(state: ChallengeState, modifier: Modifier, onToggle: (
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(badgeIcon(c.icon), null, tint = color, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(c.title, style = MaterialTheme.typography.titleMedium)
+                    Text(tr(c.title), style = MaterialTheme.typography.titleMedium)
                 }
-                Text(c.description, style = MaterialTheme.typography.bodySmall, color = DA.text2)
+                Text(tr(c.description), style = MaterialTheme.typography.bodySmall, color = DA.text2)
                 Spacer(Modifier.height(6.dp))
                 Text(state.progressText(), style = MaterialTheme.typography.labelLarge, color = color)
             }
@@ -189,9 +190,9 @@ fun ChallengesEntryCard(nav: Nav, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("CHALLENGES", style = Eyebrow)
+                Text(stringResource(R.string.chal_eyebrow), style = Eyebrow)
                 if (focus != null) {
-                    Text(focus.challenge.title, style = MaterialTheme.typography.titleMedium)
+                    Text(tr(focus.challenge.title), style = MaterialTheme.typography.titleMedium)
                     val others = if (joined.size > 1) stringResource(R.string.chal_more_joined, joined.size - 1) else ""
                     Text("${focus.progressText()} · ${focus.statusText()}$others", style = MaterialTheme.typography.bodySmall, color = DA.muted, maxLines = 1)
                 } else {

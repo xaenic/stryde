@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="celebrate_badge_unlocked">Na-unlock ang badge</string>
+    <string name="celebrate_tier_xp">%1$s · +%2$s XP</string>
+    <string name="celebrate_weekly_goal">Lingguhang layunin</string>
+    <string name="celebrate_goal_reached">Naabot ang layunin!</string>
+    <plurals name="celebrate_week_days">
+        <item quantity="one">%1$s aktibong araw ngayong linggo. Bonus na ang anumang dagdag.</item>
+        <item quantity="other">%1$s aktibong araw ngayong linggo. Bonus na ang anumang dagdag.</item>
+    </plurals>
+    <string name="celebrate_streak">Streak</string>
+    <string name="celebrate_day_streak">%1$s-araw na streak</string>
+    <plurals name="celebrate_days_running">
+        <item quantity="one">%1$s araw ka nang sunod-sunod na aktibo. Ituloy ang apoy.</item>
+        <item quantity="other">%1$s araw ka nang sunod-sunod na aktibo. Ituloy ang apoy.</item>
+    </plurals>
+    <string name="celebrate_level_up">Level up</string>
+    <string name="celebrate_level">Level %1$s</string>
+    <string name="celebrate_level_title">Isa ka nang %1$s. Bawat aktibong minuto ay mahalaga.</string>
+    <string name="celebrate_tap_more">I-tap para magpatuloy · %1$s pa</string>
+    <string name="celebrate_tap_to_continue">I-tap para magpatuloy</string>
+    <string name="celebrate_next_more">Susunod (%1$s pa)</string>
+    <plurals name="ach_of_badges">
+        <item quantity="one">%1$s sa %2$s badge</item>
+        <item quantity="other">%1$s sa %2$s na badge</item>
+    </plurals>
+    <string name="ach_latest">Pinakabago: %1$s · %2$s</string>
+    <string name="ach_card_empty">Magtala ng session para makuha ang una mong badge.</string>
+    <string name="ach_achievements">Mga achievement</string>
+    <string name="ach_of_unlocked">%1$s sa %2$s ang na-unlock</string>
+    <string name="ach_level_bonus">Level %1$s · bawat badge ay may bonus na XP</string>
+    <string name="ach_unlocked">Na-unlock noong %1$s</string>
+    <string name="ach_xp">+%1$s XP</string>
+    <string name="ach_not_yet">Hindi pa</string>
+    <string name="ach_not_unlocked_yet">Hindi pa na-unlock</string>
+    <string name="ach_progress">%1$s sa %2$s %3$s</string>
+    <string name="chal_challenges">Mga hamon</string>
+    <string name="chal_joined">Sumali</string>
+    <string name="chal_active">%1$s aktibo</string>
+    <string name="chal_no_challenges_yet">Wala pang hamon</string>
+    <string name="chal_empty_body">Sumali sa isa sa ibaba. Bilang ang lahat ng naitala mo na sa mga petsa nito.</string>
+    <string name="chal_past">Nakaraan</string>
+    <string name="chal_completed">Natapos</string>
+    <string name="chal_ended">Nagtapos</string>
+    <string name="chal_starts_tomorrow">Magsisimula bukas</string>
+    <plurals name="chal_starts_in_days">
+        <item quantity="one">Magsisimula sa loob ng %1$s araw</item>
+        <item quantity="other">Magsisimula sa loob ng %1$s araw</item>
+    </plurals>
+    <string name="chal_last_day">Huling araw</string>
+    <plurals name="chal_days_left">
+        <item quantity="one">%1$s araw na lang</item>
+        <item quantity="other">%1$s araw na lang</item>
+    </plurals>
+    <string name="chal_leave">Umalis</string>
+    <string name="chal_join">Sumali</string>
+    <string name="chal_more_joined">\u0020· %1$s pang sumali</string>
+    <string name="chal_take_on_a_challenge">Tanggapin ang isang hamon</string>
+    <string name="chal_open_for">%1$s bukas para sa %2$s</string>
+    <string name="ach_eyebrow">MGA ACHIEVEMENT</string>
+    <string name="ach_badges_eyebrow">MGA BADGE</string>
+    <string name="chal_eyebrow">MGA HAMON</string>
+</resources>

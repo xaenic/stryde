@@ -69,7 +69,7 @@ fun StepsCard(goal: Int, modifier: Modifier = Modifier) {
                 WalkBadge()
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("STEPS", style = Eyebrow)
+                    Text(stringResource(R.string.well_steps_eyebrow), style = Eyebrow)
                     Text(
                         if (denied) stringResource(R.string.well_steps_denied)
                         else stringResource(R.string.well_steps_intro),
@@ -92,7 +92,7 @@ fun StepsCard(goal: Int, modifier: Modifier = Modifier) {
                 WalkBadge()
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("STEPS", style = Eyebrow)
+                    Text(stringResource(R.string.well_steps_eyebrow), style = Eyebrow)
                     Text(stringResource(R.string.well_no_step_sensor), style = MaterialTheme.typography.bodyMedium, color = DA.muted)
                 }
             }

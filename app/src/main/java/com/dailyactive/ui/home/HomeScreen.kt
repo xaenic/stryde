@@ -176,7 +176,7 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
             ProgressRing(state.week.dayFraction, size = 112.dp, stroke = 11.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${state.week.activeDays}/${state.week.goalDays}", style = MaterialTheme.typography.titleLarge)
-                    Text("days", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                    Text(stringResource(R.string.home_days_label), style = MaterialTheme.typography.labelSmall, color = DA.muted)
                 }
             }
         }

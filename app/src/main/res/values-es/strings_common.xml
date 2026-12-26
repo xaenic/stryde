@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_less">Menos</string>
+    <string name="action_more">Más</string>
+    <string name="tab_today">Hoy</string>
+    <string name="tab_history">Historial</string>
+    <string name="tab_stats">Estadísticas</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_rename">Cambiar nombre</string>
+    <string name="action_skip">Omitir</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_continue">Continuar</string>
+    <string name="action_open">Abrir</string>
+    <string name="action_discard">Descartar</string>
+    <string name="action_start">Empezar</string>
+    <string name="action_pause">Pausar</string>
+    <string name="action_resume">Reanudar</string>
+    <string name="action_later">Más tarde</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_remove">Quitar</string>
+    <string name="action_not_now">Ahora no</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_stop">Detener</string>
+    <string name="action_ok">Aceptar</string>
+</resources>

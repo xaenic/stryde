@@ -1,5 +1,6 @@
 package com.dailyactive.ui.garage
 
+import com.dailyactive.ui.i18n.tr
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -208,7 +209,7 @@ fun EditVehicleScreen(nav: Nav, id: Long) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(VehicleKind.entries, key = { it.id }) { k ->
                 FilterChip(
-                    kind == k.id, { kind = k.id }, label = { Text(k.label) },
+                    kind == k.id, { kind = k.id }, label = { Text(tr(k.label)) },
                     leadingIcon = { Icon(vehicleIcon(k), null, Modifier.size(18.dp)) },
                     modifier = Modifier.slideIn("kind-${k.id}").pop(kind == k.id),
                 )
@@ -289,7 +290,7 @@ fun EditGearScreen(nav: Nav, id: Long) {
                             retireHours = k.retireHours?.toString().orEmpty()
                         }
                     },
-                    label = { Text(k.label) }, modifier = Modifier.slideIn("gear-kind-${k.id}").pop(kind == k.id),
+                    label = { Text(tr(k.label)) }, modifier = Modifier.slideIn("gear-kind-${k.id}").pop(kind == k.id),
                 )
             }
         }

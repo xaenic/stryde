@@ -19,6 +19,16 @@ object AppLanguage {
     private const val PREFS = "app_language"
     private const val KEY = "tag"
 
+    private val changed = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    /** Ticks whenever the app's language changes, so cached display text can be rebuilt. */
+    val changes: kotlinx.coroutines.flow.Flow<Int> get() = changed
+
+    /** Call from Application.onConfigurationChanged and after a language switch. */
+    fun notifyChanged() {
+        changed.value++
+    }
+
     /** The chosen language tag, or "" to follow the system. */
     fun current(context: Context): String {
         if (Build.VERSION.SDK_INT >= 33) {
@@ -43,6 +53,7 @@ object AppLanguage {
             val app = activity.applicationContext.resources
             @Suppress("DEPRECATION")
             app.updateConfiguration(Configuration(app.configuration).apply { setLocales(LocaleList(locale)) }, app.displayMetrics)
+            notifyChanged()
             activity.recreate()
         }
     }

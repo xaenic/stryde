@@ -113,4 +113,11 @@
         <item quantity="one">%1$s vehicle · %2$s gear</item>
         <item quantity="other">%1$s vehicles · %2$s gear</item>
     </plurals>
+    <string name="garage_vehicle_eyebrow">VEHICLE</string>
+    <string name="garage_gear_eyebrow">GEAR</string>
+    <string name="garage_rides_label">rides</string>
+    <string name="garage_ridden_label">ridden</string>
+    <string name="garage_history_eyebrow">HISTORY</string>
+    <string name="garage_average_label">average</string>
+    <string name="garage_consumption_label">consumption</string>
 </resources>

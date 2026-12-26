@@ -38,7 +38,7 @@
     <string name="water_reminder_title">Time for some water</string>
     <string name="splash_tagline">MOVE EVERY DAY · 2027</string>
     <plurals name="zepp_last_import">
-        <item quantity="one"> · last import: %1$s workout</item>
-        <item quantity="other"> · last import: %1$s workouts</item>
+        <item quantity="one">\u0020· last import: %1$s workout</item>
+        <item quantity="other">\u0020· last import: %1$s workouts</item>
     </plurals>
 </resources>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_year_in_review">Resumen del año</string>
+    <string name="review_preview_story">Vista previa de tu historia de %1$s</string>
+    <string name="review_your_year_in_review">Tu %1$s en resumen</string>
+    <string name="review_entry_empty">Tu historia aparece a medida que registras sesiones.</string>
+    <string name="review_entry_partial">Mira la historia hasta ahora. Sigue creciendo hasta el 31 de diciembre.</string>
+    <string name="review_entry_body">Tu año como una historia: rachas, récords, lugares y tu palabra.</string>
+    <string name="review_ready">Tu resumen de %1$s está listo</string>
+    <string name="review_ready_body">Recorre tu año: actividad principal, racha más larga, récords y más.</string>
+    <string name="review_next_slide">Siguiente diapositiva</string>
+    <string name="review_previous_slide">Diapositiva anterior</string>
+    <string name="review_header">STRYDE · RESUMEN DE %1$s</string>
+    <string name="review_close_review">Cerrar resumen</string>
+    <string name="review_couldnt_share">No se pudo compartir esta diapositiva.</string>
+    <string name="review_share_my_year">Compartir mi año</string>
+    <string name="review_share_your_year">Comparte tu año</string>
+    <plurals name="review_sessions_so_far">
+        <item quantity="one">%1$s sesión por ahora. Toda historia empieza en algún sitio.</item>
+        <item quantity="other">%1$s sesiones por ahora. Toda historia empieza en algún sitio.</item>
+    </plurals>
+    <plurals name="review_sessions_tap">
+        <item quantity="one">%1$s sesión. Toca para ver lo más destacado.</item>
+        <item quantity="other">%1$s sesiones. Toca para ver lo más destacado.</item>
+    </plurals>
+    <plurals name="review_active_days_label">
+        <item quantity="one">día activo</item>
+        <item quantity="other">días activos</item>
+    </plurals>
+    <plurals name="review_hours_label">
+        <item quantity="one">hora en movimiento</item>
+        <item quantity="other">horas en movimiento</item>
+    </plurals>
+    <plurals name="review_days_in_a_row">
+        <item quantity="one">día seguido</item>
+        <item quantity="other">días seguidos</item>
+    </plurals>
+    <plurals name="review_month_sessions">
+        <item quantity="one">%1$s en %2$s sesión.</item>
+        <item quantity="other">%1$s en %2$s sesiones.</item>
+    </plurals>
+    <plurals name="review_favourite_hour">
+        <item quantity="one">Casi siempre empezabas hacia las %1$s (%2$s sesión).</item>
+        <item quantity="other">Casi siempre empezabas hacia las %1$s (%2$s sesiones).</item>
+    </plurals>
+    <plurals name="review_badges_earned">
+        <item quantity="one">insignia ganada en %1$s</item>
+        <item quantity="other">insignias ganadas en %1$s</item>
+    </plurals>
+    <plurals name="review_why_metronome">
+        <item quantity="one">%1$s día activo. Eso es un hábito.</item>
+        <item quantity="other">%1$s días activos. Eso es un hábito.</item>
+    </plurals>
+    <plurals name="review_why_explorer">
+        <item quantity="one">%1$s actividad distinta este año.</item>
+        <item quantity="other">%1$s actividades distintas este año.</item>
+    </plurals>
+    <plurals name="review_why_default">
+        <item quantity="one">%1$s día activo · %2$s registrados.</item>
+        <item quantity="other">%1$s días activos · %2$s registrados.</item>
+    </plurals>
+    <plurals name="review_sessions_label">
+        <item quantity="one">sesión</item>
+        <item quantity="other">sesiones</item>
+    </plurals>
+    <plurals name="review_badges_label">
+        <item quantity="one">insignia</item>
+        <item quantity="other">insignias</item>
+    </plurals>
+    <plurals name="review_best_streak_label">
+        <item quantity="one">día de mejor racha</item>
+        <item quantity="other">días de mejor racha</item>
+    </plurals>
+    <string name="review_year_suffix">\u0020·  Resumen de %1$s</string>
+    <string name="review_year_in_review_title">Resumen de %1$s</string>
+    <string name="review_not_enough_data">Aún no hay datos suficientes</string>
+    <string name="review_nothing_logged">No se registró nada en %1$s, así que no hay historia que contar. Tu próximo año puede ser distinto.</string>
+    <string name="review_log_a_few">Registra algunas sesiones en %1$s y Stryde las convertirá en tu historia: rachas, récords, lugares y más.</string>
+    <string name="review_log_an_activity">Registrar una actividad</string>
+    <string name="review_your_year_in_review_2">Tu año en resumen</string>
+    <string name="review_hello_sparse">%1$stu historia acaba de empezar.</string>
+    <string name="review_hello">%1$sasí te moviste en %2$s.</string>
+    <string name="review_time_well_spent">Tiempo bien invertido</string>
+    <string name="review_dots_body">Cada punto es un día de %1$s. Los brillantes son los días en que te presentaste.</string>
+    <string name="review_your_top_activity">Tu actividad principal</string>
+    <string name="review_top_share">%1$s%% de todo el tiempo que registraste.</string>
+    <string name="review_streak_range">%1$s – %2$s. Nada pudo pararte.</string>
+    <string name="review_distance_label">%1$s con tu propia fuerza</string>
+    <string name="review_landmark_partial">Eso es el %1$s%% de %2$s. Un gran comienzo.</string>
+    <string name="review_landmark_trip">Es como si hubieras %1$s de %2$s a %3$s.</string>
+    <string name="review_landmark_trip_times">Es como si hubieras %1$s de %2$s a %3$s, %4$s veces.</string>
+    <string name="review_landmark_times">Eso es %1$s× %2$s.</string>
+    <string name="review_ride_extra">Además, %1$s sobre dos ruedas.</string>
+    <string name="review_busiest_month">Mes con más actividad</string>
+    <string name="review_month_was_yours">%1$s fue tu mes.</string>
+    <string name="review_favourite_time_of_day">Hora del día favorita</string>
+    <string name="review_morning">Una persona madrugadora de pies a cabeza.</string>
+    <string name="review_afternoon">Las tardes fueron tuyas.</string>
+    <string name="review_evening">Cobrabas vida al anochecer.</string>
+    <string name="review_night">Una criatura de la noche.</string>
+    <string name="review_bests_of">Tus mejores marcas de %1$s</string>
+    <string name="review_farthest">Más lejos</string>
+    <string name="review_biggest_climb">Mayor subida</string>
+    <string name="review_feet">%1$s ft</string>
+    <string name="review_biggest_day">Día más grande</string>
+    <string name="review_earliest_start">Inicio más temprano</string>
+    <string name="review_badges">Insignias</string>
+    <string name="review_and_more">…y %1$s más.</string>
+    <string name="review_top_places">Lugares principales</string>
+    <string name="review_your_spot">Tu lugar</string>
+    <string name="review_where_you_went">Adónde fuiste</string>
+    <string name="review_in_pictures">%1$s en imágenes</string>
+    <string name="review_moments">Momentos para guardar</string>
+    <string name="review_session_photo">Foto de la sesión</string>
+    <string name="review_one_word">Tu %1$s en una palabra</string>
+    <string name="review_why_early">La mayoría de tus sesiones empezaron antes de las 7:00.</string>
+    <string name="review_why_night">Muchísimas de tus sesiones empezaron después de las 20:00.</string>
+    <string name="review_why_streak">Una racha de %1$s días lo dice todo.</string>
+    <string name="review_why_rising">Sigue registrando y esta palabra podría cambiar.</string>
+    <string name="review_my_year">Mi %1$s en Stryde</string>
+    <string name="review_hours_moving">horas en movimiento</string>
+    <string name="review_top_activity">actividad principal</string>
+    <string name="review_busiest_month_label">mes más activo</string>
+    <string name="review_closing">Por un %1$s todavía más activo.</string>
+    <string name="review_distance_label_short">distancia</string>
+    <string name="review_verb_ran">corrido</string>
+    <string name="review_verb_rode">pedaleado</string>
+    <string name="review_verb_swam">nadado</string>
+    <string name="review_verb_hiked">caminado por la montaña</string>
+    <string name="review_verb_walked">caminado</string>
+</resources>

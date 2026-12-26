@@ -77,7 +77,7 @@ fun dueColor(state: DueState): Color = when (state) {
 }
 
 fun dueLabel(state: DueState): String = when (state) {
-    DueState.Ok -> "OK"
+    DueState.Ok -> appString(R.string.action_ok)
     DueState.DueSoon -> appString(R.string.garage_due_soon)
     DueState.Overdue -> appString(R.string.garage_overdue)
 }

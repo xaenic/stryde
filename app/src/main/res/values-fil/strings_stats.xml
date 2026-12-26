@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_your_year">Ang iyong %1$s</string>
+    <string name="stats_calendar_button">\u0020Kalendaryo</string>
+    <string name="stats_route_heatmap">Heatmap ng ruta</string>
+    <string name="stats_favourite_trails">Paboritong trail</string>
+    <string name="stats_active_days">aktibong araw</string>
+    <string name="stats_logged_time">naitalang oras</string>
+    <string name="stats_logged_distance">naitalang distansya</string>
+    <string name="stats_no_sessions_for_year">Walang naitalang session sa %1$s.</string>
+    <string name="stats_highlights">Mga highlight</string>
+    <string name="stats_personal_records">Mga personal record</string>
+    <string name="stats_month_by_month">Bawat buwan</string>
+    <string name="stats_monthly_summaries">Buod bawat buwan</string>
+    <string name="stats_longest_session">Pinakamahabang session</string>
+    <string name="stats_farthest_distance">Pinakamalayong distansya</string>
+    <string name="stats_fastest_pace">Pinakamabilis na pace · %1$s</string>
+    <string name="stats_most_active_week">Pinakaaktibong linggo</string>
+    <string name="stats_week_of">Linggo ng %1$s</string>
+    <string name="stats_most_active_month">Pinakaaktibong buwan</string>
+    <string name="stats_most_sessions_in_a_day">Pinakamaraming session sa isang araw</string>
+    <string name="stats_increase">Pagtaas</string>
+    <string name="stats_decrease">Pagbaba</string>
+    <string name="stats_new_activity_time_vs">Bagong oras ng aktibidad kumpara sa %1$s</string>
+    <string name="stats_activity_time_unchanged_vs">Walang pagbabago sa oras ng aktibidad kumpara sa %1$s</string>
+    <string name="stats_activity_time_change">%1$s%% oras ng aktibidad kumpara sa %2$s</string>
+    <string name="stats_activity_mix">Halo ng aktibidad</string>
+    <string name="stats_time_by_activity">Oras ayon sa aktibidad</string>
+    <string name="stats_mix_empty">Magtala ng aktibidad para makita ang iyong halo.</string>
+    <string name="stats_total_time">kabuuang oras</string>
+    <string name="stats_show_activity_share">Ipakita ang bahagi ng bawat aktibidad</string>
+    <string name="stats_activity_patterns">Mga pattern ng aktibidad</string>
+    <string name="stats_when_you_log_time">Kailan ka nagtatala ng oras</string>
+    <string name="stats_day_of_week">Araw ng linggo</string>
+    <string name="stats_time_of_day">Oras ng araw</string>
+    <string name="stats_year_distance_goal">Layuning distansya ngayong taon</string>
+    <string name="stats_goal_distance">Layunin · %1$s</string>
+    <string name="stats_on_pace_for">Papunta sa %1$s</string>
+    <string name="stats_distance_goal_empty">Magtala ng distansya sa isang aktibong aktibidad para masubaybayan ang iyong layunin.</string>
+    <plurals name="stats_on_pace_active_days">
+        <item quantity="one">Papunta sa %1$s aktibong araw</item>
+        <item quantity="other">Papunta sa %1$s aktibong araw</item>
+    </plurals>
+    <string name="stats_at_active_days">Nasa %1$s aktibong araw · %2$s</string>
+    <string name="stats_activity_heatmap">Heatmap ng aktibidad</string>
+    <string name="stats_active_minutes_by_day">Aktibong minuto bawat araw</string>
+    <string name="stats_heatmap_a11y">Heatmap ng araw-araw na aktibidad para sa %1$s</string>
+    <string name="stats_weekly_minutes">Minuto bawat linggo</string>
+    <string name="stats_active_time_by_week">Aktibong oras bawat linggo</string>
+    <string name="stats_weekly_goal_min">Lingguhang layunin · %1$s min</string>
+    <string name="stats_weekly_minutes_a11y">Aktibong minuto bawat linggo, layunin %1$s minuto</string>
+    <string name="stats_swipe_hint">Mag-swipe para mag-explore · I-tap ang bar para sa detalye</string>
+    <string name="stats_week_range_minutes">%1$s  ·  %2$s min</string>
+    <string name="stats_this_week_suffix">\u0020·  Ngayong linggo</string>
+    <string name="stats_longest_streak">Pinakamahabang streak</string>
+    <plurals name="stats_streak_days">
+        <item quantity="one">%1$s araw</item>
+        <item quantity="other">%1$s araw</item>
+    </plurals>
+    <plurals name="stats_sessions_count">
+        <item quantity="one">%1$s session</item>
+        <item quantity="other">%1$s na session</item>
+    </plurals>
+    <string name="stats_morning">Umaga</string>
+    <string name="stats_afternoon">Hapon</string>
+    <string name="stats_evening">Gabi</string>
+    <string name="stats_night">Hatinggabi</string>
+    <string name="stats_sessions_label">session</string>
+</resources>

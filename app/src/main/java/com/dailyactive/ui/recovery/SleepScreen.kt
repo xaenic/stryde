@@ -1,5 +1,6 @@
 package com.dailyactive.ui.recovery
 
+import com.dailyactive.ui.i18n.tr
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
@@ -131,7 +132,7 @@ fun SleepScreen(nav: Nav) {
                             StatTile(avg?.let(::formatSleep) ?: "–", stringResource(R.string.rec_7_night_average), Modifier.weight(1f).scaleUp("sleep-avg"), accent = DA.sky)
                             StatTile(
                                 consistency?.let { "$it" } ?: "–",
-                                consistency?.let { stringResource(R.string.rec_consistency_value, consistencyLabel(it)) } ?: stringResource(R.string.rec_consistency_pending),
+                                consistency?.let { stringResource(R.string.rec_consistency_value, tr(consistencyLabel(it))) } ?: stringResource(R.string.rec_consistency_pending),
                                 Modifier.weight(1f).scaleUp("sleep-consistency"), accent = DA.volt,
                             )
                         }

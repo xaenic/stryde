@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_title">Hitsura</string>
+    <string name="appearance_theme">Tema</string>
+    <string name="appearance_accent">Kulay ng accent</string>
+    <string name="appearance_language">Wika</string>
+    <string name="appearance_language_system">Wika ng telepono</string>
+    <string name="theme_dark">Madilim</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="theme_light">Maliwanag</string>
+    <string name="theme_system">System</string>
+    <string name="accent_volt">Volt</string>
+    <string name="accent_sky">Langit</string>
+    <string name="accent_sunrise">Bukang-liwayway</string>
+    <string name="accent_rose">Rosas</string>
+    <string name="accent_violet">Lila</string>
+    <string name="accent_mint">Mint</string>
+</resources>

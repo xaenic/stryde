@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_get_started">Empezar</string>
+    <string name="onb_start_moving">A moverse</string>
+    <string name="onb_welcome">TE DAMOS LA BIENVENIDA A STRYDE</string>
+    <string name="onb_be_active_in">Sé activo en %1$s</string>
+    <string name="onb_welcome_body">Registra tus caminatas, carreras y rutas, mantén una racha y mira cómo suma el año.</string>
+    <string name="onb_step1">1 de 3 · Sobre ti</string>
+    <string name="onb_name_title">¿Cómo te llamamos?</string>
+    <string name="onb_name_body">Solo se usa para saludarte. Todo se queda en este teléfono.</string>
+    <string name="onb_nice_to_meet_you">Encantados de conocerte, %1$s.</string>
+    <string name="onb_can_skip">Puedes omitir este paso.</string>
+    <string name="onb_step2">2 de 3 · Tus actividades</string>
+    <string name="onb_types_title">¿Qué haces?</string>
+    <string name="onb_types_body">Elige todo lo que quieras registrar. Puedes cambiarlo cuando quieras en Ajustes.</string>
+    <string name="onb_pick_one">Elige al menos una para continuar.</string>
+    <string name="onb_add_type">Añadir %1$s</string>
+    <string name="onb_counts_toward_streaks">Cuenta para las rachas</string>
+    <string name="onb_logged_not_counted">Se registra, no cuenta</string>
+    <string name="onb_step3">3 de 3 · Tus metas</string>
+    <string name="onb_goals_title">Elige un ritmo que puedas mantener</string>
+    <string name="onb_goals_body">Empieza con calma. Cumplir una meta pequeña es mejor que fallar una grande, y puedes subirla después.</string>
+    <string name="onb_active_day_is">Un día activo es</string>
+    <string name="onb_active_days_in">Días activos en %1$s</string>
+    <plurals name="onb_weekly_minutes">
+        <item quantity="one">Eso es al menos %1$s minuto activo a la semana.</item>
+        <item quantity="other">Eso es al menos %1$s minutos activos a la semana.</item>
+    </plurals>
+</resources>

@@ -162,7 +162,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                 if (trail != null) item("trail-preview") { LiveRouteMap(null, guide, miles) }
                 item("type") {
                     Column(Modifier.slideUp("track-type")) {
-                        Text("ACTIVITY", style = Eyebrow)
+                        Text(stringResource(R.string.track_activity_eyebrow), style = Eyebrow)
                         if (types.isEmpty()) {
                             Text(stringResource(R.string.track_no_distance_types), color = DA.text2)
                         } else {

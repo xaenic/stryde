@@ -57,4 +57,7 @@
     <string name="chal_more_joined">\u0020· %1$s more joined</string>
     <string name="chal_take_on_a_challenge">Take on a challenge</string>
     <string name="chal_open_for">%1$s open for %2$s</string>
+    <string name="ach_eyebrow">ACHIEVEMENTS</string>
+    <string name="ach_badges_eyebrow">BADGES</string>
+    <string name="chal_eyebrow">CHALLENGES</string>
 </resources>

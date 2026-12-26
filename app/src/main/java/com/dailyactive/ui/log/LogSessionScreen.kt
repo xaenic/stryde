@@ -407,7 +407,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 TextButton({
                     state.selectedDateMillis?.let { ms -> vm.edit { it.copy(date = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()) } }
                     pickDate = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.action_ok)) }
             },
             dismissButton = { TextButton({ pickDate = false }) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state) }
@@ -417,7 +417,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
         AlertDialog(
             onDismissRequest = { pickTime = false },
             confirmButton = {
-                TextButton({ vm.edit { it.copy(time = LocalTime.of(state.hour, state.minute)) }; pickTime = false }) { Text("OK") }
+                TextButton({ vm.edit { it.copy(time = LocalTime.of(state.hour, state.minute)) }; pickTime = false }) { Text(stringResource(R.string.action_ok)) }
             },
             dismissButton = { TextButton({ pickTime = false }) { Text(stringResource(R.string.action_cancel)) } },
             text = { TimePicker(state) },

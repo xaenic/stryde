@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goals_xp">%1$s XP</string>
+    <string name="goals_xp_to_level">%1$s XP para el nivel %2$s</string>
+    <string name="goals_this_weeks_plan">PLAN DE ESTA SEMANA</string>
+    <string name="goals_plan_your_week">Planifica tu semana</string>
+    <string name="goals_rest_day">Día de descanso 🌿</string>
+    <string name="goals_planned_today">Previsto hoy:\u0020</string>
+    <string name="goals_any_activity">Cualquier actividad</string>
+    <string name="goals_plan_empty">Elige tus días activos y las metas por actividad.</string>
+    <string name="goals_done_for_today">Listo por hoy ✓</string>
+    <plurals name="goals_planned_days">
+        <item quantity="one">%1$s día previsto a la semana</item>
+        <item quantity="other">%1$s días previstos a la semana</item>
+    </plurals>
+    <string name="goals_title">Plan semanal y metas</string>
+    <string name="goals_goals_per_activity">Metas por actividad</string>
+    <string name="goals_per_activity_body">Sesiones que quieres cada semana, por actividad. Se muestran como anillos en Hoy.</string>
+    <string name="goals_per_activity_empty">Activa una actividad abajo para fijarle una meta.</string>
+    <string name="goals_times_per_week">%1$s× / sem</string>
+    <string name="goals_weekly_plan">Plan semanal</string>
+    <string name="goals_weekly_plan_body">Toca los días en que piensas estar activo. El plan se repite cada semana.</string>
+    <string name="goals_any">Cualquiera</string>
+    <string name="goals_no_freezes">Sin protectores</string>
+    <plurals name="goals_freezes">
+        <item quantity="one">%1$s protector</item>
+        <item quantity="other">%1$s protectores</item>
+    </plurals>
+    <string name="goals_level_badge">NV</string>
+</resources>

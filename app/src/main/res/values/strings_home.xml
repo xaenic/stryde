@@ -34,4 +34,5 @@
         <item quantity="one">%1$s photo</item>
         <item quantity="other">%1$s photos</item>
     </plurals>
+    <string name="home_days_label">days</string>
 </resources>

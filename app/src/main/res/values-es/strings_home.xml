@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_recent">Recientes</string>
+    <string name="home_good_morning">Buenos días</string>
+    <string name="home_good_afternoon">Buenas tardes</string>
+    <string name="home_good_evening">Buenas noches</string>
+    <string name="home_today_counts_nice_work">Hoy cuenta. Buen trabajo.</string>
+    <string name="home_keep_streak_alive">Mantén viva hoy tu racha de %1$s días.</string>
+    <string name="home_one_session_starts_streak">Una sesión hoy empieza una racha.</string>
+    <string name="home_day_streak">días de racha</string>
+    <plurals name="home_best_days">
+        <item quantity="one">Mejor: %1$s día</item>
+        <item quantity="other">Mejor: %1$s días</item>
+    </plurals>
+    <string name="home_this_week">Esta semana</string>
+    <string name="home_min">%1$s / %2$s min</string>
+    <string name="home_streak_freeze">Protector de racha</string>
+    <string name="home_countdown">Cuenta atrás</string>
+    <plurals name="home_days_to_year">
+        <item quantity="one">%1$s día para %2$s</item>
+        <item quantity="other">%1$s días para %2$s</item>
+    </plurals>
+    <string name="home_warm_up_note">Calienta ya. Todo lo que registres hoy cuenta para tu racha; las metas de %1$s empiezan el 1 de enero.</string>
+    <string name="home_goal">Meta %1$s</string>
+    <plurals name="home_of_active_days">
+        <item quantity="one">%1$s de %2$s día activo</item>
+        <item quantity="other">%1$s de %2$s días activos</item>
+    </plurals>
+    <string name="home_distance">Distancia</string>
+    <string name="home_km_of_goal">%1$s / %2$s km</string>
+    <string name="home_quick_log">Registro rápido</string>
+    <string name="home_activity">Actividad</string>
+    <plurals name="home_photos">
+        <item quantity="one">%1$s foto</item>
+        <item quantity="other">%1$s fotos</item>
+    </plurals>
+    <string name="home_days_label">días</string>
+</resources>

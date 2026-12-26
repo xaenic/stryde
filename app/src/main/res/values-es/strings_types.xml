@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="types_activity_types">Tipos de actividad</string>
+    <string name="types_your_types">Tus tipos</string>
+    <string name="types_intro">Escalada, kayak, pádel… añade lo que hagas. Elige un icono y un color, y si cuenta para las rachas.</string>
+    <string name="types_built_in">Integrados</string>
+    <string name="types_new_activity_type">Nuevo tipo de actividad</string>
+    <string name="types_not_counted">no cuenta</string>
+    <string name="types_no_distance">sin distancia</string>
+    <string name="types_edit">Editar %1$s</string>
+    <string name="types_edit_activity_type">Editar tipo de actividad</string>
+    <string name="types_delete_type">Eliminar tipo</string>
+    <string name="types_your_activity">Tu actividad</string>
+    <string name="types_built_in_type">Tipo integrado</string>
+    <string name="types_custom_type">Tipo personalizado</string>
+    <string name="types_selected">Seleccionado</string>
+    <string name="types_counts_as_active">Cuenta como activo</string>
+    <string name="types_counts_as_active_body">Hace que el día sea activo y cuenta para rachas y metas</string>
+    <string name="types_tracks_distance">Registra distancia</string>
+    <string name="types_tracks_distance_body">Muestra un campo de distancia al registrar</string>
+    <string name="types_built_in_note">Los tipos integrados mantienen estos ajustes; el nombre, el icono y el color puedes cambiarlos.</string>
+    <string name="types_add_type">Añadir tipo</string>
+    <string name="types_delete_named">¿Eliminar “%1$s”?</string>
+    <string name="types_unused">Ninguna sesión lo usa.</string>
+    <plurals name="types_delete_used">
+        <item quantity="one">%1$s sesión registrada conserva sus datos, pero se mostrará como “Actividad”.</item>
+        <item quantity="other">%1$s sesiones registradas conservan sus datos, pero se mostrarán como “Actividad”.</item>
+    </plurals>
+    <string name="types_icon_eyebrow">ICONO</string>
+    <string name="types_colour_eyebrow">COLOR</string>
+    <string name="types_counting_eyebrow">CÓMPUTO</string>
+    <string name="type_hiking">Senderismo</string>
+    <string name="type_jogging">Correr</string>
+    <string name="type_motorcycle">Ruta en moto</string>
+    <string name="type_walking">Caminar</string>
+    <string name="type_cycling">Ciclismo</string>
+    <string name="type_gym">Gimnasio</string>
+    <string name="type_swimming">Natación</string>
+</resources>

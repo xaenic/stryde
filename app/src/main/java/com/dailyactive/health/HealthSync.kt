@@ -246,7 +246,7 @@ class HealthSync(
         if (decision is ImportDecision.Skip) return false
 
         val workout = withTotals(client, record, bare, granted)
-        val allTypes = types.all.first()
+        val allTypes = types.stored.first()
         val resolved = resolveType(targetTypeFor(workout.exerciseKey), allTypes)
         resolved.toSave?.let { types.save(it) }
 
@@ -368,7 +368,7 @@ class HealthSync(
             deleteExported(client, orphan.recordId)
             links.delete(orphan)
         }
-        val typesById = types.all.first().associateBy { it.id }
+        val typesById = types.stored.first().associateBy { it.id }
         var count = 0
         while (true) {
             val batch = links.sessionsToExport(EXPORT_BATCH)

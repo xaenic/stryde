@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_saved_template">Na-save ang template na “%1$s”</string>
+    <string name="session_not_found">Hindi makita ang aktibidad</string>
+    <string name="session_not_found_body">Baka nabura na ito.</string>
+    <string name="session_photo">Larawan %1$s</string>
+    <string name="session_save_trail">I-save ang trail</string>
+    <string name="session_logged_again">Naitala ulit para ngayon</string>
+    <string name="session_pace">Pace</string>
+    <string name="session_effort">Pagod</string>
+    <string name="session_mood">Pakiramdam</string>
+    <string name="session_kcal">%1$s kcal</string>
+    <string name="session_calories">Calories</string>
+    <string name="session_elevation">Elevation</string>
+    <string name="session_actions">Mga aksyon</string>
+    <string name="session_log_again">Itala ulit</string>
+    <string name="session_save_as_template">I-save bilang template</string>
+    <string name="session_template_note">Kasama ang uri, tagal, distansya, lugar at tag. Itala ito ulit sa isang tap mula sa Ngayon.</string>
+    <string name="session_name">Pangalan</string>
+    <string name="session_close_photos">Isara ang mga larawan</string>
+    <string name="session_deleted">Nabura ang %1$s</string>
+    <string name="session_templates">Mga template</string>
+    <string name="session_manage">Pamahalaan</string>
+    <string name="session_no_templates_yet">Wala pang template</string>
+    <string name="session_templates_empty_body">Buksan ang anumang naitalang session at i-tap ang I-save bilang template para maitala ito ulit sa isang tap.</string>
+    <string name="session_rename_template">Palitan ang pangalan ng template</string>
+    <string name="session_delete_template">Burahin ang “%1$s”?</string>
+    <string name="session_delete_template_body">Mananatili sa iyong kasaysayan ang mga session na naitala mula rito.</string>
+    <string name="share_session_unavailable">Hindi available ang session</string>
+    <string name="share_share_activity_card">Ibahagi ang activity card</string>
+    <string name="share_failed">Hindi maibahagi ang aktibidad na ito.</string>
+    <string name="share_streak">🔥  %1$s-araw na streak</string>
+    <string name="share_share_sessions">Ibahagi ang mga session</string>
+    <string name="session_notes_eyebrow">NOTES</string>
+    <string name="share_duration">TAGAL</string>
+    <string name="share_distance">DISTANSYA</string>
+</resources>

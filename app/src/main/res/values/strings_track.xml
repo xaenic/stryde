@@ -89,4 +89,6 @@
     <string name="map_trail_distance">Trail distance · %1$s</string>
     <string name="map_trail_progress">%1$s of %2$s · %3$s%%</string>
     <string name="map_off_trail">\u0020· Off trail</string>
+    <string name="track_pace_eyebrow">PACE</string>
+    <string name="track_activity_eyebrow">ACTIVITY</string>
 </resources>

@@ -84,7 +84,7 @@ object Updater {
             prefs.edit().putLong(LAST, System.currentTimeMillis()).apply()
             if (Releases.isNewer(release)) State.Available(release) else State.UpToDate
         } catch (e: Exception) {
-            if (force) State.Failed("Couldn't check for updates (${e.message ?: "no connection"}).") else State.Idle
+            if (force) State.Failed(appString(R.string.upd_check_failed, e.message ?: appString(R.string.upd_no_connection))) else State.Idle
         }
     }
 

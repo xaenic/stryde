@@ -1,5 +1,6 @@
 package com.dailyactive.ui.intervals
 
+import com.dailyactive.ui.i18n.tr
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
@@ -135,11 +136,11 @@ internal fun IntervalScreen(nav: Nav) {
             ) {
                 item("presets") {
                     Column(Modifier.slideUp("interval-presets"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("PRESETS", style = Eyebrow)
+                        Text(stringResource(R.string.intv_presets_eyebrow), style = Eyebrow)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(intervalPresets, key = { it.name }) { preset ->
                                 val chosen = plan == preset && selected == null
-                                FilterChip(chosen, { load(preset) }, { Text(preset.name) }, modifier = Modifier.pop(chosen))
+                                FilterChip(chosen, { load(preset) }, { Text(tr(preset.name)) }, modifier = Modifier.pop(chosen))
                             }
                         }
                     }

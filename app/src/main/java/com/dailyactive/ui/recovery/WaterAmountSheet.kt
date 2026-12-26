@@ -80,7 +80,7 @@ fun WaterAmountSheet(start: Int, onDismiss: () -> Unit, onAdd: (Int) -> Unit) {
 
     ModalBottomSheet(onDismiss, sheetState = sheet, containerColor = DA.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding().imePadding()) {
-            Text("WATER", style = Eyebrow)
+            Text(stringResource(R.string.rec_water_eyebrow), style = Eyebrow)
             Text(stringResource(R.string.rec_add_a_drink), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

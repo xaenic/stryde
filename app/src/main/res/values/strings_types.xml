@@ -26,4 +26,14 @@
         <item quantity="one">%1$s logged session keeps its data but will show as “Activity”.</item>
         <item quantity="other">%1$s logged sessions keep their data but will show as “Activity”.</item>
     </plurals>
+    <string name="types_icon_eyebrow">ICON</string>
+    <string name="types_colour_eyebrow">COLOUR</string>
+    <string name="types_counting_eyebrow">COUNTING</string>
+    <string name="type_hiking">Hiking</string>
+    <string name="type_jogging">Jogging</string>
+    <string name="type_motorcycle">Motorcycle ride</string>
+    <string name="type_walking">Walking</string>
+    <string name="type_cycling">Cycling</string>
+    <string name="type_gym">Gym</string>
+    <string name="type_swimming">Swimming</string>
 </resources>

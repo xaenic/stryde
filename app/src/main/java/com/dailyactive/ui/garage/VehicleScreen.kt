@@ -1,5 +1,6 @@
 package com.dailyactive.ui.garage
 
+import com.dailyactive.ui.i18n.tr
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
@@ -151,7 +152,7 @@ private fun Hero(v: VehicleView, miles: Boolean, modifier: Modifier) {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 val sub = listOfNotNull(v.vehicle.year?.toString(), v.vehicle.make.ifBlank { null }, v.vehicle.model.ifBlank { null }).joinToString(" ")
-                Text(sub.ifBlank { v.kind.label }, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+                Text(sub.ifBlank { tr(v.kind.label) }, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
                 Text(formatOdometer(v.odometerM, miles), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.garage_odometer_note), style = MaterialTheme.typography.labelSmall, color = DA.muted)
             }
@@ -187,7 +188,7 @@ private fun ServiceCard(s: ServiceView, miles: Boolean, modifier: Modifier, edit
             TextButton(log) { Text(if (due.state == DueState.Ok) stringResource(R.string.garage_log_service) else stringResource(R.string.garage_done_it), color = DA.volt) }
         }
         if (s.history.size > 1) {
-            Text("HISTORY", style = Eyebrow, modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.garage_history_eyebrow), style = Eyebrow, modifier = Modifier.padding(top = 4.dp))
             s.history.take(5).forEach { r ->
                 Text(
                     "${dayText(r.epochDay)} · ${formatOdometer(r.odometerM, miles)}" + (r.notes.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
@@ -211,8 +212,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.fuel(v: VehicleView, 
     }
     item("fuel-tiles") {
         TileRow {
-            StatTile(fuel.kmPerLitre?.let { formatEconomy(it, miles) } ?: "—", "average", Modifier.weight(1f).scaleUp("fuel-avg"), accent = DA.sky)
-            StatTile(fuel.litresPer100Km?.let { formatPer100(it) } ?: "—", "consumption", Modifier.weight(1f).scaleUp("fuel-100"))
+            StatTile(fuel.kmPerLitre?.let { formatEconomy(it, miles) } ?: "—", stringResource(R.string.garage_average_label), Modifier.weight(1f).scaleUp("fuel-avg"), accent = DA.sky)
+            StatTile(fuel.litresPer100Km?.let { formatPer100(it) } ?: "—", stringResource(R.string.garage_consumption_label), Modifier.weight(1f).scaleUp("fuel-100"))
         }
     }
     item("fuel-tiles-2") {
@@ -262,7 +263,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rides(v: VehicleView,
     item("rides-h") { SectionHeader(stringResource(R.string.garage_rides), modifier = Modifier.slideUp("rides-h")) }
     item("ride-tiles") {
         TileRow {
-            StatTile("${stats.rides}", "rides", Modifier.weight(1f).scaleUp("v-rides"))
+            StatTile("${stats.rides}", stringResource(R.string.garage_rides_label), Modifier.weight(1f).scaleUp("v-rides"))
             StatTile(formatDistance(stats.meters, miles), formatDuration(stats.seconds.toInt()), Modifier.weight(1f).scaleUp("v-km"), accent = DA.volt)
         }
     }

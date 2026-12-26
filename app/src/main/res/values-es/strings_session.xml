@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_saved_template">Plantilla “%1$s” guardada</string>
+    <string name="session_not_found">Actividad no encontrada</string>
+    <string name="session_not_found_body">Puede que se haya eliminado.</string>
+    <string name="session_photo">Foto %1$s</string>
+    <string name="session_save_trail">Guardar sendero</string>
+    <string name="session_logged_again">Registrada de nuevo para ahora</string>
+    <string name="session_pace">Ritmo</string>
+    <string name="session_effort">Esfuerzo</string>
+    <string name="session_mood">Ánimo</string>
+    <string name="session_kcal">%1$s kcal</string>
+    <string name="session_calories">Calorías</string>
+    <string name="session_elevation">Desnivel</string>
+    <string name="session_actions">Acciones</string>
+    <string name="session_log_again">Registrar de nuevo</string>
+    <string name="session_save_as_template">Guardar como plantilla</string>
+    <string name="session_template_note">Se guardan el tipo, la duración, la distancia, el lugar y las etiquetas. Regístrala de nuevo con un toque desde Hoy.</string>
+    <string name="session_name">Nombre</string>
+    <string name="session_close_photos">Cerrar fotos</string>
+    <string name="session_deleted">%1$s eliminada</string>
+    <string name="session_templates">Plantillas</string>
+    <string name="session_manage">Gestionar</string>
+    <string name="session_no_templates_yet">Aún no hay plantillas</string>
+    <string name="session_templates_empty_body">Abre cualquier sesión registrada y toca Guardar como plantilla para registrarla de nuevo con un toque.</string>
+    <string name="session_rename_template">Cambiar nombre de la plantilla</string>
+    <string name="session_delete_template">¿Eliminar “%1$s”?</string>
+    <string name="session_delete_template_body">Las sesiones que registraste con ella se quedan en tu historial.</string>
+    <string name="share_session_unavailable">Sesión no disponible</string>
+    <string name="share_share_activity_card">Compartir tarjeta de actividad</string>
+    <string name="share_failed">No se pudo compartir esta actividad.</string>
+    <string name="share_streak">🔥  Racha de %1$s días</string>
+    <string name="share_share_sessions">Compartir sesiones</string>
+    <string name="session_notes_eyebrow">NOTAS</string>
+    <string name="share_duration">DURACIÓN</string>
+    <string name="share_distance">DISTANCIA</string>
+</resources>

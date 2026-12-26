@@ -1,5 +1,6 @@
 package com.dailyactive.ui.recovery
 
+import com.dailyactive.ui.i18n.tr
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.compose.foundation.Canvas
@@ -76,13 +77,13 @@ fun RecoveryScreen(nav: Nav) {
                         ReadinessGauge(readiness.score, size = 180.dp, stroke = 14.dp) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("${readiness.score}", style = MaterialTheme.typography.displayMedium, color = readinessColor(readiness.score))
-                                Text("READINESS", style = Eyebrow)
+                                Text(stringResource(R.string.rec_readiness_eyebrow), style = Eyebrow)
                             }
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text(readiness.recommendation.title, style = MaterialTheme.typography.headlineSmall)
+                        Text(tr(readiness.recommendation.title), style = MaterialTheme.typography.headlineSmall)
                         Spacer(Modifier.height(4.dp))
-                        Text(readiness.recommendation.body, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+                        Text(tr(readiness.recommendation.body), style = MaterialTheme.typography.bodyMedium, color = DA.text2)
                         if (readiness.lowConfidence) {
                             Spacer(Modifier.height(6.dp))
                             Text(
@@ -103,7 +104,7 @@ fun RecoveryScreen(nav: Nav) {
             item("load") {
                 DACard(Modifier.fillMaxWidth().scaleUp("training-load")) {
                     val ratio = readiness.load.ratio
-                    SectionHeader(stringResource(R.string.rec_training_load), ratio?.let { loadZone(it).label } ?: stringResource(R.string.rec_building_your_baseline))
+                    SectionHeader(stringResource(R.string.rec_training_load), ratio?.let { tr(loadZone(it).label) } ?: stringResource(R.string.rec_building_your_baseline))
                     Spacer(Modifier.height(4.dp))
                     Text(
                         stringResource(R.string.rec_load_explained),
@@ -159,7 +160,7 @@ private fun FactorRow(factor: ReadinessFactor, all: List<ReadinessFactor>, modif
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(factor.kind.icon(), null, tint = factor.score?.let(::readinessColor) ?: DA.muted, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
-            Text(factor.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(tr(factor.label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(
                 factor.score?.let { "$it" } ?: stringResource(R.string.rec_no_data),
                 style = MaterialTheme.typography.titleMedium,
@@ -169,7 +170,7 @@ private fun FactorRow(factor: ReadinessFactor, all: List<ReadinessFactor>, modif
         Spacer(Modifier.height(8.dp))
         ProgressBar((factor.score ?: 0) / 100f, color = factor.score?.let(::readinessColor) ?: DA.surface3, height = 6.dp)
         Spacer(Modifier.height(8.dp))
-        Text(factor.detail, style = MaterialTheme.typography.bodySmall, color = DA.text2)
+        Text(tr(factor.detail), style = MaterialTheme.typography.bodySmall, color = DA.text2)
         if (factor.score != null) Text(stringResource(R.string.rec_share_of_score, share), style = MaterialTheme.typography.labelSmall, color = DA.muted)
     }
 }

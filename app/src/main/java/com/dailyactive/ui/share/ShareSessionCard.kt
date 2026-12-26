@@ -135,11 +135,11 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
 
     paint.color = DADark.text.copy(alpha = .11f).toArgb()
     canvas.drawRect(padding, 745f, 1006f, 747f, paint)
-    canvas.cardText("DURATION", padding, 790f, width, 27f, body, DADark.text2)
+    canvas.cardText(appString(R.string.share_duration), padding, 790f, width, 27f, body, DADark.text2)
     canvas.cardText(formatDuration(session.durationSec), padding, 828f, width, 78f, display, DADark.text)
 
     session.distanceM?.let {
-        canvas.cardText("DISTANCE", padding, 946f, width, 27f, body, DADark.text2)
+        canvas.cardText(appString(R.string.share_distance), padding, 946f, width, 27f, body, DADark.text2)
         canvas.cardText(formatDistance(it, miles), padding, 984f, width, 78f, display, DADark.text)
     }
 

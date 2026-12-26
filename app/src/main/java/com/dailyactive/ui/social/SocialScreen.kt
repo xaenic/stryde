@@ -1,5 +1,6 @@
 package com.dailyactive.ui.social
 
+import com.dailyactive.ui.i18n.tr
 import com.dailyactive.ui.i18n.appPlural
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.pluralStringResource
@@ -338,7 +339,7 @@ private fun CreateChallenge(vm: SocialViewModel, busy: Boolean) {
 private fun ChallengeCard(challenge: FriendChallenge, user: CloudAccount, vm: SocialViewModel, state: SocialState) {
     val end = LocalDate.ofEpochDay(challenge.endDay)
     val completed = LocalDate.now(ZoneOffset.UTC).isAfter(end)
-    SocialCard("challenge-${challenge.id}", challenge.title) {
+    SocialCard("challenge-${challenge.id}", tr(challenge.title)) {
         Text(stringResource(if (completed) R.string.social_challenge_ended else R.string.social_challenge_ends, challenge.target, end), color = DA.muted)
         if (challenge.accepted) {
             challenge.progress.forEach { progress ->

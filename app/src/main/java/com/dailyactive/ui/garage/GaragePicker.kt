@@ -75,7 +75,7 @@ private fun PickerCard(pick: GaragePick, typeId: String?, id: String, choose: (L
     if (vehicles.isEmpty() && gear.isEmpty()) return
     DACard(Modifier.fillMaxWidth().scaleUp(id)) {
         if (vehicles.isNotEmpty()) {
-            Text("VEHICLE", style = Eyebrow)
+            Text(stringResource(R.string.garage_vehicle_eyebrow), style = Eyebrow)
             Spacer(Modifier.height(6.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item("none") {
@@ -93,7 +93,7 @@ private fun PickerCard(pick: GaragePick, typeId: String?, id: String, choose: (L
         }
         if (vehicles.isNotEmpty() && gear.isNotEmpty()) Spacer(Modifier.height(12.dp))
         if (gear.isNotEmpty()) {
-            Text("GEAR", style = Eyebrow)
+            Text(stringResource(R.string.garage_gear_eyebrow), style = Eyebrow)
             Spacer(Modifier.height(6.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(gear, key = { it.gear.id }) { g ->

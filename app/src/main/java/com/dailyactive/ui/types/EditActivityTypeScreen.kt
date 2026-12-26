@@ -165,7 +165,7 @@ fun EditActivityTypeScreen(nav: Nav, id: String) {
             )
 
             DACard(Modifier.fillMaxWidth().scaleUp("type-icons")) {
-                Text("ICON", style = Eyebrow)
+                Text(stringResource(R.string.types_icon_eyebrow), style = Eyebrow)
                 Spacer(Modifier.height(10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ActivityIcons.forEach { (key, icon) ->
@@ -182,7 +182,7 @@ fun EditActivityTypeScreen(nav: Nav, id: String) {
             }
 
             DACard(Modifier.fillMaxWidth().scaleUp("type-colours")) {
-                Text("COLOUR", style = Eyebrow)
+                Text(stringResource(R.string.types_colour_eyebrow), style = Eyebrow)
                 Spacer(Modifier.height(10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TypeSwatches.all.forEach { swatch ->
@@ -199,7 +199,7 @@ fun EditActivityTypeScreen(nav: Nav, id: String) {
             }
 
             DACard(Modifier.fillMaxWidth().scaleUp("type-flags")) {
-                Text("COUNTING", style = Eyebrow)
+                Text(stringResource(R.string.types_counting_eyebrow), style = Eyebrow)
                 Spacer(Modifier.height(6.dp))
                 val locked = d.builtIn
                 Toggle(

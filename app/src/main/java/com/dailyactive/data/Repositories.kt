@@ -1,15 +1,28 @@
 package com.dailyactive.data
 
+import com.dailyactive.domain.localizeBuiltInName
+import com.dailyactive.domain.storeBuiltInName
 import com.dailyactive.domain.BuiltInTypes
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.ZoneId
 
-class ActivityTypeRepository(private val db: AppDatabase) {
-    val all: Flow<List<ActivityType>> = db.activityTypes().observeAll()
+class ActivityTypeRepository(
+    private val db: AppDatabase,
+    /** The built-in type's name in the app language, or null to keep the stored (English) one. */
+    private val builtInName: (id: String) -> String? = { null },
+    languageChanges: Flow<Any> = kotlinx.coroutines.flow.flowOf(Unit),
+) {
+    /** Types exactly as stored. Backups, cloud sync and Health Connect use these. */
+    val stored: Flow<List<ActivityType>> = db.activityTypes().observeAll()
+
+    /** Types for display: built-ins the user hasn't renamed show their name in the app language. */
+    val all: Flow<List<ActivityType>> = kotlinx.coroutines.flow.combine(stored, languageChanges) { types, _ ->
+        types.map { localizeBuiltInName(it, builtInName) }
+    }
 
     suspend fun ensureBuiltIns() = db.activityTypes().insertIgnore(BuiltInTypes.all)
-    suspend fun save(type: ActivityType) = db.activityTypes().upsert(type)
+    suspend fun save(type: ActivityType) = db.activityTypes().upsert(storeBuiltInName(type, builtInName))
     suspend fun delete(type: ActivityType) = db.activityTypes().delete(type)
 }
 

@@ -1,5 +1,6 @@
 package com.dailyactive.ui.garage
 
+import com.dailyactive.ui.i18n.tr
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.compose.foundation.background
@@ -80,7 +81,7 @@ fun DateField(day: Long, onChange: (Long) -> Unit) {
                 TextButton({
                     state.selectedDateMillis?.let { onChange(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()) }
                     open = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.action_ok)) }
             },
             dismissButton = { TextButton({ open = false }) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state) }
@@ -157,7 +158,7 @@ fun ServiceItemDialog(
 ) {
     val firstPreset = ServicePreset.entries.firstOrNull { it.id !in usedKinds } ?: ServicePreset.Custom
     var preset by rememberSaveable { mutableStateOf(existing?.kind ?: firstPreset.id) }
-    var name by rememberSaveable { mutableStateOf(existing?.name ?: firstPreset.label.takeIf { firstPreset != ServicePreset.Custom }.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(existing?.name ?: tr(firstPreset.label).takeIf { firstPreset != ServicePreset.Custom }.orEmpty()) }
     var every by rememberSaveable {
         mutableStateOf((existing?.intervalM ?: firstPreset.everyKm?.let { it * 1000.0 })?.let { typed(fromMeters(it, miles), 0) }.orEmpty())
     }
@@ -174,12 +175,12 @@ fun ServiceItemDialog(
                             {
                                 preset = p.id
                                 if (p != ServicePreset.Custom) {
-                                    name = p.label
+                                    name = tr(p.label)
                                     every = p.everyKm?.let { km -> typed(fromMeters(km * 1000.0, miles), 0) }.orEmpty()
                                     months = p.everyMonths?.toString().orEmpty()
                                 }
                             },
-                            label = { Text(p.label) },
+                            label = { Text(tr(p.label)) },
                             modifier = Modifier.pop(preset == p.id),
                         )
                     }

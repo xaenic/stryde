@@ -43,7 +43,7 @@ fun AchievementsEntryCard(nav: Nav, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("ACHIEVEMENTS", style = Eyebrow)
+                Text(stringResource(R.string.ach_eyebrow), style = Eyebrow)
                 Text(pluralStringResource(R.plurals.ach_of_badges, game.achievements.size, game.unlockedCount, game.achievements.size), style = MaterialTheme.typography.titleMedium, modifier = Modifier.pop(game.unlockedCount))
                 val line = latest?.let {
                     val date = Instant.ofEpochMilli(it.unlockedAt!!).atZone(ZoneId.systemDefault()).toLocalDate()

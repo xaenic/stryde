@@ -61,4 +61,6 @@
     <string name="rem_save_time">Save time</string>
     <string name="upd_damaged">the download was damaged, try again</string>
     <string name="upd_failed">Download failed: %1$s</string>
+    <string name="upd_check_failed">Couldn\'t check for updates (%1$s).</string>
+    <string name="upd_no_connection">no connection</string>
 </resources>

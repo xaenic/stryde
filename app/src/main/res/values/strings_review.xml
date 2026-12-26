@@ -122,4 +122,10 @@
     <string name="review_top_activity">top activity</string>
     <string name="review_busiest_month_label">busiest month</string>
     <string name="review_closing">Here\'s to an even more active %1$s.</string>
+    <string name="review_distance_label_short">distance</string>
+    <string name="review_verb_ran">ran</string>
+    <string name="review_verb_rode">rode</string>
+    <string name="review_verb_swam">swam</string>
+    <string name="review_verb_hiked">hiked</string>
+    <string name="review_verb_walked">walked</string>
 </resources>

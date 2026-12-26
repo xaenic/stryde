@@ -53,13 +53,13 @@ fun LevelCard(modifier: Modifier = Modifier) {
                 Modifier.size(54.dp).clip(RoundedCornerShape(16.dp)).background(DA.volt).pop(level.level),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
-                Text("LV", style = MaterialTheme.typography.labelSmall, color = DA.voltInk, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.goals_level_badge), style = MaterialTheme.typography.labelSmall, color = DA.voltInk, fontWeight = FontWeight.ExtraBold)
                 Text("${level.level}", style = MaterialTheme.typography.titleLarge, color = DA.voltInk)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(level.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(com.dailyactive.ui.i18n.tr(level.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text(stringResource(R.string.goals_xp, level.xp), style = MaterialTheme.typography.labelMedium, color = DA.muted)
                 }
                 Spacer(Modifier.height(6.dp))

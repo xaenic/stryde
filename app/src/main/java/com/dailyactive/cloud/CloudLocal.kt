@@ -60,7 +60,7 @@ internal class CloudLocal(private val graph: AppGraph) {
                 "session" -> applySession(record, previous)
                 "type" -> {
                     val id = record.key.substringAfter('/')
-                    if (record.deleted) graph.types.all.first().find { it.id == id && !it.builtIn }?.let { graph.types.delete(it) }
+                    if (record.deleted) graph.types.stored.first().find { it.id == id && !it.builtIn }?.let { graph.types.delete(it) }
                     else graph.types.save(cloudJson.decodeFromJsonElement<ActivityType>(record.value).copy(id = id))
                     null
                 }
@@ -97,7 +97,7 @@ internal class CloudLocal(private val graph: AppGraph) {
             captured[key] = Captured(record, row(account, record, session))
         }
 
-        val types = graph.types.all.first().associateBy { it.id }
+        val types = graph.types.stored.first().associateBy { it.id }
         val goals = graph.db.goals()
         for ((session) in graph.sessions.all.first()) {
             val key = sessionKeys[session.id to session.createdAt] ?: "session/${UUID.randomUUID()}"

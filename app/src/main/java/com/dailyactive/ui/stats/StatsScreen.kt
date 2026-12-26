@@ -117,7 +117,7 @@ fun StatsScreen(nav: Nav) {
         item("totals-1") {
             TileRow {
                 StatTile("${stats.activeDayCount}", stringResource(R.string.stats_active_days), Modifier.weight(1f).scaleUp("active-days"), DA.volt)
-                StatTile("${stats.sessionCount}", "sessions", Modifier.weight(1f).scaleUp("sessions"))
+                StatTile("${stats.sessionCount}", stringResource(R.string.stats_sessions_label), Modifier.weight(1f).scaleUp("sessions"))
             }
         }
         item("totals-2") {

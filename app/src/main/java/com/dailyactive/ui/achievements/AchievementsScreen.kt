@@ -1,5 +1,6 @@
 package com.dailyactive.ui.achievements
 
+import com.dailyactive.ui.i18n.tr
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
@@ -87,7 +88,7 @@ fun AchievementsScreen(nav: Nav) {
                 if (list.isEmpty()) continue
                 item("h-${category.name}", span = { GridItemSpan(maxLineSpan) }) {
                     SectionHeader(
-                        category.label, modifier = Modifier.padding(top = 8.dp).slideUp("ach-h-${category.name}"),
+                        tr(category.label), modifier = Modifier.padding(top = 8.dp).slideUp("ach-h-${category.name}"),
                         trailing = { Text("${list.count { it.unlocked }} / ${list.size}", style = MaterialTheme.typography.labelMedium, color = DA.muted) },
                     )
                 }
@@ -112,7 +113,7 @@ private fun Summary(unlocked: Int, total: Int, level: Int, modifier: Modifier) {
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text("BADGES", style = Eyebrow)
+                Text(stringResource(R.string.ach_badges_eyebrow), style = Eyebrow)
                 Text(stringResource(R.string.ach_of_unlocked, unlocked, total), style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.ach_level_bonus, level), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
@@ -125,15 +126,15 @@ private fun BadgeCell(status: AchievementStatus, modifier: Modifier, onClick: ()
     val a = status.achievement
     Column(
         modifier.clip(RoundedCornerShape(18.dp))
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = a.title, onClick = onClick)
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = tr(a.title), onClick = onClick)
             .background(if (status.unlocked) DA.surface else DA.bg2)
             .padding(horizontal = 8.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Medallion(badgeIcon(a.icon), MedalStyles.forTier(a.tier), size = 72.dp, locked = !status.unlocked, contentDescription = a.title)
+        Medallion(badgeIcon(a.icon), MedalStyles.forTier(a.tier), size = 72.dp, locked = !status.unlocked, contentDescription = tr(a.title))
         Spacer(Modifier.height(8.dp))
         Text(
-            a.title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2,
+            tr(a.title), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2,
             overflow = TextOverflow.Ellipsis, color = if (status.unlocked) DA.text else DA.text2,
             modifier = Modifier.height(34.dp),
         )
@@ -166,14 +167,14 @@ private fun AchievementSheet(status: AchievementStatus, onDismiss: () -> Unit) {
         ) {
             Medallion(
                 badgeIcon(a.icon), MedalStyles.forTier(a.tier), size = 148.dp, locked = !status.unlocked,
-                shine = if (status.unlocked && speed > 0f) shine.value else -1f, contentDescription = a.title,
+                shine = if (status.unlocked && speed > 0f) shine.value else -1f, contentDescription = tr(a.title),
             )
             Spacer(Modifier.height(16.dp))
-            Text("${a.tier.label} · ${a.category.label}".uppercase(), style = Eyebrow)
+            Text("${tr(a.tier.label)} · ${tr(a.category.label)}".uppercase(), style = Eyebrow)
             Spacer(Modifier.height(4.dp))
-            Text(a.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text(tr(a.title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text(a.description, style = MaterialTheme.typography.bodyLarge, color = DA.text2, textAlign = TextAlign.Center)
+            Text(tr(a.description), style = MaterialTheme.typography.bodyLarge, color = DA.text2, textAlign = TextAlign.Center)
             Spacer(Modifier.height(18.dp))
             if (status.unlocked) {
                 Text(stringResource(R.string.ach_unlocked, formatUnlockDate(status.unlockedAt!!, long = true)), style = MaterialTheme.typography.titleSmall, color = DA.volt)

@@ -1,5 +1,6 @@
 package com.dailyactive.ui.recovery
 
+import com.dailyactive.ui.i18n.tr
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.compose.animation.core.animateIntAsState
@@ -58,13 +59,13 @@ fun ReadinessCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text("READINESS", style = Eyebrow)
+                Text(stringResource(R.string.rec_readiness_eyebrow), style = Eyebrow)
                 Text(
-                    readiness.recommendation.title, style = MaterialTheme.typography.titleLarge,
+                    tr(readiness.recommendation.title), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.pop(readiness.recommendation.advice),
                 )
                 Spacer(Modifier.height(2.dp))
-                Text(readiness.recommendation.body, style = MaterialTheme.typography.bodySmall, color = DA.text2, maxLines = 3)
+                Text(tr(readiness.recommendation.body), style = MaterialTheme.typography.bodySmall, color = DA.text2, maxLines = 3)
                 if (readiness.lowConfidence) {
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(R.string.rec_sharpen_hint), style = MaterialTheme.typography.labelSmall, color = DA.muted)
@@ -86,7 +87,7 @@ fun SleepCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
             Icon(Icons.Rounded.Bedtime, null, tint = DA.sky, modifier = Modifier.size(30.dp))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("SLEEP", style = Eyebrow)
+                Text(stringResource(R.string.rec_sleep_eyebrow), style = Eyebrow)
                 if (last == null) {
                     Text(stringResource(R.string.rec_how_did_you_sleep), style = MaterialTheme.typography.titleLarge)
                     Text(

@@ -106,7 +106,7 @@ fun SleepSheet(onDismiss: () -> Unit, editing: SleepEntry? = null, lastBed: Loca
 
     ModalBottomSheet(onDismiss, sheetState = sheet, containerColor = DA.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding()) {
-            Text("SLEEP", style = Eyebrow)
+            Text(stringResource(R.string.rec_sleep_eyebrow), style = Eyebrow)
             Text(if (editing == null) stringResource(R.string.rec_log_a_night) else stringResource(R.string.rec_edit_night), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(14.dp))
             Text(stringResource(R.string.rec_woke_up_on), style = MaterialTheme.typography.labelLarge, color = DA.text2)

@@ -26,4 +26,5 @@
         <item quantity="one">%1$s freeze</item>
         <item quantity="other">%1$s freezes</item>
     </plurals>
+    <string name="goals_level_badge">LV</string>
 </resources>

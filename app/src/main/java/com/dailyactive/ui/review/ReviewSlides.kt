@@ -1,5 +1,6 @@
 package com.dailyactive.ui.review
 
+import com.dailyactive.ui.i18n.tr
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
@@ -275,18 +276,24 @@ private fun distanceSlide(r: YearReview, miles: Boolean) = ReviewSlide("distance
         RouteLine(t, DA.sky, Modifier.fillMaxSize())
         val landmark = r.distance?.landmark
         if (landmark?.from != null) {
-            Text(landmark.from, style = MaterialTheme.typography.labelLarge, color = DA.text2, modifier = Modifier.align(Alignment.BottomStart).rise(t.at(300, 500)))
+            Text(tr(landmark.from), style = MaterialTheme.typography.labelLarge, color = DA.text2, modifier = Modifier.align(Alignment.BottomStart).rise(t.at(300, 500)))
             Text(landmark.to.orEmpty(), style = MaterialTheme.typography.labelLarge, color = DA.text, modifier = Modifier.align(Alignment.TopEnd).rise(t.at(2100, 500)))
         }
     }
     r.distance?.let { c ->
-        val verb = travelVerb(r.distanceTypeId)
+        val verb = when (travelVerb(r.distanceTypeId)) {
+            "ran" -> stringResource(R.string.review_verb_ran)
+            "rode" -> stringResource(R.string.review_verb_rode)
+            "swam" -> stringResource(R.string.review_verb_swam)
+            "hiked" -> stringResource(R.string.review_verb_hiked)
+            else -> stringResource(R.string.review_verb_walked)
+        }
         val mark = c.landmark
         val line = when {
-            c.times < 1 -> stringResource(R.string.review_landmark_partial, (c.times * 100).roundToInt(), mark.label)
-            mark.from != null && c.times < 1.5 -> stringResource(R.string.review_landmark_trip, verb, mark.from, mark.to.orEmpty())
-            mark.from != null -> stringResource(R.string.review_landmark_trip_times, verb, mark.from, mark.to.orEmpty(), String.format(Locale.getDefault(), "%.1f", c.times))
-            else -> stringResource(R.string.review_landmark_times, String.format(Locale.getDefault(), "%.1f", c.times), mark.label)
+            c.times < 1 -> stringResource(R.string.review_landmark_partial, (c.times * 100).roundToInt(), tr(mark.label))
+            mark.from != null && c.times < 1.5 -> stringResource(R.string.review_landmark_trip, verb, tr(mark.from.orEmpty()), mark.to.orEmpty())
+            mark.from != null -> stringResource(R.string.review_landmark_trip_times, verb, tr(mark.from.orEmpty()), mark.to.orEmpty(), String.format(Locale.getDefault(), "%.1f", c.times))
+            else -> stringResource(R.string.review_landmark_times, String.format(Locale.getDefault(), "%.1f", c.times), tr(mark.label))
         }
         Headline(line, t, 2000)
     }
@@ -391,8 +398,8 @@ private fun badgesSlide(r: YearReview) = ReviewSlide("badges", lerp(DA.volt, DA.
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val shine = if (t.motion) ((t.ambient * 0.35f + i * 0.17f) % 1.6f) else -1f
-                    Medallion(badgeIcon(badge.icon), MedalStyles.forTier(badge.tier), size = 76.dp, shine = shine, contentDescription = badge.title)
-                    Text(badge.title, style = MaterialTheme.typography.labelMedium, color = DA.text2, textAlign = TextAlign.Center, maxLines = 2)
+                    Medallion(badgeIcon(badge.icon), MedalStyles.forTier(badge.tier), size = 76.dp, shine = shine, contentDescription = tr(badge.title))
+                    Text(tr(badge.title), style = MaterialTheme.typography.labelMedium, color = DA.text2, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
         }
@@ -465,7 +472,7 @@ private fun personaSlide(r: YearReview) = ReviewSlide("persona", DA.volt) { t ->
     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
         Sparkles(DA.volt, t, Modifier.fillMaxSize(), count = 22)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            r.persona.title.split(" ").forEachIndexed { i, word ->
+            tr(r.persona.title).split(" ").forEachIndexed { i, word ->
                 val p = t.at(400 + i * 260, 800, overshoot(1.4f))
                 BasicText(
                     word.uppercase(),
@@ -483,7 +490,7 @@ private fun personaSlide(r: YearReview) = ReviewSlide("persona", DA.volt) { t ->
             }
         }
     }
-    Headline(r.persona.line, t, 1200)
+    Headline(tr(r.persona.line), t, 1200)
     Body(personaWhy(r), t, 1500)
 }
 
@@ -501,7 +508,7 @@ private fun personaWhy(r: YearReview): String = when (r.persona.key) {
 private fun summarySlide(r: YearReview, types: Map<String, ActivityType>, miles: Boolean) = ReviewSlide("summary", DA.volt) { t ->
     SlideEyebrow(stringResource(R.string.review_my_year, r.year), t)
     Text(
-        r.persona.title, style = MaterialTheme.typography.displaySmall, color = DA.volt,
+        tr(r.persona.title), style = MaterialTheme.typography.displaySmall, color = DA.volt,
         modifier = Modifier.rise(t.at(100, 600)),
     )
     Spacer(Modifier.height(16.dp))
@@ -509,7 +516,7 @@ private fun summarySlide(r: YearReview, types: Map<String, ActivityType>, miles:
         add(r.activeDays.grouped() to appPlural(R.plurals.review_active_days_label, r.activeDays))
         add(hoursText(r.activeHours) to stringResource(R.string.review_hours_moving))
         add(r.sessionCount.grouped() to appPlural(R.plurals.review_sessions_label, r.sessionCount))
-        if (r.activeMeters > 0) add(formatDistance(r.activeMeters, miles) to "distance")
+        if (r.activeMeters > 0) add(formatDistance(r.activeMeters, miles) to stringResource(R.string.review_distance_label_short))
         r.longestStreak?.let { add("${it.days}" to appPlural(R.plurals.review_best_streak_label, it.days)) }
         r.topActivity?.let { top -> add((types[top.typeId]?.name ?: top.typeId) to stringResource(R.string.review_top_activity)) }
         if (r.badgeIds.isNotEmpty()) add("${r.badgeIds.size}" to appPlural(R.plurals.review_badges_label, r.badgeIds.size))

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="types_activity_types">Mga uri ng aktibidad</string>
+    <string name="types_your_types">Iyong mga uri</string>
+    <string name="types_intro">Climbing, kayaking, padel… idagdag ang anumang ginagawa mo. Pumili ng icon at kulay, at kung bilang ito sa streak.</string>
+    <string name="types_built_in">Kasama sa app</string>
+    <string name="types_new_activity_type">Bagong uri ng aktibidad</string>
+    <string name="types_not_counted">hindi bilang</string>
+    <string name="types_no_distance">walang distansya</string>
+    <string name="types_edit">I-edit ang %1$s</string>
+    <string name="types_edit_activity_type">I-edit ang uri ng aktibidad</string>
+    <string name="types_delete_type">Burahin ang uri</string>
+    <string name="types_your_activity">Iyong aktibidad</string>
+    <string name="types_built_in_type">Uring kasama sa app</string>
+    <string name="types_custom_type">Sariling uri</string>
+    <string name="types_selected">Napili</string>
+    <string name="types_counts_as_active">Bilang na aktibo</string>
+    <string name="types_counts_as_active_body">Ginagawang aktibo ang araw at bilang sa streak at mga layunin</string>
+    <string name="types_tracks_distance">Nagtatala ng distansya</string>
+    <string name="types_tracks_distance_body">Nagpapakita ng field para sa distansya kapag nagtatala</string>
+    <string name="types_built_in_note">Nananatili ang mga setting na ito sa mga uring kasama sa app; ikaw ang bahala sa pangalan, icon at kulay.</string>
+    <string name="types_add_type">Idagdag ang uri</string>
+    <string name="types_delete_named">Burahin ang “%1$s”?</string>
+    <string name="types_unused">Walang session na gumagamit nito.</string>
+    <plurals name="types_delete_used">
+        <item quantity="one">Mananatili ang data ng %1$s naitalang session pero lalabas ito bilang “Aktibidad”.</item>
+        <item quantity="other">Mananatili ang data ng %1$s naitalang session pero lalabas ang mga ito bilang “Aktibidad”.</item>
+    </plurals>
+    <string name="types_icon_eyebrow">ICON</string>
+    <string name="types_colour_eyebrow">KULAY</string>
+    <string name="types_counting_eyebrow">PAGBIBILANG</string>
+    <string name="type_hiking">Hiking</string>
+    <string name="type_jogging">Jogging</string>
+    <string name="type_motorcycle">Motorsiklo</string>
+    <string name="type_walking">Paglalakad</string>
+    <string name="type_cycling">Pagbibisikleta</string>
+    <string name="type_gym">Gym</string>
+    <string name="type_swimming">Paglangoy</string>
+</resources>

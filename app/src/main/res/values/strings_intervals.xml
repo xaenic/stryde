@@ -73,4 +73,5 @@
     <string name="coach_too_slow">Too slow</string>
     <string name="coach_pace_band">Pace band</string>
     <string name="coach_get_ready">Get ready</string>
+    <string name="intv_presets_eyebrow">PRESETS</string>
 </resources>

@@ -65,4 +65,5 @@
     <string name="stats_afternoon">Afternoon</string>
     <string name="stats_evening">Evening</string>
     <string name="stats_night">Night</string>
+    <string name="stats_sessions_label">sessions</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.dailyactive.ui.health
 
+import com.dailyactive.ui.i18n.tr
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import android.content.Intent
@@ -300,7 +301,7 @@ private fun StatusCard(ui: HealthUi, onSync: () -> Unit, modifier: Modifier) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.health_last_sync_eyebrow), style = Eyebrow)
                     Text(
-                        syncedAgo(p.lastSyncAt, System.currentTimeMillis()),
+                        tr(syncedAgo(p.lastSyncAt, System.currentTimeMillis())),
                         style = MaterialTheme.typography.headlineSmall,
                         color = if (p.lastError == null) DA.text else DA.sunrise,
                         modifier = Modifier.pop(p.lastSyncAt),
@@ -345,10 +346,10 @@ private fun PermissionsCard(ui: HealthUi, onAllowMissing: () -> Unit, onOpenHeal
             Spacer(Modifier.height(8.dp))
         }
         val (reads, writes) = ui.probe.permissions.partition { !it.write }
-        Text("READ", style = Eyebrow)
+        Text(stringResource(R.string.health_read_eyebrow), style = Eyebrow)
         reads.forEach { PermissionRow(it, it.id in ui.probe.granted) }
         Spacer(Modifier.height(8.dp))
-        Text("WRITE", style = Eyebrow)
+        Text(stringResource(R.string.health_write_eyebrow), style = Eyebrow)
         writes.forEach { PermissionRow(it, it.id in ui.probe.granted) }
         Spacer(Modifier.height(8.dp))
         if (ui.missing.isNotEmpty()) {

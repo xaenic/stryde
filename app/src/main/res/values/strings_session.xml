@@ -31,4 +31,7 @@
     <string name="share_failed">Couldn’t share this activity.</string>
     <string name="share_streak">🔥 \u0020%1$s-day streak</string>
     <string name="share_share_sessions">Share sessions</string>
+    <string name="session_notes_eyebrow">NOTES</string>
+    <string name="share_duration">DURATION</string>
+    <string name="share_distance">DISTANCE</string>
 </resources>

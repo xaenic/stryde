@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="celebrate_badge_unlocked">Insignia desbloqueada</string>
+    <string name="celebrate_tier_xp">%1$s · +%2$s XP</string>
+    <string name="celebrate_weekly_goal">Meta semanal</string>
+    <string name="celebrate_goal_reached">¡Meta alcanzada!</string>
+    <plurals name="celebrate_week_days">
+        <item quantity="one">%1$s día activo esta semana. Todo lo demás es extra.</item>
+        <item quantity="other">%1$s días activos esta semana. Todo lo demás es extra.</item>
+    </plurals>
+    <string name="celebrate_streak">Racha</string>
+    <string name="celebrate_day_streak">Racha de %1$s días</string>
+    <plurals name="celebrate_days_running">
+        <item quantity="one">Llevas %1$s día seguido activo. Mantén vivo el fuego.</item>
+        <item quantity="other">Llevas %1$s días seguidos activo. Mantén vivo el fuego.</item>
+    </plurals>
+    <string name="celebrate_level_up">Subes de nivel</string>
+    <string name="celebrate_level">Nivel %1$s</string>
+    <string name="celebrate_level_title">Ahora eres %1$s. Cada minuto activo cuenta.</string>
+    <string name="celebrate_tap_more">Toca para continuar · %1$s más</string>
+    <string name="celebrate_tap_to_continue">Toca para continuar</string>
+    <string name="celebrate_next_more">Siguiente (%1$s más)</string>
+    <plurals name="ach_of_badges">
+        <item quantity="one">%1$s de %2$s insignia</item>
+        <item quantity="other">%1$s de %2$s insignias</item>
+    </plurals>
+    <string name="ach_latest">Última: %1$s · %2$s</string>
+    <string name="ach_card_empty">Registra una sesión para ganar tu primera insignia.</string>
+    <string name="ach_achievements">Logros</string>
+    <string name="ach_of_unlocked">%1$s de %2$s desbloqueadas</string>
+    <string name="ach_level_bonus">Nivel %1$s · cada insignia suma XP extra</string>
+    <string name="ach_unlocked">Desbloqueada el %1$s</string>
+    <string name="ach_xp">+%1$s XP</string>
+    <string name="ach_not_yet">Todavía no</string>
+    <string name="ach_not_unlocked_yet">Aún sin desbloquear</string>
+    <string name="ach_progress">%1$s de %2$s %3$s</string>
+    <string name="chal_challenges">Retos</string>
+    <string name="chal_joined">Unido</string>
+    <string name="chal_active">%1$s activos</string>
+    <string name="chal_no_challenges_yet">Aún no hay retos</string>
+    <string name="chal_empty_body">Únete a uno abajo. Todo lo que ya registraste en sus fechas cuenta.</string>
+    <string name="chal_past">Anteriores</string>
+    <string name="chal_completed">Completado</string>
+    <string name="chal_ended">Terminado</string>
+    <string name="chal_starts_tomorrow">Empieza mañana</string>
+    <plurals name="chal_starts_in_days">
+        <item quantity="one">Empieza en %1$s día</item>
+        <item quantity="other">Empieza en %1$s días</item>
+    </plurals>
+    <string name="chal_last_day">Último día</string>
+    <plurals name="chal_days_left">
+        <item quantity="one">Queda %1$s día</item>
+        <item quantity="other">Quedan %1$s días</item>
+    </plurals>
+    <string name="chal_leave">Salir</string>
+    <string name="chal_join">Unirse</string>
+    <string name="chal_more_joined">\u0020· %1$s más unidos</string>
+    <string name="chal_take_on_a_challenge">Acepta un reto</string>
+    <string name="chal_open_for">%1$s abiertos para %2$s</string>
+    <string name="ach_eyebrow">LOGROS</string>
+    <string name="ach_badges_eyebrow">INSIGNIAS</string>
+    <string name="chal_eyebrow">RETOS</string>
+</resources>

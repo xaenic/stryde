@@ -317,7 +317,7 @@ private fun About(item: SessionWithPhotos, tint: Color, modifier: Modifier) {
         }
         if (s.notes.isNotBlank()) {
             if (s.place.isNotBlank()) Spacer(Modifier.height(12.dp))
-            Text("NOTES", style = Eyebrow)
+            Text(stringResource(R.string.session_notes_eyebrow), style = Eyebrow)
             Spacer(Modifier.height(4.dp))
             Text(s.notes, style = MaterialTheme.typography.bodyLarge, color = DA.text2)
         }

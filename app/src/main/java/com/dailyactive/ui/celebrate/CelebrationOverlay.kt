@@ -1,5 +1,6 @@
 package com.dailyactive.ui.celebrate
 
+import com.dailyactive.ui.i18n.tr
 import com.dailyactive.ui.i18n.appPlural
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.pluralStringResource
@@ -78,9 +79,9 @@ private data class Moment(
 
 private fun Celebration.moment(): Moment = when (this) {
     is Celebration.Badge -> Moment(
-        appString(R.string.celebrate_badge_unlocked), achievement.title, achievement.description,
+        appString(R.string.celebrate_badge_unlocked), tr(achievement.title), tr(achievement.description),
         MedalStyles.forTier(achievement.tier), badgeIcon(achievement.icon),
-        chip = appString(R.string.celebrate_tier_xp, achievement.tier.label, achievement.tier.bonusXp),
+        chip = appString(R.string.celebrate_tier_xp, com.dailyactive.ui.i18n.tr(achievement.tier.label), achievement.tier.bonusXp),
     )
     is Celebration.WeekGoal -> Moment(
         appString(R.string.celebrate_weekly_goal), appString(R.string.celebrate_goal_reached), appPlural(R.plurals.celebrate_week_days, days, days),
@@ -91,7 +92,7 @@ private fun Celebration.moment(): Moment = when (this) {
         MedalStyles.ember, Icons.Rounded.LocalFireDepartment,
     )
     is Celebration.LevelUp -> Moment(
-        appString(R.string.celebrate_level_up), appString(R.string.celebrate_level, level), appString(R.string.celebrate_level_title, levelTitle(level)),
+        appString(R.string.celebrate_level_up), appString(R.string.celebrate_level, level), appString(R.string.celebrate_level_title, tr(levelTitle(level))),
         MedalStyles.gold, null, centerText = "$level",
     )
 }

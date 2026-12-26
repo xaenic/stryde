@@ -1,5 +1,6 @@
 package com.dailyactive.ui.garage
 
+import com.dailyactive.ui.i18n.tr
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
@@ -136,8 +137,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rides(garage: com.dai
     }
     item("ride-totals") {
         TileRow {
-            StatTile("${stats.perVehicle.values.sumOf { it.rides }}", "rides", Modifier.weight(1f).scaleUp("ride-count"))
-            StatTile(formatDistance(stats.perVehicle.values.sumOf { it.meters }, miles), "ridden", Modifier.weight(1f).scaleUp("ride-km"), accent = DA.volt)
+            StatTile("${stats.perVehicle.values.sumOf { it.rides }}", stringResource(R.string.garage_rides_label), Modifier.weight(1f).scaleUp("ride-count"))
+            StatTile(formatDistance(stats.perVehicle.values.sumOf { it.meters }, miles), stringResource(R.string.garage_ridden_label), Modifier.weight(1f).scaleUp("ride-km"), accent = DA.volt)
         }
     }
     stats.longest?.let { longest ->
@@ -213,7 +214,7 @@ private fun VehicleCard(v: VehicleView, miles: Boolean, modifier: Modifier, onCl
             Column(Modifier.weight(1f)) {
                 Text(v.vehicle.name, style = MaterialTheme.typography.titleMedium)
                 val sub = listOfNotNull(v.vehicle.year?.toString(), v.vehicle.make.ifBlank { null }, v.vehicle.model.ifBlank { null }).joinToString(" ")
-                Text(sub.ifBlank { v.kind.label }, style = MaterialTheme.typography.bodySmall, color = DA.text2)
+                Text(sub.ifBlank { tr(v.kind.label) }, style = MaterialTheme.typography.bodySmall, color = DA.text2)
                 Text(formatOdometer(v.odometerM, miles), style = MaterialTheme.typography.labelMedium, color = DA.muted)
             }
             if (v.vehicle.archived) Text(stringResource(R.string.garage_archived), style = MaterialTheme.typography.labelMedium, color = DA.muted)
@@ -241,7 +242,7 @@ private fun GearCard(g: GearView, miles: Boolean, typeNames: Map<String, String>
                 Text(gear.name, style = MaterialTheme.typography.titleMedium)
                 val defaults = gear.defaultTypeIds.mapNotNull { typeNames[it] }
                 Text(
-                    GearKind.of(gear.kind).label + if (defaults.isNotEmpty()) stringResource(R.string.garage_default_for, defaults.joinToString()) else "",
+                    com.dailyactive.ui.i18n.tr(GearKind.of(gear.kind).label) + if (defaults.isNotEmpty()) stringResource(R.string.garage_default_for, defaults.joinToString()) else "",
                     style = MaterialTheme.typography.bodySmall, color = DA.text2,
                 )
             }

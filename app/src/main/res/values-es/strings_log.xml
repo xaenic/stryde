@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_title">Registrar actividad</string>
+    <string name="log_edit_activity">Editar actividad</string>
+    <string name="log_from_timer">Desde el cronómetro</string>
+    <string name="log_from_template">Desde la plantilla “%1$s”</string>
+    <string name="log_when">Cuándo</string>
+    <string name="log_duration">Duración</string>
+    <string name="log_seconds_suffix">\u0020%1$s s</string>
+    <string name="log_hours">Horas</string>
+    <string name="log_minutes">Minutos</string>
+    <string name="log_distance">Distancia (%1$s)</string>
+    <string name="log_place_hint">Lugar (sendero, ruta, gimnasio…)</string>
+    <string name="log_effort">Esfuerzo%1$s</string>
+    <string name="log_mood_after">Ánimo después</string>
+    <string name="log_notes">Notas</string>
+    <string name="log_tags">Etiquetas</string>
+    <string name="log_photos">Fotos</string>
+    <string name="log_photo">Foto</string>
+    <string name="log_remove_photo">Quitar foto</string>
+    <string name="log_add_photos">Añadir fotos</string>
+    <string name="log_save_activity">Guardar actividad</string>
+    <string name="log_save_changes">Guardar cambios</string>
+    <string name="log_delete_this_activity">¿Eliminar esta actividad?</string>
+    <string name="log_delete_body">Se quitará de tu historial, rachas y estadísticas.</string>
+    <string name="log_timer_running">Cronómetro %1$s</string>
+    <string name="log_start_timer">Iniciar cronómetro</string>
+    <string name="log_timer_running_hint">Ábrelo para pausar o terminar</string>
+    <string name="log_timer_hint">Cronométralo en vivo; al terminar se rellena este formulario</string>
+    <string name="log_remove_tag">Quitar %1$s</string>
+    <string name="log_tag_hint">Añade una etiqueta (sendero, lluvia, con amigos…)</string>
+    <string name="log_add_tag">Añadir etiqueta</string>
+    <string name="timer_timer">Cronómetro</string>
+    <string name="timer_ready">LISTO CUANDO TÚ LO ESTÉS</string>
+    <string name="timer_goal_reached">Meta de día activo alcanzada</string>
+    <string name="timer_goal_hint">%1$s min hacen un día activo</string>
+    <string name="timer_note">Sigue en marcha aunque salgas de la app. Termina para registrarlo con la fecha, hora de inicio y duración de hoy.</string>
+    <string name="timer_finish">Terminar</string>
+    <string name="timer_discard_this_timer">¿Descartar este cronómetro?</string>
+    <string name="timer_wont_be_logged">%1$s no se registrará.</string>
+    <string name="timer_keep_going">Seguir</string>
+    <string name="timer_timer_paused">Cronómetro en pausa</string>
+    <string name="timer_timer_running">Cronómetro en marcha</string>
+    <string name="timer_open_timer">Abrir cronómetro</string>
+</resources>

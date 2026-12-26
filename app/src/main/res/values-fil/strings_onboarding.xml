@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_get_started">Magsimula</string>
+    <string name="onb_start_moving">Simulan ang paggalaw</string>
+    <string name="onb_welcome">MALIGAYANG PAGDATING SA STRYDE</string>
+    <string name="onb_be_active_in">Maging aktibo sa %1$s</string>
+    <string name="onb_welcome_body">Itala ang iyong mga hike, takbo at ride, panatilihin ang streak at panoorin ang pag-ipon ng buong taon.</string>
+    <string name="onb_step1">1 sa 3 · Tungkol sa iyo</string>
+    <string name="onb_name_title">Ano ang itatawag namin sa iyo?</string>
+    <string name="onb_name_body">Ginagamit lang ito para batiin ka. Mananatili ang lahat sa teleponong ito.</string>
+    <string name="onb_nice_to_meet_you">Ikinagagalak kitang makilala, %1$s.</string>
+    <string name="onb_can_skip">Puwede mo itong laktawan.</string>
+    <string name="onb_step2">2 sa 3 · Ang iyong mga aktibidad</string>
+    <string name="onb_types_title">Ano ang ginagawa mo?</string>
+    <string name="onb_types_body">Piliin ang lahat ng gusto mong itala. Puwede mo itong baguhin anumang oras sa Settings.</string>
+    <string name="onb_pick_one">Pumili ng kahit isa para magpatuloy.</string>
+    <string name="onb_add_type">Idagdag ang %1$s</string>
+    <string name="onb_counts_toward_streaks">Bilang sa streak</string>
+    <string name="onb_logged_not_counted">Nakatala, hindi bilang</string>
+    <string name="onb_step3">3 sa 3 · Ang iyong mga layunin</string>
+    <string name="onb_goals_title">Pumili ng bilis na kaya mong panatilihin</string>
+    <string name="onb_goals_body">Magsimula nang katamtaman. Mas mabuting maabot ang maliit na layunin kaysa hindi maabot ang malaki, at puwede mo itong taasan mamaya.</string>
+    <string name="onb_active_day_is">Ang aktibong araw ay</string>
+    <string name="onb_active_days_in">Aktibong araw sa %1$s</string>
+    <plurals name="onb_weekly_minutes">
+        <item quantity="one">Ibig sabihin, hindi bababa sa %1$s aktibong minuto bawat linggo.</item>
+        <item quantity="other">Ibig sabihin, hindi bababa sa %1$s aktibong minuto bawat linggo.</item>
+    </plurals>
+</resources>

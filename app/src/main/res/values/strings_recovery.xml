@@ -111,4 +111,7 @@
         <item quantity="one">Added %1$s night from Health Connect.</item>
         <item quantity="other">Added %1$s nights from Health Connect.</item>
     </plurals>
+    <string name="rec_readiness_eyebrow">READINESS</string>
+    <string name="rec_sleep_eyebrow">SLEEP</string>
+    <string name="rec_water_eyebrow">WATER</string>
 </resources>

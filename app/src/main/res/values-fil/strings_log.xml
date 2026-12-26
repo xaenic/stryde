@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_title">Magtala ng aktibidad</string>
+    <string name="log_edit_activity">I-edit ang aktibidad</string>
+    <string name="log_from_timer">Mula sa timer</string>
+    <string name="log_from_template">Mula sa template na “%1$s”</string>
+    <string name="log_when">Kailan</string>
+    <string name="log_duration">Tagal</string>
+    <string name="log_seconds_suffix">\u0020%1$s seg</string>
+    <string name="log_hours">Oras</string>
+    <string name="log_minutes">Minuto</string>
+    <string name="log_distance">Distansya (%1$s)</string>
+    <string name="log_place_hint">Lugar (trail, ruta, gym…)</string>
+    <string name="log_effort">Pagod%1$s</string>
+    <string name="log_mood_after">Pakiramdam pagkatapos</string>
+    <string name="log_notes">Notes</string>
+    <string name="log_tags">Mga tag</string>
+    <string name="log_photos">Mga larawan</string>
+    <string name="log_photo">Larawan</string>
+    <string name="log_remove_photo">Alisin ang larawan</string>
+    <string name="log_add_photos">Magdagdag ng larawan</string>
+    <string name="log_save_activity">I-save ang aktibidad</string>
+    <string name="log_save_changes">I-save ang mga pagbabago</string>
+    <string name="log_delete_this_activity">Burahin ang aktibidad na ito?</string>
+    <string name="log_delete_body">Aalisin ito sa iyong kasaysayan, streak at stats.</string>
+    <string name="log_timer_running">Timer %1$s</string>
+    <string name="log_start_timer">Simulan ang timer</string>
+    <string name="log_timer_running_hint">Buksan para i-pause o tapusin</string>
+    <string name="log_timer_hint">Orasan nang live; pagtapos, mapupunan ang form na ito</string>
+    <string name="log_remove_tag">Alisin ang %1$s</string>
+    <string name="log_tag_hint">Magdagdag ng tag (trail, ulan, kasama ang barkada…)</string>
+    <string name="log_add_tag">Magdagdag ng tag</string>
+    <string name="timer_timer">Timer</string>
+    <string name="timer_ready">HANDA KAPAG HANDA KA NA</string>
+    <string name="timer_goal_reached">Naabot ang layunin para sa aktibong araw</string>
+    <string name="timer_goal_hint">%1$s min para maging aktibong araw</string>
+    <string name="timer_note">Tuloy-tuloy ito kahit umalis ka sa app. Tapusin para maitala ito kasama ang petsa, oras ng simula at tagal ngayong araw.</string>
+    <string name="timer_finish">Tapusin</string>
+    <string name="timer_discard_this_timer">Itapon ang timer na ito?</string>
+    <string name="timer_wont_be_logged">Hindi maitatala ang %1$s.</string>
+    <string name="timer_keep_going">Ituloy</string>
+    <string name="timer_timer_paused">Naka-pause ang timer</string>
+    <string name="timer_timer_running">Tumatakbo ang timer</string>
+    <string name="timer_open_timer">Buksan ang timer</string>
+</resources>

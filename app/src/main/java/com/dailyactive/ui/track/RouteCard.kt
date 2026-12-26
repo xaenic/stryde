@@ -145,7 +145,7 @@ private fun SplitsAndElevation(points: List<TrackPoint>, miles: Boolean, session
                 Text(stringResource(R.string.track_splits), style = MaterialTheme.typography.titleLarge)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(distanceUnit(miles).uppercase(), style = Eyebrow)
-                    Text("PACE", style = Eyebrow)
+                    Text(stringResource(R.string.track_pace_eyebrow), style = Eyebrow)
                 }
                 splits.forEachIndexed { index, split ->
                     val best = fastest == index

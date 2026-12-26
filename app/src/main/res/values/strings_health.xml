@@ -99,4 +99,6 @@
         <item quantity="one">%1$s workout synced from Health Connect</item>
         <item quantity="other">%1$s workouts synced from Health Connect</item>
     </plurals>
+    <string name="health_read_eyebrow">READ</string>
+    <string name="health_write_eyebrow">WRITE</string>
 </resources>

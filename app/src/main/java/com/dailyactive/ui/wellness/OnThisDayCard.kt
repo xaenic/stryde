@@ -1,5 +1,6 @@
 package com.dailyactive.ui.wellness
 
+import com.dailyactive.ui.i18n.tr
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.compose.foundation.background
@@ -63,7 +64,7 @@ fun OnThisDayCard(memories: List<Memory<SessionWithPhotos>>, state: Overview, na
         memories.take(3).forEach { memory ->
             Spacer(Modifier.height(12.dp))
             Text(
-                "${memory.label.uppercase()} · ${memory.date.format(com.dailyactive.ui.i18n.localDate("d MMM yyyy"))}",
+                "${tr(memory.label).uppercase()} · ${memory.date.format(com.dailyactive.ui.i18n.localDate("d MMM yyyy"))}",
                 style = Eyebrow, color = DA.muted,
             )
             memory.items.take(3).forEach { item ->
