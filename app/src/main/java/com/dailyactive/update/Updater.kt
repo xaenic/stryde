@@ -1,5 +1,8 @@
 package com.dailyactive.update
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -120,12 +123,12 @@ object Updater {
             val sum = digest.digest().joinToString("") { "%02x".format(it) }
             if (!sum.equals(release.sha256, ignoreCase = true)) {
                 file.delete()
-                throw IllegalStateException("the download was damaged, try again")
+                throw IllegalStateException(appString(R.string.upd_damaged))
             }
             _state.value = State.Ready(release, file)
         } catch (e: Exception) {
             file.delete()
-            _state.value = State.Failed("Download failed: ${e.message}", release)
+            _state.value = State.Failed(appString(R.string.upd_failed, e.message), release)
         }
     }
 

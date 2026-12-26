@@ -57,4 +57,8 @@
     <string name="update_ready">Version %1$s is ready to install.</string>
     <string name="update_auto_note">Updates are checked automatically.</string>
     <string name="update_check_now">Check now</string>
+    <string name="rem_notifications_why">Stryde uses notifications for the reminders you turn on here.</string>
+    <string name="rem_save_time">Save time</string>
+    <string name="upd_damaged">the download was damaged, try again</string>
+    <string name="upd_failed">Download failed: %1$s</string>
 </resources>

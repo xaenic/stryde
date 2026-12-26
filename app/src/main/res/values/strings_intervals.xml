@@ -61,7 +61,7 @@
     <string name="coach_work_round">Work · %1$s/%2$s</string>
     <string name="coach_rest_round">Rest · %1$s/%2$s</string>
     <string name="coach_saving_workout">Saving workout</string>
-    <string name="coach_paused_suffix"> · Paused</string>
+    <string name="coach_paused_suffix">\u0020· Paused</string>
     <string name="coach_target_pace">Target pace</string>
     <string name="coach_pace_body">Voice and vibration cues help you stay within 15 seconds of your target.</string>
     <string name="coach_minutes_per_mile">Minutes per mile</string>

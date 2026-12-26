@@ -1,5 +1,8 @@
 package com.dailyactive.platform.tracking
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
@@ -62,9 +65,9 @@ object Tracking {
         try {
             ContextCompat.startForegroundService(context, intent)
         } catch (_: SecurityException) {
-            reportError("Allow precise location to start tracking.")
+            reportError(appString(R.string.trk_allow_precise))
         } catch (_: IllegalStateException) {
-            reportError("Open Stryde to start tracking.")
+            reportError(appString(R.string.trk_open_to_start))
         }
     }
 

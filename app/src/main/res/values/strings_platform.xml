@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zepp_watches">Watches</string>
+    <string name="zepp_zepp_watch">Zepp watch</string>
+    <string name="zepp_watch_body">Amazfit Bip 6 and other Zepp OS watches with the Stryde mini-app</string>
+    <string name="zepp_pairing_code">PAIRING CODE</string>
+    <string name="zepp_step1">1. Install Stryde on your watch from the Zepp app.\n</string>
+    <string name="zepp_step2">2. In the Zepp app, open your watch → Stryde → Settings and enter this code.\n</string>
+    <string name="zepp_step3">3. Open Stryde on the watch. It syncs whenever Stryde is open on this phone.</string>
+    <string name="zepp_new_code">New code</string>
+    <string name="zepp_listening">Listening on this phone only (port %1$s)</string>
+    <string name="zepp_port_in_use">Port %1$s is in use by another app. Turn the switch off and on again</string>
+    <string name="zepp_starting">Starting…</string>
+    <string name="zepp_never_synced">No watch has synced yet.</string>
+    <string name="zepp_last_sync">Last sync %1$s%2$s</string>
+    <string name="trk_allow_precise">Allow precise location to start tracking.</string>
+    <string name="trk_check_location">Open Stryde and check precise location access to start tracking.</string>
+    <string name="trk_storage_failed">Couldn’t prepare storage for this GPS session.</string>
+    <string name="trk_location_unavailable">Location is unavailable. Check location access and try again.</string>
+    <string name="trk_save_failed">Couldn’t save the session. Hold Stop to try again.</string>
+    <string name="trk_points_waiting">Track points are waiting to be saved.</string>
+    <string name="trk_auto_paused">Auto-paused</string>
+    <string name="trk_looking_for_gps">Looking for GPS</string>
+    <string name="trk_tracking">Tracking</string>
+    <string name="trk_saved">%1$s saved</string>
+    <string name="trk_saved_body">Tap to add notes and photos.</string>
+    <string name="trk_open_to_start">Open Stryde to start tracking.</string>
+    <string name="rem_daily_reminder">Daily reminder</string>
+    <string name="rem_streak_at_risk">Streak at risk</string>
+    <string name="rem_daily_title">Make time to move today</string>
+    <string name="rem_daily_body">Open Stryde to log your activity.</string>
+    <string name="rem_streak_body">Your %1$s-day streak ends at midnight 🔥</string>
+    <string name="widget_min_today">%1$s min today</string>
+    <string name="widget_log">+ Log</string>
+    <string name="widget_weekly_a11y">Weekly goal: %1$s of %2$s active days</string>
+    <string name="widget_days_this_week">%1$s/%2$s days this week</string>
+    <string name="water_reminder_body">%1$s of %2$s so far. A glass now keeps you on track.</string>
+    <string name="water_reminder_title">Time for some water</string>
+    <string name="splash_tagline">MOVE EVERY DAY · 2027</string>
+    <plurals name="zepp_last_import">
+        <item quantity="one"> · last import: %1$s workout</item>
+        <item quantity="other"> · last import: %1$s workouts</item>
+    </plurals>
+</resources>

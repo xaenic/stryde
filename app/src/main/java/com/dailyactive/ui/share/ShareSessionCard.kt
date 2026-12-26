@@ -1,5 +1,7 @@
 package com.dailyactive.ui.share
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -50,7 +52,7 @@ import kotlinx.coroutines.withContext
 suspend fun shareSessionCard(context: Context, sessionId: Long) {
     val graph = (context.applicationContext as DailyActiveApp).graph
     val file = withContext(Dispatchers.IO) {
-        val session = checkNotNull(graph.sessions.get(sessionId)?.session) { "Session unavailable" }
+        val session = checkNotNull(graph.sessions.get(sessionId)?.session) { appString(R.string.share_session_unavailable) }
         val types = graph.types.all.first().associateBy { it.id }
         val settings = graph.settings.settings.first()
         val minutes = activeMinutesByDay(graph.sessions.all.first().map { it.session }, types)
@@ -64,7 +66,7 @@ suspend fun shareSessionCard(context: Context, sessionId: Long) {
             image.recycle()
         }
     }
-    withContext(Dispatchers.Main) { shareFile(context, file, "image/png", "Share activity card") }
+    withContext(Dispatchers.Main) { shareFile(context, file, "image/png", appString(R.string.share_share_activity_card)) }
 }
 
 @Composable
@@ -82,13 +84,13 @@ fun ShareSessionButton(sessionId: Long) {
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
-                    Toast.makeText(context, "Couldn’t share this activity.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, appString(R.string.share_failed), Toast.LENGTH_SHORT).show()
                 } finally {
                     sharing = false
                 }
             }
         },
-    ) { Icon(Icons.Rounded.Share, "Share activity card") }
+    ) { Icon(Icons.Rounded.Share, stringResource(R.string.share_share_activity_card)) }
 }
 
 private fun renderCard(context: Context, session: Session, type: ActivityType?, streak: Int, miles: Boolean): Bitmap {
@@ -143,7 +145,7 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
 
     paint.color = DADark.volt.toArgb()
     canvas.drawRoundRect(padding, 1170f, 1006f, 1260f, 28f, 28f, paint)
-    canvas.cardText("🔥  $streak-day streak", 104f, 1191f, 870, 40f, display, DADark.voltInk)
+    canvas.cardText(appString(R.string.share_streak, streak), 104f, 1191f, 870, 40f, display, DADark.voltInk)
     return bitmap
 }
 

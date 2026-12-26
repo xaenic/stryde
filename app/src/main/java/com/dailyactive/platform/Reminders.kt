@@ -1,5 +1,7 @@
 package com.dailyactive.platform
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -41,8 +43,8 @@ private const val DAY = "day"
 private const val MINUTE = "minute"
 
 enum class ReminderKind(val channel: String, val label: String, val notificationId: Int) {
-    Daily("daily-reminder", "Daily reminder", 1),
-    Streak("streak-reminder", "Streak at risk", 2);
+    Daily("daily-reminder", appString(R.string.rem_daily_reminder), 1),
+    Streak("streak-reminder", appString(R.string.rem_streak_at_risk), 2);
 
     fun minute(settings: AppSettings): Int? = when (this) {
         Daily -> settings.dailyReminderMinute.takeIf { settings.dailyReminderEnabled }
@@ -107,7 +109,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val today = ZonedDateTime.now().toLocalDate()
         if (today.toEpochDay() == inputData.getLong(DAY, Long.MIN_VALUE) && canNotify(applicationContext)) {
             when (kind) {
-                ReminderKind.Daily -> post(kind, "Make time to move today", "Open Stryde to log your activity.")
+                ReminderKind.Daily -> post(kind, appString(R.string.rem_daily_title), appString(R.string.rem_daily_body))
                 ReminderKind.Streak -> {
                     val types = graph.types.all.first().associateBy { it.id }
                     val sessions = graph.sessions.all.first().map { it.session }
@@ -116,7 +118,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     if (streak > 0 && ZonedDateTime.now().toLocalDate() == today &&
                         kind.minute(graph.settings.settings.first()) == minute
                     ) {
-                        post(kind, "Streak at risk", "Your $streak-day streak ends at midnight 🔥")
+                        post(kind, appString(R.string.rem_streak_at_risk), appString(R.string.rem_streak_body, streak))
                     }
                 }
             }

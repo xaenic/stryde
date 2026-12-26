@@ -1,5 +1,8 @@
 package com.dailyactive.ui.splash
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
@@ -170,7 +173,7 @@ fun SplashOverlay(onDone: () -> Unit) {
                 }
                 val letterX = word.indices.map { whole.getBoundingBox(it).left - whole.size.width / 2f }
                 val tagline = measurer.measure(
-                    "MOVE EVERY DAY · 2027",
+                    appString(R.string.splash_tagline),
                     TextStyle(
                         fontFamily = DAFonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp,
                         letterSpacing = 2.4.sp, color = DADark.text2,

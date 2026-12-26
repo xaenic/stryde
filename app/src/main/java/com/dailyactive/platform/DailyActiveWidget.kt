@@ -1,5 +1,7 @@
 package com.dailyactive.platform
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -104,10 +106,10 @@ private fun WidgetContent(progress: WidgetProgress) {
     ) {
         Column(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
             Text("🔥 ${progress.streak}d", style = TextStyle(color = ColorProvider(p.text), fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            Text("${progress.todayMinutes} min today", style = TextStyle(color = ColorProvider(p.text2), fontSize = 11.sp), maxLines = 1)
+            Text(stringResource(R.string.widget_min_today, progress.todayMinutes), style = TextStyle(color = ColorProvider(p.text2), fontSize = 11.sp), maxLines = 1)
             Spacer(GlanceModifier.height(5.dp))
             Text(
-                "+ Log",
+                stringResource(R.string.widget_log),
                 modifier = GlanceModifier.background(p.volt).cornerRadius(12.dp)
                     .clickable(actionStartActivity(logIntent(context))).padding(horizontal = 9.dp, vertical = 4.dp),
                 style = TextStyle(color = ColorProvider(p.voltInk), fontSize = 12.sp, fontWeight = FontWeight.Bold),
@@ -117,11 +119,11 @@ private fun WidgetContent(progress: WidgetProgress) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Image(
                 ImageProvider(ring),
-                contentDescription = "Weekly goal: ${progress.weekDays} of ${progress.goalDays} active days",
+                contentDescription = stringResource(R.string.widget_weekly_a11y, progress.weekDays, progress.goalDays),
                 modifier = GlanceModifier.size(if (wide) 54.dp else 30.dp),
             )
             Text(
-                if (wide) "${progress.weekDays}/${progress.goalDays} days this week" else "${progress.weekDays}/${progress.goalDays}",
+                if (wide) stringResource(R.string.widget_days_this_week, progress.weekDays, progress.goalDays) else "${progress.weekDays}/${progress.goalDays}",
                 style = TextStyle(color = ColorProvider(p.text2), fontSize = 10.sp),
                 maxLines = 1,
             )

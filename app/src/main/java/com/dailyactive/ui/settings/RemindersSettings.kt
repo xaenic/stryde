@@ -1,5 +1,7 @@
 package com.dailyactive.ui.settings
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -80,7 +82,7 @@ fun RemindersSettings(settings: AppSettings) {
         context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
     }
 
-    Group("Reminders", Modifier.scaleUp("g-reminders")) {
+    Group(stringResource(R.string.rec_reminders), Modifier.scaleUp("g-reminders")) {
         ReminderRow(ReminderKind.Daily, settings.dailyReminderEnabled, settings.dailyReminderMinute) { kind, on ->
             if (!on || allowed) setEnabled(kind, on)
             else {
@@ -96,15 +98,15 @@ fun RemindersSettings(settings: AppSettings) {
             }
         }
         if (!allowed && (denied || settings.dailyReminderEnabled || settings.streakReminderEnabled)) {
-            TextButton(onClick = ::notificationSettings) { Text("Open notification settings") }
+            TextButton(onClick = ::notificationSettings) { Text(stringResource(R.string.rec_open_notification_settings)) }
         }
     }
 
     if (showRationale) {
         AlertDialog(
             onDismissRequest = { showRationale = false; pending = null },
-            title = { Text("Allow notifications?") },
-            text = { Text("Stryde uses notifications for the reminders you turn on here.") },
+            title = { Text(stringResource(R.string.rec_allow_notifications)) },
+            text = { Text(stringResource(R.string.rem_notifications_why)) },
             confirmButton = {
                 TextButton(onClick = {
                     showRationale = false
@@ -113,10 +115,10 @@ fun RemindersSettings(settings: AppSettings) {
                         pending = null
                         notificationSettings()
                     }
-                }) { Text("Continue") }
+                }) { Text(stringResource(R.string.action_continue)) }
             },
             dismissButton = {
-                TextButton(onClick = { showRationale = false; pending = null }) { Text("Not now") }
+                TextButton(onClick = { showRationale = false; pending = null }) { Text(stringResource(R.string.action_not_now)) }
             },
         )
     }
@@ -164,9 +166,9 @@ private fun ReminderRow(kind: ReminderKind, enabled: Boolean, minute: Int, onTog
                             }
                         }
                     }
-                }) { Text("Save time") }
+                }) { Text(stringResource(R.string.rem_save_time)) }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

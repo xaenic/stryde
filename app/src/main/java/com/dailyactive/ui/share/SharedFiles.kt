@@ -1,5 +1,8 @@
 package com.dailyactive.ui.share
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.app.Activity
 import android.content.ClipData
 import android.content.Context
@@ -42,5 +45,5 @@ suspend fun shareSessionsCsv(context: Context) {
         val types = graph.types.all.first().associateBy { it.id }
         sharedFile(context, "stryde-sessions.csv").apply { writeText(sessionsCsv(sessions, types)) }
     }
-    withContext(Dispatchers.Main) { shareFile(context, file, "text/csv", "Share sessions") }
+    withContext(Dispatchers.Main) { shareFile(context, file, "text/csv", appString(R.string.share_share_sessions)) }
 }

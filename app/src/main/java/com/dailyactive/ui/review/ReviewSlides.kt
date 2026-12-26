@@ -1,5 +1,10 @@
 package com.dailyactive.ui.review
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
+import com.dailyactive.ui.i18n.appPlural
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +103,7 @@ fun SlideFrame(slide: ReviewSlide, time: SlideTime, year: Int) {
             Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(DA.volt))
             Spacer(Modifier.width(8.dp))
             Text("STRYDE", style = Eyebrow.copy(color = DA.text, fontFamily = DAFonts.display))
-            Text("  ·  $year in review", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+            Text(stringResource(R.string.review_year_suffix, year), style = MaterialTheme.typography.labelMedium, color = DA.muted)
         }
     }
 }
@@ -175,12 +180,12 @@ private fun emptySlide(year: Int, nav: Nav) = ReviewSlide("empty", DA.muted, sha
         WaitingRing(t, Modifier.fillMaxSize())
     }
     Spacer(Modifier.height(24.dp))
-    SlideEyebrow("$year in review", t, DA.text2)
-    Headline("Not enough data yet", t)
+    SlideEyebrow(stringResource(R.string.review_year_in_review_title, year), t, DA.text2)
+    Headline(stringResource(R.string.review_not_enough_data), t)
     val past = LocalDate.now().year > year
     Body(
-        if (past) "Nothing was logged in $year, so there's no story to tell. Your next year can be different."
-        else "Log a few sessions in $year and Stryde will turn them into your story: streaks, records, places and more.",
+        if (past) stringResource(R.string.review_nothing_logged, year)
+        else stringResource(R.string.review_log_a_few, year),
         t, 260,
     )
     Spacer(Modifier.height(20.dp))
@@ -188,7 +193,7 @@ private fun emptySlide(year: Int, nav: Nav) = ReviewSlide("empty", DA.muted, sha
         onClick = { nav.back(); nav.logSession() },
         colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
         modifier = Modifier.rise(t.at(400, 600)),
-    ) { Text("Log an activity") }
+    ) { Text(stringResource(R.string.review_log_an_activity)) }
     Spacer(Modifier.weight(0.7f))
 }
 
@@ -209,33 +214,33 @@ private fun introSlide(r: YearReview, name: String) = ReviewSlide("intro", DA.vo
         }
     }
     Spacer(Modifier.weight(0.15f))
-    SlideEyebrow("Your year in review", t)
+    SlideEyebrow(stringResource(R.string.review_your_year_in_review_2), t)
     val who = name.takeIf { it.isNotBlank() }?.let { "$it, " } ?: ""
-    Headline(if (r.depth == ReviewDepth.Sparse) "${who}your story is just getting started." else "${who}here's how you moved in ${r.year}.", t, 700)
+    Headline(if (r.depth == ReviewDepth.Sparse) stringResource(R.string.review_hello_sparse, who) else stringResource(R.string.review_hello, who, r.year), t, 700)
     Body(
-        if (r.depth == ReviewDepth.Sparse) "${r.sessionCount} ${if (r.sessionCount == 1) "session" else "sessions"} so far. Every story starts somewhere."
-        else "${r.sessionCount.grouped()} sessions. Tap to see the highlights.",
+        if (r.depth == ReviewDepth.Sparse) pluralStringResource(R.plurals.review_sessions_so_far, r.sessionCount, r.sessionCount)
+        else pluralStringResource(R.plurals.review_sessions_tap, r.sessionCount, r.sessionCount.grouped()),
         t, 900,
     )
     Spacer(Modifier.weight(0.2f))
 }
 
 private fun daysSlide(r: YearReview) = ReviewSlide("days", DA.volt) { t ->
-    SlideEyebrow("Time well spent", t)
+    SlideEyebrow(stringResource(R.string.review_time_well_spent), t)
     val count = t.at(200, 1600)
-    BigNumber((r.activeDays * count).roundToInt().grouped(), if (r.activeDays == 1) "active day" else "active days", t, 100, DA.volt)
+    BigNumber((r.activeDays * count).roundToInt().grouped(), pluralStringResource(R.plurals.review_active_days_label, r.activeDays), t, 100, DA.volt)
     Spacer(Modifier.height(14.dp))
-    BigNumber(hoursText(r.activeHours * t.at(500, 1600)), if (r.activeHours in 0.95..1.05) "hour on the move" else "hours on the move", t, 400)
+    BigNumber(hoursText(r.activeHours * t.at(500, 1600)), pluralStringResource(R.plurals.review_hours_label, if (r.activeHours in 0.95..1.05) 1 else 2), t, 400)
     Spacer(Modifier.weight(1f))
     YearDots(r.year, r.activeDates, t, Modifier.fillMaxWidth().aspectRatio(53f / 7f))
     Spacer(Modifier.height(10.dp))
-    Body("Every dot is a day of ${r.year}. The bright ones are the days you showed up.", t, 2200)
+    Body(stringResource(R.string.review_dots_body, r.year), t, 2200)
 }
 
 private fun topActivitySlide(r: YearReview, type: ActivityType?) = ReviewSlide("top", type?.tint ?: DA.volt) { t ->
     val top = r.topActivity!!
     val tint = type?.tint ?: DA.volt
-    SlideEyebrow("Your top activity", t, tint)
+    SlideEyebrow(stringResource(R.string.review_your_top_activity), t, tint)
     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
         ShareRing(top.share, tint, t, Modifier.fillMaxWidth().aspectRatio(1f))
         val pop = t.at(150, 800, overshoot(1.8f))
@@ -246,25 +251,25 @@ private fun topActivitySlide(r: YearReview, type: ActivityType?) = ReviewSlide("
     }
     Headline(type?.name ?: top.typeId, t, 500)
     Body("${top.sessions.grouped()} ${if (top.sessions == 1) "session" else "sessions"} · ${formatDuration(top.seconds)}", t, 700, DA.text)
-    Body("${(top.share * 100 * t.at(300, 1400)).roundToInt()}% of all the time you logged.", t, 900)
+    Body(stringResource(R.string.review_top_share, (top.share * 100 * t.at(300, 1400)).roundToInt()), t, 900)
 }
 
 private fun streakSlide(r: YearReview) = ReviewSlide("streak", DA.sunrise) { t ->
     val run = r.longestStreak!!
-    SlideEyebrow("Longest streak", t, DA.sunrise)
+    SlideEyebrow(stringResource(R.string.stats_longest_streak), t, DA.sunrise)
     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
         Flame(t, Modifier.fillMaxWidth(0.85f).aspectRatio(0.9f))
     }
-    BigNumber((run.days * t.at(300, 1500)).roundToInt().coerceAtLeast(1).grouped(), "days in a row", t, 300, DA.sunrise)
-    Body("${run.start.format(dayMonth)} – ${run.end.format(dayMonth)}. Nothing could stop you.", t, 900)
+    BigNumber((run.days * t.at(300, 1500)).roundToInt().coerceAtLeast(1).grouped(), pluralStringResource(R.plurals.review_days_in_a_row, run.days), t, 300, DA.sunrise)
+    Body(stringResource(R.string.review_streak_range, run.start.format(dayMonth), run.end.format(dayMonth)), t, 900)
 }
 
 private fun distanceSlide(r: YearReview, miles: Boolean) = ReviewSlide("distance", DA.sky) { t ->
-    SlideEyebrow("Distance", t, DA.sky)
+    SlideEyebrow(stringResource(R.string.home_distance), t, DA.sky)
     val value = fromMeters(r.activeMeters, miles) * t.at(300, 2000)
     BigNumber(
         if (value < 10) String.format(Locale.getDefault(), "%.1f", value) else value.roundToInt().grouped(),
-        "${distanceUnit(miles)} under your own power", t, 100, DA.sky,
+        stringResource(R.string.review_distance_label, distanceUnit(miles)), t, 100, DA.sky,
     )
     Box(Modifier.fillMaxWidth().weight(1f).padding(vertical = 12.dp)) {
         RouteLine(t, DA.sky, Modifier.fillMaxSize())
@@ -278,21 +283,21 @@ private fun distanceSlide(r: YearReview, miles: Boolean) = ReviewSlide("distance
         val verb = travelVerb(r.distanceTypeId)
         val mark = c.landmark
         val line = when {
-            c.times < 1 -> "That's ${(c.times * 100).roundToInt()}% of ${mark.label}. A great start."
-            mark.from != null && c.times < 1.5 -> "That's like you $verb from ${mark.from} to ${mark.to}."
-            mark.from != null -> "That's like you $verb from ${mark.from} to ${mark.to}, ${String.format(Locale.getDefault(), "%.1f", c.times)} times over."
-            else -> "That's ${String.format(Locale.getDefault(), "%.1f", c.times)}× ${mark.label}."
+            c.times < 1 -> stringResource(R.string.review_landmark_partial, (c.times * 100).roundToInt(), mark.label)
+            mark.from != null && c.times < 1.5 -> stringResource(R.string.review_landmark_trip, verb, mark.from, mark.to.orEmpty())
+            mark.from != null -> stringResource(R.string.review_landmark_trip_times, verb, mark.from, mark.to.orEmpty(), String.format(Locale.getDefault(), "%.1f", c.times))
+            else -> stringResource(R.string.review_landmark_times, String.format(Locale.getDefault(), "%.1f", c.times), mark.label)
         }
         Headline(line, t, 2000)
     }
-    if (r.rideMeters > 0) Body("Plus ${formatDistance(r.rideMeters, miles)} on two wheels.", t, 2400)
+    if (r.rideMeters > 0) Body(stringResource(R.string.review_ride_extra, formatDistance(r.rideMeters, miles)), t, 2400)
 }
 
 private fun monthsSlide(r: YearReview) = ReviewSlide("months", DA.volt) { t ->
     val best = r.busiestMonth!!
-    SlideEyebrow("Busiest month", t)
-    Headline("${monthName(best.month)} was your month.", t)
-    Body("${formatDuration(best.seconds)} across ${best.sessions} ${if (best.sessions == 1) "session" else "sessions"}.", t, 300)
+    SlideEyebrow(stringResource(R.string.review_busiest_month), t)
+    Headline(stringResource(R.string.review_month_was_yours, monthName(best.month)), t)
+    Body(pluralStringResource(R.plurals.review_month_sessions, best.sessions, formatDuration(best.seconds), best.sessions), t, 300)
     Spacer(Modifier.height(18.dp))
     MonthRace(
         r.months.map { it.seconds.toFloat() },
@@ -304,13 +309,13 @@ private fun monthsSlide(r: YearReview) = ReviewSlide("months", DA.volt) { t ->
 private fun timeSlide(r: YearReview) = ReviewSlide("time", if (r.favouriteTime == TimeOfDay.Night) DA.sky else DA.sunrise) { t ->
     val time = r.favouriteTime!!
     val tint = if (time == TimeOfDay.Night) DA.sky else DA.sunrise
-    SlideEyebrow("Favourite time of day", t, tint)
+    SlideEyebrow(stringResource(R.string.review_favourite_time_of_day), t, tint)
     Headline(
         when (time) {
-            TimeOfDay.Morning -> "A morning person, through and through."
-            TimeOfDay.Afternoon -> "Afternoons were yours."
-            TimeOfDay.Evening -> "You came alive in the evening."
-            TimeOfDay.Night -> "A creature of the night."
+            TimeOfDay.Morning -> stringResource(R.string.review_morning)
+            TimeOfDay.Afternoon -> stringResource(R.string.review_afternoon)
+            TimeOfDay.Evening -> stringResource(R.string.review_evening)
+            TimeOfDay.Night -> stringResource(R.string.review_night)
         },
         t,
     )
@@ -319,7 +324,7 @@ private fun timeSlide(r: YearReview) = ReviewSlide("time", if (r.favouriteTime =
     }
     r.favouriteHour?.let { h ->
         val sessions = r.hourCounts[h]
-        Body("Most often you started around $h:00 ($sessions ${if (sessions == 1) "session" else "sessions"}).", t, 1600)
+        Body(pluralStringResource(R.plurals.review_favourite_hour, sessions, "$h:00", sessions), t, 1600)
     }
 }
 
@@ -327,8 +332,8 @@ private fun recordsSlide(r: YearReview, types: Map<String, ActivityType>, miles:
     Box(Modifier.fillMaxWidth().weight(1f)) {
         Sparkles(DA.sunrise, t, Modifier.fillMaxSize())
         Column {
-            SlideEyebrow("Personal records", t, DA.sunrise)
-            Headline("Your bests of ${r.year}", t)
+            SlideEyebrow(stringResource(R.string.stats_personal_records), t, DA.sunrise)
+            Headline(stringResource(R.string.review_bests_of, r.year), t)
             Spacer(Modifier.height(16.dp))
             r.records.forEachIndexed { i, record ->
                 RecordRow(record, types[record.typeId ?: ""], miles, Modifier.padding(bottom = 10.dp).rise(t.at(350 + i * 170, 550)))
@@ -340,15 +345,15 @@ private fun recordsSlide(r: YearReview, types: Map<String, ActivityType>, miles:
 @Composable
 private fun RecordRow(record: ReviewRecord, type: ActivityType?, miles: Boolean, modifier: Modifier) {
     val (icon, title, value) = when (record.kind) {
-        RecordKind.LongestSession -> Triple(Icons.Rounded.Timer, "Longest session", formatDuration(record.value.toInt()))
-        RecordKind.Farthest -> Triple(Icons.Rounded.Route, "Farthest", formatDistance(record.value, miles))
+        RecordKind.LongestSession -> Triple(Icons.Rounded.Timer, stringResource(R.string.stats_longest_session), formatDuration(record.value.toInt()))
+        RecordKind.Farthest -> Triple(Icons.Rounded.Route, stringResource(R.string.review_farthest), formatDistance(record.value, miles))
         RecordKind.BiggestClimb -> Triple(
-            Icons.Rounded.Terrain, "Biggest climb",
-            if (miles) "${(record.value * 3.28084).roundToInt().grouped()} ft" else "${record.value.roundToInt().grouped()} m",
+            Icons.Rounded.Terrain, stringResource(R.string.review_biggest_climb),
+            if (miles) stringResource(R.string.review_feet, (record.value * 3.28084).roundToInt().grouped()) else "${record.value.roundToInt().grouped()} m",
         )
-        RecordKind.BiggestDay -> Triple(Icons.Rounded.Bolt, "Biggest day", formatDuration(record.value.toInt()))
+        RecordKind.BiggestDay -> Triple(Icons.Rounded.Bolt, stringResource(R.string.review_biggest_day), formatDuration(record.value.toInt()))
         RecordKind.EarliestStart -> Triple(
-            Icons.Rounded.WbTwilight, "Earliest start",
+            Icons.Rounded.WbTwilight, stringResource(R.string.review_earliest_start),
             String.format(Locale.getDefault(), "%d:%02d", record.value.toInt() / 60, record.value.toInt() % 60),
         )
     }
@@ -373,8 +378,8 @@ private fun badgesSlide(r: YearReview) = ReviewSlide("badges", lerp(DA.volt, DA.
     val earned = r.badgeIds.mapNotNull { all[it] }.sortedByDescending { it.tier.ordinal }
     val shown = earned.take(6)
     val tint = lerp(DA.volt, DA.sunrise, 0.45f)
-    SlideEyebrow("Badges", t, tint)
-    BigNumber((earned.size * t.at(200, 1000)).roundToInt().grouped(), if (earned.size == 1) "badge earned in ${r.year}" else "badges earned in ${r.year}", t, 100, tint)
+    SlideEyebrow(stringResource(R.string.review_badges), t, tint)
+    BigNumber((earned.size * t.at(200, 1000)).roundToInt().grouped(), pluralStringResource(R.plurals.review_badges_earned, earned.size, r.year), t, 100, tint)
     Spacer(Modifier.weight(0.3f))
     shown.chunked(3).forEachIndexed { row, badges ->
         Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -393,12 +398,12 @@ private fun badgesSlide(r: YearReview) = ReviewSlide("badges", lerp(DA.volt, DA.
         }
     }
     Spacer(Modifier.weight(0.7f))
-    if (earned.size > shown.size) Body("…and ${earned.size - shown.size} more.", t, 1600)
+    if (earned.size > shown.size) Body(stringResource(R.string.review_and_more, earned.size - shown.size), t, 1600)
 }
 
 private fun placesSlide(r: YearReview) = ReviewSlide("places", DA.good) { t ->
-    SlideEyebrow("Top places", t, DA.good)
-    Headline(if (r.places.size == 1) "Your spot" else "Where you went", t)
+    SlideEyebrow(stringResource(R.string.review_top_places), t, DA.good)
+    Headline(if (r.places.size == 1) stringResource(R.string.review_your_spot) else stringResource(R.string.review_where_you_went), t)
     Box(Modifier.fillMaxWidth().weight(1f)) {
         PlacesMap(r.places.size, r.places.map { it.name }, DA.good, t, Modifier.fillMaxSize())
     }
@@ -419,8 +424,8 @@ private val PolaroidSlots = listOf(
 
 private fun photosSlide(r: YearReview) = ReviewSlide("photos", DA.sky) { t ->
     val context = LocalContext.current
-    SlideEyebrow("${r.year} in pictures", t, DA.sky)
-    Headline("Moments worth keeping", t)
+    SlideEyebrow(stringResource(R.string.review_in_pictures, r.year), t, DA.sky)
+    Headline(stringResource(R.string.review_moments), t)
     Spacer(Modifier.height(12.dp))
     val photos = r.photos.take(PolaroidSlots.size)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
@@ -446,7 +451,7 @@ private fun photosSlide(r: YearReview) = ReviewSlide("photos", DA.sky) { t ->
                 AsyncImage(
                     // Software bitmaps, so a shared capture of the slide can include them.
                     ImageRequest.Builder(context).data(File(path)).allowHardware(false).size(600).build(),
-                    contentDescription = "Session photo",
+                    contentDescription = stringResource(R.string.review_session_photo),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxWidth().aspectRatio(1f).background(DA.surface2),
                 )
@@ -456,7 +461,7 @@ private fun photosSlide(r: YearReview) = ReviewSlide("photos", DA.sky) { t ->
 }
 
 private fun personaSlide(r: YearReview) = ReviewSlide("persona", DA.volt) { t ->
-    SlideEyebrow("Your ${r.year} in one word", t)
+    SlideEyebrow(stringResource(R.string.review_one_word, r.year), t)
     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
         Sparkles(DA.volt, t, Modifier.fillMaxSize(), count = 22)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -484,31 +489,31 @@ private fun personaSlide(r: YearReview) = ReviewSlide("persona", DA.volt) { t ->
 
 /** One line on what earned the persona, from the same numbers it was chosen from. */
 private fun personaWhy(r: YearReview): String = when (r.persona.key) {
-    "early_bird" -> "Most of your sessions started before 7:00."
-    "night_owl", "night_rider" -> "So many of your sessions started after 20:00."
-    "unbreakable" -> "A ${r.longestStreak?.days ?: 0}-day streak says it all."
-    "metronome" -> "${r.activeDays} active days. That's a habit."
-    "explorer" -> "${r.typesUsed} different activities this year."
-    "rising_star", "fresh_start" -> "Keep logging and this word could change."
-    else -> "${r.activeDays} active days · ${formatDuration(r.totalSeconds)} logged."
+    "early_bird" -> appString(R.string.review_why_early)
+    "night_owl", "night_rider" -> appString(R.string.review_why_night)
+    "unbreakable" -> appString(R.string.review_why_streak, r.longestStreak?.days ?: 0)
+    "metronome" -> appPlural(R.plurals.review_why_metronome, r.activeDays, r.activeDays)
+    "explorer" -> appPlural(R.plurals.review_why_explorer, r.typesUsed, r.typesUsed)
+    "rising_star", "fresh_start" -> appString(R.string.review_why_rising)
+    else -> appPlural(R.plurals.review_why_default, r.activeDays, r.activeDays, formatDuration(r.totalSeconds))
 }
 
 private fun summarySlide(r: YearReview, types: Map<String, ActivityType>, miles: Boolean) = ReviewSlide("summary", DA.volt) { t ->
-    SlideEyebrow("My ${r.year} on Stryde", t)
+    SlideEyebrow(stringResource(R.string.review_my_year, r.year), t)
     Text(
         r.persona.title, style = MaterialTheme.typography.displaySmall, color = DA.volt,
         modifier = Modifier.rise(t.at(100, 600)),
     )
     Spacer(Modifier.height(16.dp))
     val tiles = buildList {
-        add(r.activeDays.grouped() to "active days")
-        add(hoursText(r.activeHours) to "hours moving")
-        add(r.sessionCount.grouped() to "sessions")
+        add(r.activeDays.grouped() to appPlural(R.plurals.review_active_days_label, r.activeDays))
+        add(hoursText(r.activeHours) to stringResource(R.string.review_hours_moving))
+        add(r.sessionCount.grouped() to appPlural(R.plurals.review_sessions_label, r.sessionCount))
         if (r.activeMeters > 0) add(formatDistance(r.activeMeters, miles) to "distance")
-        r.longestStreak?.let { add("${it.days}" to "day best streak") }
-        r.topActivity?.let { top -> add((types[top.typeId]?.name ?: top.typeId) to "top activity") }
-        if (r.badgeIds.isNotEmpty()) add("${r.badgeIds.size}" to "badges")
-        r.busiestMonth?.let { add(monthName(it.month) to "busiest month") }
+        r.longestStreak?.let { add("${it.days}" to appPlural(R.plurals.review_best_streak_label, it.days)) }
+        r.topActivity?.let { top -> add((types[top.typeId]?.name ?: top.typeId) to stringResource(R.string.review_top_activity)) }
+        if (r.badgeIds.isNotEmpty()) add("${r.badgeIds.size}" to appPlural(R.plurals.review_badges_label, r.badgeIds.size))
+        r.busiestMonth?.let { add(monthName(it.month) to stringResource(R.string.review_busiest_month_label)) }
     }.take(8)
     tiles.chunked(2).forEachIndexed { row, pair ->
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -537,6 +542,6 @@ private fun summarySlide(r: YearReview, types: Map<String, ActivityType>, miles:
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, DA.line, RoundedCornerShape(18.dp))
             .background(DA.volt.copy(alpha = 0.10f)).padding(14.dp).rise(t.at(1200, 600)),
     ) {
-        Text("Here's to an even more active ${r.year + 1}.", style = MaterialTheme.typography.titleMedium, color = DA.text)
+        Text(stringResource(R.string.review_closing, r.year + 1), style = MaterialTheme.typography.titleMedium, color = DA.text)
     }
 }

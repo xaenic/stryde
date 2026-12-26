@@ -26,4 +26,9 @@
     <string name="session_rename_template">Rename template</string>
     <string name="session_delete_template">Delete “%1$s”?</string>
     <string name="session_delete_template_body">Sessions you logged from it stay in your history.</string>
+    <string name="share_session_unavailable">Session unavailable</string>
+    <string name="share_share_activity_card">Share activity card</string>
+    <string name="share_failed">Couldn’t share this activity.</string>
+    <string name="share_streak">🔥 \u0020%1$s-day streak</string>
+    <string name="share_share_sessions">Share sessions</string>
 </resources>
