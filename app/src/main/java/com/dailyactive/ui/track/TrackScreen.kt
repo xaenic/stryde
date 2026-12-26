@@ -1,5 +1,8 @@
 package com.dailyactive.ui.track
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -94,7 +97,7 @@ import com.dailyactive.ui.map.trailGuide
 @Composable
 fun StartTrackingButton(nav: Nav, typeId: String? = null, inHeader: Boolean = false) {
     val live by Tracking.live.collectAsStateWithLifecycle()
-    val label = if (live != null) "View tracking" else "Start tracking"
+    val label = if (live != null) stringResource(R.string.track_view_tracking) else stringResource(R.string.track_start_tracking)
     val open = { nav.track(typeId) }
     if (inHeader) {
         TextButton(open) { Text(label) }
@@ -145,10 +148,10 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text(track?.name ?: "GPS tracking", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
+            Text(track?.name ?: stringResource(R.string.track_gps_tracking), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             if (track == null && trailId == null) {
-                TextButton({ nav.to(Routes.Trails) }) { Text("Trails") }
+                TextButton({ nav.to(Routes.Trails) }) { Text(stringResource(R.string.track_trails)) }
             }
         }
         LazyColumn(
@@ -161,7 +164,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                     Column(Modifier.slideUp("track-type")) {
                         Text("ACTIVITY", style = Eyebrow)
                         if (types.isEmpty()) {
-                            Text("Enable an activity that tracks distance to use GPS.", color = DA.text2)
+                            Text(stringResource(R.string.track_no_distance_types), color = DA.text2)
                         } else {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(types, key = { it.id }) { option ->
@@ -192,8 +195,8 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
             } else {
                 item("mode") {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(!showMap, { showMap = false }, { Text("Stats") }, Modifier.pop(!showMap))
-                        FilterChip(showMap, { showMap = true }, { Text("Live map") }, Modifier.pop(showMap))
+                        FilterChip(!showMap, { showMap = false }, { Text(stringResource(R.string.tab_stats)) }, Modifier.pop(!showMap))
+                        FilterChip(showMap, { showMap = true }, { Text(stringResource(R.string.track_live_map)) }, Modifier.pop(showMap))
                     }
                 }
                 if (showMap) item("live-map") { LiveRouteMap(track, guide, miles) }
@@ -211,7 +214,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                         Button(
                             { Tracking.togglePause(context) }, Modifier.weight(1f).height(58.dp),
                             enabled = !track.saving,
-                        ) { Text(if (track.paused || track.stats.autoPaused) "Resume" else "Pause") }
+                        ) { Text(if (track.paused || track.stats.autoPaused) stringResource(R.string.action_resume) else stringResource(R.string.action_pause)) }
                         HoldStopButton(Modifier.weight(1f), !track.saving) { Tracking.stop(context) }
                     }
                 }
@@ -229,8 +232,8 @@ private fun AutoPauseCard(checked: Boolean, enabled: Boolean, toggle: () -> Unit
     DACard(Modifier.fillMaxWidth().scaleUp("track-auto-pause")) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Auto-pause", style = MaterialTheme.typography.titleMedium)
-                Text("Pause after 10 seconds without movement.", style = MaterialTheme.typography.bodySmall, color = DA.text2)
+                Text(stringResource(R.string.track_auto_pause), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.track_auto_pause_body), style = MaterialTheme.typography.bodySmall, color = DA.text2)
             }
             Switch(checked, onCheckedChange = { toggle() }, enabled = enabled, modifier = Modifier.pop(checked))
         }
@@ -252,7 +255,7 @@ private fun ActivityDial(track: LiveTrack, miles: Boolean) {
     val state = when {
         track.saving -> "SAVING"
         track.paused -> "PAUSED"
-        stats.autoPaused -> "AUTO-PAUSED"
+        stats.autoPaused -> stringResource(R.string.track_auto_paused)
         else -> "RECORDING"
     }
     val tint = if (active) DA.volt else DA.sunrise
@@ -282,18 +285,18 @@ private fun GpsAccuracy(track: LiveTrack) {
     val speed = LocalSpeed.current
     val tint = if (accuracy != null && accuracy <= MAX_TRACK_ACCURACY_METERS) DA.good else DA.sunrise
     val strength = if (!track.paused && !track.saving && speed > 0f) {
-        val infinite = rememberInfiniteTransition(label = "GPS accuracy")
+        val infinite = rememberInfiniteTransition(label = stringResource(R.string.track_gps_accuracy))
         infinite.animateFloat(
             0.35f, 1f, infiniteRepeatable(tween(speed.ms(850).coerceAtLeast(1)), RepeatMode.Reverse),
-            label = "GPS pulse",
+            label = stringResource(R.string.track_gps_pulse),
         )
     } else null
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(9.dp).graphicsLayer { alpha = strength?.value ?: 1f }.background(tint, CircleShape))
         val label = when {
-            accuracy == null -> "Searching for GPS"
-            accuracy > MAX_TRACK_ACCURACY_METERS -> "Weak GPS · ±${accuracy.roundToInt()} m"
-            else -> "GPS accuracy · ±${accuracy.roundToInt()} m"
+            accuracy == null -> stringResource(R.string.track_searching_for_gps)
+            accuracy > MAX_TRACK_ACCURACY_METERS -> stringResource(R.string.track_weak_gps, accuracy.roundToInt())
+            else -> stringResource(R.string.track_gps_accuracy_value, accuracy.roundToInt())
         }
         Text(label, style = MaterialTheme.typography.labelMedium, color = DA.text2)
     }
@@ -306,12 +309,12 @@ private fun TrackTiles(track: LiveTrack, miles: Boolean) {
     val rate = if (ride) "speed" else "pace"
     Column(Modifier.fillMaxWidth().slideUp("track-stats"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(trackingRate(stats.currentSpeed, miles, ride), "Current $rate", Modifier.weight(1f), DA.sky)
-            StatTile(trackingRate(stats.averageSpeed, miles, ride), "Average $rate", Modifier.weight(1f), DA.volt)
+            StatTile(trackingRate(stats.currentSpeed, miles, ride), stringResource(R.string.track_current, rate), Modifier.weight(1f), DA.sky)
+            StatTile(trackingRate(stats.averageSpeed, miles, ride), stringResource(R.string.track_average, rate), Modifier.weight(1f), DA.volt)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(trackingClock((stats.movingSeconds * 1000).toLong()), "Moving time", Modifier.weight(1f))
-            StatTile(stats.elevationGain?.let { formatElevation(it, miles) } ?: "—", "Elevation gain", Modifier.weight(1f), DA.good)
+            StatTile(trackingClock((stats.movingSeconds * 1000).toLong()), stringResource(R.string.track_moving_time), Modifier.weight(1f))
+            StatTile(stats.elevationGain?.let { formatElevation(it, miles) } ?: "—", stringResource(R.string.track_elevation_gain), Modifier.weight(1f), DA.good)
         }
     }
 }
@@ -340,7 +343,7 @@ private fun HoldStopButton(modifier: Modifier, enabled: Boolean, stop: () -> Uni
     Button(
         onClick = {},
         modifier = modifier.height(58.dp).semantics {
-            if (enabled) customActions = listOf(CustomAccessibilityAction("Confirm stop") {
+            if (enabled) customActions = listOf(CustomAccessibilityAction(appString(R.string.track_confirm_stop)) {
                 confirm = true
                 true
             })
@@ -355,16 +358,16 @@ private fun HoldStopButton(modifier: Modifier, enabled: Boolean, stop: () -> Uni
                 drawArc(DA.muted, 0f, 360f, false, style = stroke)
                 drawArc(DA.bad, -90f, 360f * progress.value, false, style = stroke)
             }
-            Text(if (enabled) "Hold to stop" else "Saving")
+            Text(if (enabled) stringResource(R.string.track_hold_to_stop) else stringResource(R.string.track_saving))
         }
     }
     if (enabled && confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Stop tracking?") },
-            text = { Text("Your route and session will be saved.") },
-            confirmButton = { TextButton({ confirm = false; stop() }) { Text("Stop and save") } },
-            dismissButton = { TextButton({ confirm = false }) { Text("Keep tracking") } },
+            title = { Text(stringResource(R.string.track_stop_tracking)) },
+            text = { Text(stringResource(R.string.track_stop_body)) },
+            confirmButton = { TextButton({ confirm = false; stop() }) { Text(stringResource(R.string.track_stop_and_save)) } },
+            dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.track_keep_tracking)) } },
         )
     }
 }

@@ -1,5 +1,8 @@
 package com.dailyactive.ui.goals
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -61,7 +64,7 @@ fun weeklyPlan(): WeeklyPlan = gameState().plan
 @Composable
 fun BackTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+        IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
     }
 }
@@ -118,7 +121,7 @@ fun FreezeBank(banked: Int, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.width(4.dp))
         Text(
-            when (banked) { 0 -> "No freezes"; 1 -> "1 freeze"; else -> "$banked freezes" },
+            if (banked == 0) stringResource(R.string.goals_no_freezes) else pluralStringResource(R.plurals.goals_freezes, banked, banked),
             style = MaterialTheme.typography.labelSmall, color = if (banked > 0) IceBlue else DA.muted,
         )
     }

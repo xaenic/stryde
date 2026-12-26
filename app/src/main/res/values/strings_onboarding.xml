@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_get_started">Get started</string>
+    <string name="onb_start_moving">Start moving</string>
+    <string name="onb_welcome">WELCOME TO STRYDE</string>
+    <string name="onb_be_active_in">Be active in %1$s</string>
+    <string name="onb_welcome_body">Log your hikes, runs and rides, keep a streak going and watch the year add up.</string>
+    <string name="onb_step1">1 of 3 · About you</string>
+    <string name="onb_name_title">What should we call you?</string>
+    <string name="onb_name_body">It\'s only used to greet you. Everything stays on this phone.</string>
+    <string name="onb_nice_to_meet_you">Nice to meet you, %1$s.</string>
+    <string name="onb_nice_to_meet_you_2">You can skip this.</string>
+    <string name="onb_step2">2 of 3 · Your activities</string>
+    <string name="onb_types_title">What do you do?</string>
+    <string name="onb_types_body">Pick everything you want to log. You can change this any time in Settings.</string>
+    <string name="onb_pick_one">Pick at least one to continue.</string>
+    <string name="onb_add_type">Add %1$s</string>
+    <string name="onb_counts_toward_streaks">Counts toward streaks</string>
+    <string name="onb_logged_not_counted">Logged, not counted</string>
+    <string name="onb_step3">3 of 3 · Your goals</string>
+    <string name="onb_goals_title">Set a pace you\'ll keep</string>
+    <string name="onb_goals_body">Start modest. Hitting a small goal beats missing a big one, and you can raise it later.</string>
+    <string name="onb_active_day_is">An active day is</string>
+    <string name="onb_active_days_in">Active days in %1$s</string>
+    <plurals name="onb_weekly_minutes">
+        <item quantity="one">That\'s at least %1$s active minute a week.</item>
+        <item quantity="other">That\'s at least %1$s active minutes a week.</item>
+    </plurals>
+</resources>

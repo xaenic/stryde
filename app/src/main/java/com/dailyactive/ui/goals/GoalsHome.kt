@@ -1,5 +1,8 @@
 package com.dailyactive.ui.goals
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,12 +60,12 @@ fun LevelCard(modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(level.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Text("${level.xp} XP", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                    Text(stringResource(R.string.goals_xp, level.xp), style = MaterialTheme.typography.labelMedium, color = DA.muted)
                 }
                 Spacer(Modifier.height(6.dp))
                 ProgressBar(level.fraction, color = DA.volt)
                 Spacer(Modifier.height(4.dp))
-                Text("${level.toNext} XP to level ${level.level + 1}", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                Text(stringResource(R.string.goals_xp_to_level, level.toNext, level.level + 1), style = MaterialTheme.typography.labelSmall, color = DA.muted)
             }
         }
     }
@@ -89,17 +92,17 @@ fun PlanCard(state: Overview, nav: Nav, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("THIS WEEK'S PLAN", style = Eyebrow)
+                Text(stringResource(R.string.goals_this_weeks_plan), style = Eyebrow)
                 val line = when {
-                    plan.isEmpty -> "Plan your week"
-                    entry == null -> "Rest day 🌿"
-                    else -> "Planned today: " + (entry.typeId?.let { state.typesById[it]?.name } ?: "Any activity")
+                    plan.isEmpty -> stringResource(R.string.goals_plan_your_week)
+                    entry == null -> stringResource(R.string.goals_rest_day)
+                    else -> stringResource(R.string.goals_planned_today) + (entry.typeId?.let { state.typesById[it]?.name } ?: stringResource(R.string.goals_any_activity))
                 }
                 Text(line, style = MaterialTheme.typography.titleMedium, modifier = Modifier.pop(line))
                 val sub = when {
-                    plan.isEmpty -> "Pick your active days and per-activity goals."
-                    entry != null && state.todayActive -> "Done for today ✓"
-                    else -> "${plan.days.size} planned days a week"
+                    plan.isEmpty -> stringResource(R.string.goals_plan_empty)
+                    entry != null && state.todayActive -> stringResource(R.string.goals_done_for_today)
+                    else -> pluralStringResource(R.plurals.goals_planned_days, plan.days.size, plan.days.size)
                 }
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }

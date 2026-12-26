@@ -1,5 +1,7 @@
 package com.dailyactive.ui.calendar
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,7 +50,7 @@ internal fun DaySessionsSheet(
             style = MaterialTheme.typography.titleLarge,
         )
         if (sessions.isEmpty()) {
-            Text("No sessions logged.", Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 28.dp), color = DA.text2)
+            Text(stringResource(R.string.calendar_no_sessions_logged), Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 28.dp), color = DA.text2)
         } else {
             LazyColumn(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),

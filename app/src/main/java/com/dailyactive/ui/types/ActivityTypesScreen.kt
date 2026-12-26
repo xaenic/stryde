@@ -1,5 +1,7 @@
 package com.dailyactive.ui.types
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -50,25 +52,25 @@ fun ActivityTypesScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text("Activity types", style = MaterialTheme.typography.titleLarge)
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
+            Text(stringResource(R.string.types_activity_types), style = MaterialTheme.typography.titleLarge)
         }
         LazyColumn(
             Modifier.weight(1f),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item("custom-h") { SectionHeader("Your types", modifier = Modifier.slideUp("types-custom-h")) }
+            item("custom-h") { SectionHeader(stringResource(R.string.types_your_types), modifier = Modifier.slideUp("types-custom-h")) }
             if (custom.isEmpty()) {
                 item("custom-empty") {
                     Text(
-                        "Climbing, kayaking, padel… add anything you do. Pick an icon and colour, and whether it counts toward streaks.",
+                        stringResource(R.string.types_intro),
                         style = MaterialTheme.typography.bodyMedium, color = DA.text2, modifier = Modifier.slideUp("types-custom-empty"),
                     )
                 }
             }
             items(custom, key = { it.id }) { TypeRow(it, counts[it.id] ?: 0) { nav.editActivityType(it.id) } }
-            item("builtin-h") { SectionHeader("Built in", modifier = Modifier.padding(top = 10.dp).slideUp("types-builtin-h")) }
+            item("builtin-h") { SectionHeader(stringResource(R.string.types_built_in), modifier = Modifier.padding(top = 10.dp).slideUp("types-builtin-h")) }
             items(builtIns, key = { it.id }) { TypeRow(it, counts[it.id] ?: 0) { nav.editActivityType(it.id) } }
         }
         Button(
@@ -78,7 +80,7 @@ fun ActivityTypesScreen(nav: Nav) {
         ) {
             Icon(Icons.Rounded.Add, null)
             Spacer(Modifier.width(8.dp))
-            Text("New activity type", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.types_new_activity_type), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -93,13 +95,13 @@ private fun TypeRow(type: ActivityType, sessions: Int, onClick: () -> Unit) {
                 Text(type.name, style = MaterialTheme.typography.titleMedium)
                 val facts = listOfNotNull(
                     "$sessions ${if (sessions == 1) "session" else "sessions"}",
-                    if (!type.countsAsActive) "not counted" else null,
-                    if (!type.tracksDistance) "no distance" else null,
+                    if (!type.countsAsActive) stringResource(R.string.types_not_counted) else null,
+                    if (!type.tracksDistance) stringResource(R.string.types_no_distance) else null,
                     if (!type.enabled) "hidden" else null,
                 )
                 Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Edit ${type.name}", tint = DA.muted)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.types_edit, type.name), tint = DA.muted)
         }
     }
 }

@@ -117,7 +117,7 @@ private fun hoursText(hours: Double): String =
 private fun monthName(month: Int, style: JavaTextStyle = JavaTextStyle.FULL) =
     Month.of(month).getDisplayName(style, Locale.getDefault())
 
-private val dayMonth = DateTimeFormatter.ofPattern("d MMM")
+private val dayMonth: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("d MMM")
 
 @Composable
 private fun SlideEyebrow(text: String, t: SlideTime, color: Color = DA.volt) {

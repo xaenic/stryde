@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_recent">Recent</string>
+    <string name="home_good_morning">Good morning</string>
+    <string name="home_good_afternoon">Good afternoon</string>
+    <string name="home_good_evening">Good evening</string>
+    <string name="home_today_counts_nice_work">Today counts. Nice work.</string>
+    <string name="home_keep_streak_alive">Keep your %1$s-day streak alive today.</string>
+    <string name="home_one_session_starts_streak">One session today starts a streak.</string>
+    <string name="home_day_streak">day streak</string>
+    <plurals name="home_best_days">
+        <item quantity="one">Best %1$s day</item>
+        <item quantity="other">Best %1$s days</item>
+    </plurals>
+    <string name="home_this_week">This week</string>
+    <string name="home_min">%1$s / %2$s min</string>
+    <string name="home_streak_freeze">Streak freeze</string>
+    <string name="home_countdown">Countdown</string>
+    <plurals name="home_days_to_year">
+        <item quantity="one">%1$s day to %2$s</item>
+        <item quantity="other">%1$s days to %2$s</item>
+    </plurals>
+    <string name="home_warm_up_note">Warm up now. Everything you log counts toward your streak today; the %1$s goals start on 1 January.</string>
+    <string name="home_goal">%1$s goal</string>
+    <plurals name="home_of_active_days">
+        <item quantity="one">%1$s of %2$s active day</item>
+        <item quantity="other">%1$s of %2$s active days</item>
+    </plurals>
+    <string name="home_distance">Distance</string>
+    <string name="home_km_of_goal">%1$s / %2$s km</string>
+    <string name="home_quick_log">Quick log</string>
+    <string name="home_activity">Activity</string>
+    <plurals name="home_photos">
+        <item quantity="one">%1$s photo</item>
+        <item quantity="other">%1$s photos</item>
+    </plurals>
+</resources>

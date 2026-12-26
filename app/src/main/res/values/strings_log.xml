@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_title">Log activity</string>
+    <string name="log_title_2">Edit activity</string>
+    <string name="log_from_timer">From the timer</string>
+    <string name="log_from_template">From template “%1$s”</string>
+    <string name="log_when">When</string>
+    <string name="log_duration">Duration</string>
+    <string name="log_seconds_suffix">\u0020%1$s sec</string>
+    <string name="log_hours">Hours</string>
+    <string name="log_minutes">Minutes</string>
+    <string name="log_distance">Distance (%1$s)</string>
+    <string name="log_place_hint">Place (trail, route, gym…)</string>
+    <string name="log_effort">Effort%1$s</string>
+    <string name="log_mood_after">Mood after</string>
+    <string name="log_notes">Notes</string>
+    <string name="log_tags">Tags</string>
+    <string name="log_photos">Photos</string>
+    <string name="log_photo">Photo</string>
+    <string name="log_remove_photo">Remove photo</string>
+    <string name="log_add_photos">Add photos</string>
+    <string name="log_save_activity">Save activity</string>
+    <string name="log_save_changes">Save changes</string>
+    <string name="log_delete_this_activity">Delete this activity?</string>
+    <string name="log_delete_body">It will be removed from your history, streaks and stats.</string>
+    <string name="log_timer_running">Timer %1$s</string>
+    <string name="log_timer_running_2">Start timer</string>
+    <string name="log_timer_running_hint">Open it to pause or finish</string>
+    <string name="log_timer_hint">Time it live; finish fills in this form</string>
+    <string name="log_remove_tag">Remove %1$s</string>
+    <string name="log_tag_hint">Add a tag (trail, rain, with friends…)</string>
+    <string name="log_add_tag">Add tag</string>
+    <string name="timer_timer">Timer</string>
+    <string name="timer_ready">READY WHEN YOU ARE</string>
+    <string name="timer_goal_reached">Active-day goal reached</string>
+    <string name="timer_goal_hint">%1$s min makes an active day</string>
+    <string name="timer_note">Keeps running if you leave the app. Finish to log it with today\'s date, start time and duration.</string>
+    <string name="timer_finish">Finish</string>
+    <string name="timer_discard_this_timer">Discard this timer?</string>
+    <string name="timer_wont_be_logged">%1$s won\'t be logged.</string>
+    <string name="timer_keep_going">Keep going</string>
+    <string name="timer_timer_paused">Timer paused</string>
+    <string name="timer_timer_running">Timer running</string>
+    <string name="timer_open_timer">Open timer</string>
+</resources>

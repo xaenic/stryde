@@ -57,7 +57,7 @@ fun money(amount: Double): String = NumberFormat.getCurrencyInstance().format(am
 fun typed(value: Double?, decimals: Int = 2): String =
     value?.let { String.format(java.util.Locale.US, "%.${decimals}f", it).trimEnd('0').trimEnd('.') } ?: ""
 
-val dayFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy")
+val dayFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("d MMM yyyy")
 fun dayText(epochDay: Long): String = LocalDate.ofEpochDay(epochDay).format(dayFormat)
 
 fun vehicleIcon(kind: VehicleKind): ImageVector = when (kind) {

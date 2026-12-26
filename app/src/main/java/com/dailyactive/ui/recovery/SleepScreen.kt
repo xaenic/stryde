@@ -158,8 +158,8 @@ fun SleepScreen(nav: Nav) {
     }
 }
 
-private val NightFormat = DateTimeFormatter.ofPattern("EEE d MMM")
-private val ClockFormat = DateTimeFormatter.ofPattern("HH:mm")
+private val NightFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("EEE d MMM")
+private val ClockFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("HH:mm")
 
 @Composable
 private fun NightRow(entry: SleepEntry, modifier: Modifier, onEdit: () -> Unit, onDelete: () -> Unit) {

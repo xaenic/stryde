@@ -205,7 +205,7 @@ private fun History(data: HydrationData, modifier: Modifier) {
     }
 }
 
-private val TimeFormat = DateTimeFormatter.ofPattern("HH:mm")
+private val TimeFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("HH:mm")
 
 @Composable
 private fun DrinkRow(entry: WaterEntry, modifier: Modifier, onDelete: () -> Unit) {

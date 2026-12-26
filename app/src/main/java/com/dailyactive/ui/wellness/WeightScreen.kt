@@ -168,7 +168,7 @@ private fun Legend() {
     }
 }
 
-private val EntryFormat = DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm")
+private val EntryFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("EEE d MMM yyyy · HH:mm")
 
 @Composable
 private fun EntryRow(entry: WeightEntry, lb: Boolean, modifier: Modifier, onDelete: () -> Unit) {

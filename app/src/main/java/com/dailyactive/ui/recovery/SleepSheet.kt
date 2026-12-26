@@ -165,7 +165,7 @@ fun SleepSheet(onDismiss: () -> Unit, editing: SleepEntry? = null, lastBed: Loca
     }
 }
 
-private val DayFormat = DateTimeFormatter.ofPattern("EEE d")
+private val DayFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("EEE d")
 
 fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
     today -> "Today"

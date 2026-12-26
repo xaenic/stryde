@@ -37,7 +37,12 @@ object AppLanguage {
             manager.applicationLocales = if (clean.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(clean)
         } else {
             prefs(activity).edit().putString(KEY, clean).commit()
-            Locale.setDefault(localeFor(clean))
+            val locale = if (clean.isEmpty()) systemLocale() else localeFor(clean)
+            Locale.setDefault(locale)
+            // Text built outside composition reads the application's resources: switch them too.
+            val app = activity.applicationContext.resources
+            @Suppress("DEPRECATION")
+            app.updateConfiguration(Configuration(app.configuration).apply { setLocales(LocaleList(locale)) }, app.displayMetrics)
             activity.recreate()
         }
     }
@@ -52,6 +57,8 @@ object AppLanguage {
         val config = Configuration(base.resources.configuration).apply { setLocales(LocaleList(locale)) }
         return base.createConfigurationContext(config)
     }
+
+    private fun systemLocale(): Locale = android.content.res.Resources.getSystem().configuration.locales[0]
 
     private fun localeFor(tag: String): Locale = if (tag.isEmpty()) Locale.getDefault() else Locale.forLanguageTag(tag)
 

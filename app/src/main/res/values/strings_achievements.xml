@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="celebrate_badge_unlocked">Badge unlocked</string>
+    <string name="celebrate_tier_xp">%1$s · +%2$s XP</string>
+    <string name="celebrate_weekly_goal">Weekly goal</string>
+    <string name="celebrate_goal_reached">Goal reached!</string>
+    <plurals name="celebrate_week_days">
+        <item quantity="one">%1$s active day this week. Anything more is a bonus.</item>
+        <item quantity="other">%1$s active days this week. Anything more is a bonus.</item>
+    </plurals>
+    <string name="celebrate_streak">Streak</string>
+    <string name="celebrate_day_streak">%1$s-day streak</string>
+    <plurals name="celebrate_days_running">
+        <item quantity="one">You\'ve been active %1$s day running. Keep the fire going.</item>
+        <item quantity="other">You\'ve been active %1$s days running. Keep the fire going.</item>
+    </plurals>
+    <string name="celebrate_level_up">Level up</string>
+    <string name="celebrate_level">Level %1$s</string>
+    <string name="celebrate_level_title">You\'re now a %1$s. Every active minute counts.</string>
+    <string name="celebrate_tap_more">Tap to continue · %1$s more</string>
+    <string name="celebrate_tap_more_2">Tap to continue</string>
+    <string name="celebrate_next_more">Next (%1$s more)</string>
+    <string name="celebrate_next_more_2">Continue</string>
+    <plurals name="ach_of_badges">
+        <item quantity="one">%1$s of %2$s badge</item>
+        <item quantity="other">%1$s of %2$s badges</item>
+    </plurals>
+    <string name="ach_latest">Latest: %1$s · %2$s</string>
+    <string name="ach_card_empty">Log a session to earn your first badge.</string>
+    <string name="ach_achievements">Achievements</string>
+    <string name="ach_of_unlocked">%1$s of %2$s unlocked</string>
+    <string name="ach_level_bonus">Level %1$s · every badge adds bonus XP</string>
+    <string name="ach_unlocked">Unlocked %1$s</string>
+    <string name="ach_xp">+%1$s XP</string>
+    <string name="ach_not_yet">Not yet</string>
+    <string name="ach_not_unlocked_yet">Not unlocked yet</string>
+    <string name="ach_progress">%1$s of %2$s %3$s</string>
+    <string name="chal_challenges">Challenges</string>
+    <string name="chal_joined">Joined</string>
+    <string name="chal_active">%1$s active</string>
+    <string name="chal_no_challenges_yet">No challenges yet</string>
+    <string name="chal_empty_body">Join one below. Everything you\'ve already logged in its dates counts.</string>
+    <string name="chal_past">Past</string>
+    <string name="chal_completed">Completed</string>
+    <string name="chal_ended">Ended</string>
+    <string name="chal_starts_tomorrow">Starts tomorrow</string>
+    <plurals name="chal_starts_in_days">
+        <item quantity="one">Starts in %1$s day</item>
+        <item quantity="other">Starts in %1$s days</item>
+    </plurals>
+    <string name="chal_last_day">Last day</string>
+    <plurals name="chal_days_left">
+        <item quantity="one">%1$s day left</item>
+        <item quantity="other">%1$s days left</item>
+    </plurals>
+    <string name="chal_leave">Leave</string>
+    <string name="chal_join">Join</string>
+    <string name="chal_more_joined">\u0020· %1$s more joined</string>
+    <string name="chal_take_on_a_challenge">Take on a challenge</string>
+    <string name="chal_open_for">%1$s open for %2$s</string>
+</resources>

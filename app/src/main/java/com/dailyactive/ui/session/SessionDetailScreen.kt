@@ -1,5 +1,8 @@
 package com.dailyactive.ui.session
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import com.dailyactive.data.TrackPoint
 import com.dailyactive.ui.track.RouteCard
 import com.dailyactive.ui.trails.SaveTrailDialog
@@ -118,7 +121,7 @@ class SessionDetailViewModel(private val graph: AppGraph, private val id: Long) 
         val session = state.value.item?.session ?: return@launch
         val template = graph.templates.from(session, typeName).let { if (name.isNotBlank()) it.copy(name = name.trim()) else it }
         graph.templates.save(template)
-        SessionSnacks.message("Saved template “${template.name}”")
+        SessionSnacks.message(appString(R.string.session_saved_template, template.name))
     }
 }
 
@@ -145,7 +148,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
 
     Box(Modifier.fillMaxSize()) {
         if (item == null) {
-            if (state.loaded) EmptyState(Icons.Rounded.EventBusy, "Activity not found", "It may have been deleted.", Modifier.statusBarsPadding().padding(top = 80.dp))
+            if (state.loaded) EmptyState(Icons.Rounded.EventBusy, stringResource(R.string.session_not_found), stringResource(R.string.session_not_found_body), Modifier.statusBarsPadding().padding(top = 80.dp))
         } else {
             val s = item.session
             val type = overview.typesById[s.typeId]
@@ -164,7 +167,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                 if (item.photos.isNotEmpty()) {
                     item("photos") {
                         Column(Modifier.slideUp("detail-photos")) {
-                            SectionHeader("Photos", modifier = Modifier.padding(horizontal = 20.dp))
+                            SectionHeader(stringResource(R.string.log_photos), modifier = Modifier.padding(horizontal = 20.dp))
                             Spacer(Modifier.height(8.dp))
                             val paths = item.photos.sortedBy { it.sortOrder }.map { it.path }
                             LazyRow(
@@ -173,7 +176,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                             ) {
                                 itemsIndexed(paths, key = { _, p -> p }) { i, path ->
                                     AsyncImage(
-                                        File(path), "Photo ${i + 1}", contentScale = ContentScale.Crop,
+                                        File(path), stringResource(R.string.session_photo, i + 1), contentScale = ContentScale.Crop,
                                         modifier = Modifier.size(132.dp).slideIn("detail-photo-$path")
                                             .photoOrigin(viewer, path)
                                             .clip(RoundedCornerShape(18.dp)).background(DA.surface2)
@@ -187,7 +190,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                 item("extras") {
                     RouteCard(s.id, onFullScreen = { nav.to(com.dailyactive.ui.nav.Routes.FullRouteMap(s.id)) }) { points ->
                         if (points.any { it.segmentMeters > 0 }) {
-                            TextButton({ trailPoints = points }) { Text("Save trail") }
+                            TextButton({ trailPoints = points }) { Text(stringResource(R.string.session_save_trail)) }
                         }
                     }
                 }
@@ -198,11 +201,11 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                     Actions(
                         Modifier.navigationBarsPadding().padding(horizontal = 20.dp).scaleUp("detail-actions"),
                         onEdit = { nav.editSession(s.id) },
-                        onAgain = { vm.duplicate { newId -> SessionSnacks.message("Logged again for now"); nav.replaceSessionDetail(newId) } },
+                        onAgain = { vm.duplicate { newId -> SessionSnacks.message(appString(R.string.session_logged_again)); nav.replaceSessionDetail(newId) } },
                         onTemplate = { templateDialog = true },
                         onDelete = {
                             leaving = true
-                            SessionSnacks.delete(graph, s.id, type?.name ?: "Activity")
+                            SessionSnacks.delete(graph, s.id, type?.name ?: appString(R.string.home_activity))
                             nav.back()
                         },
                     )
@@ -211,9 +214,9 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
             trailPoints?.let { points -> SaveTrailDialog(s, points) { trailPoints = null } }
             if (templateDialog) {
                 TemplateNameDialog(
-                    initial = graph.templates.from(s, type?.name ?: "Activity").name,
+                    initial = graph.templates.from(s, type?.name ?: stringResource(R.string.home_activity)).name,
                     onDismiss = { templateDialog = false },
-                    onSave = { name -> templateDialog = false; vm.saveTemplate(name, type?.name ?: "Activity") },
+                    onSave = { name -> templateDialog = false; vm.saveTemplate(name, type?.name ?: appString(R.string.home_activity)) },
                 )
             }
         }
@@ -222,13 +225,13 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
             IconButton(
                 { if (!leaving) { leaving = true; nav.back() } },
                 colors = IconButtonDefaults.iconButtonColors(containerColor = DA.bg.copy(alpha = 0.45f)),
-            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
             Spacer(Modifier.weight(1f))
             if (item != null) ShareSessionButton(item.session.id)
             if (item != null) IconButton(
                 { nav.editSession(item.session.id) },
                 colors = IconButtonDefaults.iconButtonColors(containerColor = DA.bg.copy(alpha = 0.45f)),
-            ) { Icon(Icons.Rounded.Edit, "Edit") }
+            ) { Icon(Icons.Rounded.Edit, stringResource(R.string.action_edit)) }
         }
 
         PhotoViewer(viewer)
@@ -263,14 +266,14 @@ private fun Hero(item: SessionWithPhotos, type: ActivityType?, miles: Boolean) {
                 contentAlignment = Alignment.Center,
             ) { Icon(iconFor(type?.icon ?: "bolt"), type?.name, tint = tint, modifier = Modifier.size(52.dp)) }
             Spacer(Modifier.height(16.dp))
-            Text(start.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · HH:mm")).uppercase(), style = Eyebrow.copy(color = tint))
+            Text(start.format(com.dailyactive.ui.i18n.localDate("EEEE d MMMM yyyy · HH:mm")).uppercase(), style = Eyebrow.copy(color = tint))
             Spacer(Modifier.height(4.dp))
-            Text(type?.name ?: "Activity", style = MaterialTheme.typography.displaySmall)
+            Text(type?.name ?: stringResource(R.string.home_activity), style = MaterialTheme.typography.displaySmall)
             val line = listOfNotNull(formatDuration(s.durationSec), s.distanceM?.let { formatDistance(it, miles) })
             Text(line.joinToString(" · "), style = MaterialTheme.typography.titleMedium, color = DA.text2)
             if (type != null && !type.countsAsActive) {
                 Spacer(Modifier.height(6.dp))
-                Text("Logged, not counted toward streaks", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                Text(stringResource(R.string.settings_logged_not_counted_toward_streaks), style = MaterialTheme.typography.labelMedium, color = DA.muted)
             }
         }
     }
@@ -280,13 +283,13 @@ private fun Hero(item: SessionWithPhotos, type: ActivityType?, miles: Boolean) {
 private fun StatsGrid(item: SessionWithPhotos, miles: Boolean, tint: Color, modifier: Modifier) {
     val s = item.session
     val tiles = listOfNotNull(
-        Triple(formatDuration(s.durationSec), "Duration", DA.text),
-        s.distanceM?.let { Triple(formatDistance(it, miles), "Distance", tint) },
-        formatPace(s.durationSec, s.distanceM, miles)?.let { Triple(it, "Pace", DA.sky) },
-        s.effort?.let { Triple("$it/10", "Effort", DA.sunrise) },
-        s.mood?.let { Triple(MoodFaces.getOrElse(it - 1) { "🙂" }, "Mood", DA.text) },
-        s.calories?.let { Triple("$it kcal", "Calories", DA.ember) },
-        s.elevationGainM?.let { Triple(formatElevation(it, miles), "Elevation", DA.good) },
+        Triple(formatDuration(s.durationSec), stringResource(R.string.log_duration), DA.text),
+        s.distanceM?.let { Triple(formatDistance(it, miles), stringResource(R.string.home_distance), tint) },
+        formatPace(s.durationSec, s.distanceM, miles)?.let { Triple(it, stringResource(R.string.session_pace), DA.sky) },
+        s.effort?.let { Triple("$it/10", stringResource(R.string.session_effort), DA.sunrise) },
+        s.mood?.let { Triple(MoodFaces.getOrElse(it - 1) { "🙂" }, stringResource(R.string.session_mood), DA.text) },
+        s.calories?.let { Triple(stringResource(R.string.session_kcal, it), stringResource(R.string.session_kcal_2), DA.ember) },
+        s.elevationGainM?.let { Triple(formatElevation(it, miles), stringResource(R.string.session_elevation), DA.good) },
     )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(2).forEachIndexed { row, pair ->
@@ -339,16 +342,16 @@ fun TagPill(tag: String, modifier: Modifier = Modifier) {
 @Composable
 private fun Actions(modifier: Modifier, onEdit: () -> Unit, onAgain: () -> Unit, onTemplate: () -> Unit, onDelete: () -> Unit) {
     Column(modifier) {
-        SectionHeader("Actions")
+        SectionHeader(stringResource(R.string.session_actions))
         Spacer(Modifier.height(8.dp))
         TileRow {
-            ActionTile(Icons.Rounded.Replay, "Log again", DA.volt, Modifier.weight(1f), onAgain)
-            ActionTile(Icons.Rounded.Edit, "Edit", DA.sky, Modifier.weight(1f), onEdit)
+            ActionTile(Icons.Rounded.Replay, stringResource(R.string.session_log_again), DA.volt, Modifier.weight(1f), onAgain)
+            ActionTile(Icons.Rounded.Edit, stringResource(R.string.action_edit), DA.sky, Modifier.weight(1f), onEdit)
         }
         Spacer(Modifier.height(10.dp))
         TileRow {
-            ActionTile(Icons.Rounded.BookmarkAdd, "Save as template", DA.sunrise, Modifier.weight(1f), onTemplate)
-            ActionTile(Icons.Rounded.DeleteOutline, "Delete", DA.bad, Modifier.weight(1f), onDelete)
+            ActionTile(Icons.Rounded.BookmarkAdd, stringResource(R.string.session_save_as_template), DA.sunrise, Modifier.weight(1f), onTemplate)
+            ActionTile(Icons.Rounded.DeleteOutline, stringResource(R.string.action_delete), DA.bad, Modifier.weight(1f), onDelete)
         }
     }
 }
@@ -369,8 +372,8 @@ private fun ActionTile(icon: ImageVector, label: String, accent: Color, modifier
 @Composable
 fun TemplateNameDialog(
     initial: String,
-    title: String = "Save as template",
-    body: String? = "Type, duration, distance, place and tags are kept. Log it again in one tap from Today.",
+    title: String = stringResource(R.string.session_save_as_template),
+    body: String? = stringResource(R.string.session_template_note),
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
 ) {
@@ -384,10 +387,10 @@ fun TemplateNameDialog(
                     Text(body, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
                     Spacer(Modifier.height(12.dp))
                 }
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.session_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { TextButton({ onSave(name) }, enabled = name.isNotBlank()) { Text("Save", color = DA.volt) } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton({ onSave(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save), color = DA.volt) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

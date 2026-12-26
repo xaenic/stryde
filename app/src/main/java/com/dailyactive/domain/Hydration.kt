@@ -62,7 +62,7 @@ fun daysOnTarget(history: List<Pair<LocalDate, Int>>, goalFor: (LocalDate) -> In
 fun formatWater(ml: Int): String =
     if (ml >= 1_000) {
         val litres = ml / 1000.0
-        val text = String.format(java.util.Locale.US, if (ml % 100 == 0) "%.1f" else "%.2f", litres)
+        val text = String.format(java.util.Locale.getDefault(), if (ml % 100 == 0) "%.1f" else "%.2f", litres)
         "$text L"
     } else "$ml ml"
 

@@ -1,5 +1,9 @@
 package com.dailyactive.ui.stats
 
+import com.dailyactive.ui.i18n.appPlural
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,8 +38,8 @@ import kotlin.math.abs
 
 internal data class RecordCard(val key: String, val title: String, val value: String, val detail: String? = null)
 
-private val recordDate = DateTimeFormatter.ofPattern("MMM d")
-private val fullMonth = DateTimeFormatter.ofPattern("MMMM")
+private val recordDate: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("MMM d")
+private val fullMonth: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("MMMM")
 
 internal fun recordCards(records: StatsRecords, types: Map<String, ActivityType>, miles: Boolean): List<RecordCard> = buildList {
     val longest = records.longestSession
@@ -43,27 +47,27 @@ internal fun recordCards(records: StatsRecords, types: Map<String, ActivityType>
     val week = records.mostActiveWeek
     val month = records.mostActiveMonth
     val busiest = records.mostSessions
-    add(RecordCard("longest", "Longest session", longest?.let { formatDuration(it.durationSec) } ?: "—",
+    add(RecordCard("longest", appString(R.string.stats_longest_session), longest?.let { formatDuration(it.durationSec) } ?: "—",
         longest?.let { LocalDate.ofEpochDay(it.epochDay).format(recordDate) }))
-    add(RecordCard("farthest", "Farthest distance", farthest?.distanceM?.let { formatDistance(it, miles) } ?: "—",
+    add(RecordCard("farthest", appString(R.string.stats_farthest_distance), farthest?.distanceM?.let { formatDistance(it, miles) } ?: "—",
         farthest?.let { LocalDate.ofEpochDay(it.epochDay).format(recordDate) }))
     val paceTypes = (types.values.filter { it.tracksDistance && (it.enabled || it.id in records.fastestPace) }
         .map { it.id } + records.fastestPace.keys).distinct()
     paceTypes.forEach { id ->
         val session = records.fastestPace[id]
         add(RecordCard(
-            "pace-$id", "Fastest pace · ${types[id]?.name ?: id}",
+            "pace-$id", appString(R.string.stats_fastest_pace, types[id]?.name ?: id),
             session?.let { formatPace(it.durationSec, it.distanceM, miles) } ?: "—",
             session?.let { LocalDate.ofEpochDay(it.epochDay).format(recordDate) },
         ))
     }
-    add(RecordCard("week", "Most active week", week?.let { "${it.activeMinutes} min" } ?: "—",
-        week?.let { "Week of ${it.monday.format(recordDate)}" }))
-    add(RecordCard("month", "Most active month", month?.let { "${it.second} min" } ?: "—",
+    add(RecordCard("week", appString(R.string.stats_most_active_week), week?.let { appString(R.string.settings_minutes_value, it.activeMinutes) } ?: "—",
+        week?.let { appString(R.string.stats_week_of, it.monday.format(recordDate)) }))
+    add(RecordCard("month", appString(R.string.stats_most_active_month), month?.let { appString(R.string.settings_minutes_value, it.second) } ?: "—",
         month?.first?.format(fullMonth)))
-    add(RecordCard("streak", "Longest streak", if (records.longestStreak == 1) "1 day" else "${records.longestStreak} days"))
-    add(RecordCard("busiest", "Most sessions in a day",
-        busiest?.sessions?.size?.let { if (it == 1) "1 session" else "$it sessions" } ?: "—",
+    add(RecordCard("streak", appString(R.string.stats_longest_streak), appPlural(R.plurals.stats_streak_days, records.longestStreak, records.longestStreak)))
+    add(RecordCard("busiest", appString(R.string.stats_most_sessions_in_a_day),
+        busiest?.sessions?.size?.let { appPlural(R.plurals.stats_sessions_count, it, it) } ?: "—",
         busiest?.date?.format(recordDate)))
 }
 
@@ -105,14 +109,14 @@ internal fun MonthlySummaryCard(summary: StatsMonth, miles: Boolean) {
                 if (change != 0.0) {
                     Icon(
                         if (minutesIncreasing) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
-                        contentDescription = if (minutesIncreasing) "Increase" else "Decrease",
+                        contentDescription = if (minutesIncreasing) stringResource(R.string.stats_increase) else stringResource(R.string.stats_decrease),
                         modifier = Modifier.size(14.dp), tint = color,
                     )
                 }
                 val delta = when (change) {
-                    null -> "New activity time vs $previous"
-                    0.0 -> "Activity time unchanged vs $previous"
-                    else -> "${"%.0f".format(abs(change))}% activity time vs $previous"
+                    null -> stringResource(R.string.stats_new_activity_time_vs, previous)
+                    0.0 -> stringResource(R.string.stats_activity_time_unchanged_vs, previous)
+                    else -> stringResource(R.string.stats_activity_time_change, "%.0f".format(abs(change)), previous)
                 }
                 Text(delta, color = color, style = MaterialTheme.typography.labelSmall)
             }

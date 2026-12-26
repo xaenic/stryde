@@ -93,11 +93,11 @@ fun WeightChart(
             val v = lo + (hi - lo) * (0.15 + 0.35 * i)
             val gy = topPad + ((hi - v) / (hi - lo)).toFloat() * h
             drawLine(DA.line, Offset(0f, gy), Offset(w, gy), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f)))
-            val text = measurer.measure(String.format(Locale.US, "%.1f", v), labelStyle)
+            val text = measurer.measure(String.format(Locale.getDefault(), "%.1f", v), labelStyle)
             drawText(text, topLeft = Offset(w + 8.dp.toPx(), gy - text.size.height / 2f))
         }
         if (showAxis) {
-            val fmt = DateTimeFormatter.ofPattern("d MMM")
+            val fmt = com.dailyactive.ui.i18n.localDate("d MMM")
             val first = measurer.measure(LocalDate.ofEpochDay(startDay).format(fmt), labelStyle)
             val last = measurer.measure(LocalDate.ofEpochDay(endDay).format(fmt), labelStyle)
             drawText(first, topLeft = Offset(0f, size.height - first.size.height))

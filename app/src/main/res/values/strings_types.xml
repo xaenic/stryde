@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="types_activity_types">Activity types</string>
+    <string name="types_your_types">Your types</string>
+    <string name="types_intro">Climbing, kayaking, padel… add anything you do. Pick an icon and colour, and whether it counts toward streaks.</string>
+    <string name="types_built_in">Built in</string>
+    <string name="types_new_activity_type">New activity type</string>
+    <string name="types_not_counted">not counted</string>
+    <string name="types_no_distance">no distance</string>
+    <string name="types_edit">Edit %1$s</string>
+    <string name="types_edit_activity_type">Edit activity type</string>
+    <string name="types_delete_type">Delete type</string>
+    <string name="types_your_activity">Your activity</string>
+    <string name="types_built_in_type">Built-in type</string>
+    <string name="types_custom_type">Custom type</string>
+    <string name="types_selected">Selected</string>
+    <string name="types_counts_as_active">Counts as active</string>
+    <string name="types_counts_as_active_body">Makes a day active and counts toward streaks and goals</string>
+    <string name="types_tracks_distance">Tracks distance</string>
+    <string name="types_tracks_distance_body">Shows a distance field when logging</string>
+    <string name="types_built_in_note">Built-in types keep these settings; name, icon and colour are yours to change.</string>
+    <string name="types_add_type">Add type</string>
+    <string name="types_delete_named">Delete “%1$s”?</string>
+    <string name="types_unused">It isn\'t used by any session.</string>
+    <plurals name="types_delete_used">
+        <item quantity="one">%1$s logged session keeps its data but will show as “Activity”.</item>
+        <item quantity="other">%1$s logged sessions keep their data but will show as “Activity”.</item>
+    </plurals>
+</resources>

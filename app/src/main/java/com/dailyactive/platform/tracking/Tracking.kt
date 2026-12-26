@@ -90,5 +90,5 @@ internal fun trackingPace(speed: Double, miles: Boolean): String {
 
 internal fun trackingRate(speed: Double, miles: Boolean, rides: Boolean): String {
     if (!rides) return trackingPace(speed, miles)
-    return String.format(Locale.ROOT, "%.1f %s/h", fromMeters(speed * 3600, miles), distanceUnit(miles))
+    return String.format(Locale.getDefault(), "%.1f %s/h", fromMeters(speed * 3600, miles), distanceUnit(miles))
 }

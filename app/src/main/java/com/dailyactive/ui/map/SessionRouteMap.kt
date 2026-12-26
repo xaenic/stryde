@@ -1,5 +1,7 @@
 package com.dailyactive.ui.map
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,21 +49,21 @@ internal fun SessionMap(points: List<TrackPoint>, modifier: Modifier) {
 fun FullRouteMapScreen(nav: Nav, sessionId: Long) {
     val dao = appGraph().db.tracks()
     val points by remember(dao, sessionId) { dao.observe(sessionId) }.collectAsStateWithLifecycle(null)
-    MapPage(nav, "Route map") {
+    MapPage(nav, stringResource(R.string.map_route_map)) {
         val route = points
         when {
-            route == null -> MapMessage("Loading route…")
-            route.isEmpty() -> MapMessage("This session has no GPS route.")
+            route == null -> MapMessage(stringResource(R.string.map_loading_route))
+            route.isEmpty() -> MapMessage(stringResource(R.string.map_no_route))
             else -> {
                 SessionMap(route, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Start · End", color = DA.text2)
+                    Text(stringResource(R.string.track_start_end), color = DA.text2)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Slow", color = DA.sky)
-                        Text("Fast", color = DA.sunrise)
+                        Text(stringResource(R.string.track_slow), color = DA.sky)
+                        Text(stringResource(R.string.settings_fast), color = DA.sunrise)
                     }
                 }
             }
@@ -88,7 +90,7 @@ internal fun MapPage(
             Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp).slideUp(title),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             action()
         }

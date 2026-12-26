@@ -1,5 +1,8 @@
 package com.dailyactive.ui.settings
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,24 +40,24 @@ class DataSettingsViewModel(graph: AppGraph) : ViewModel() {
     private val operation = MutableStateFlow(DataOperation())
     val state = operation.asStateFlow()
 
-    fun export(context: Context, uri: Uri) = runOperation("Couldn’t export backup.") {
+    fun export(context: Context, uri: Uri) = runOperation(context.getString(R.string.data_couldnt_export_backup)) {
         backup.export(context, uri)
-        DataOperation(message = "Backup exported.")
+        DataOperation(message = context.getString(R.string.data_backup_exported))
     }
 
-    fun open(context: Context, uri: Uri) = runOperation("Couldn’t read this Stryde backup.") {
+    fun open(context: Context, uri: Uri) = runOperation(context.getString(R.string.data_couldnt_read_backup)) {
         DataOperation(backup = backup.read(context, uri))
     }
 
     fun restore(context: Context, mode: ImportMode) {
         val selected = operation.value.backup ?: return
-        runOperation("Couldn’t restore backup.", backupOnFailure = selected) {
+        runOperation(context.getString(R.string.data_couldnt_restore_backup), backupOnFailure = selected) {
             backup.restore(context, selected, mode)
-            DataOperation(message = "Backup restored.")
+            DataOperation(message = context.getString(R.string.data_backup_restored))
         }
     }
 
-    fun shareCsv(context: Context) = runOperation("Couldn’t share CSV.") {
+    fun shareCsv(context: Context) = runOperation(context.getString(R.string.data_couldnt_share_csv)) {
         shareSessionsCsv(context)
         DataOperation()
     }
@@ -90,35 +93,35 @@ fun DataSettings() {
         if (uri != null) vm.open(context.applicationContext, uri)
     }
 
-    Group("Data", Modifier.scaleUp("g-data")) {
+    Group(stringResource(R.string.data_data), Modifier.scaleUp("g-data")) {
         OutlinedButton(onClick = { export.launch("stryde-backup.json") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-            Text("Export backup")
+            Text(stringResource(R.string.data_export_backup))
         }
         OutlinedButton(onClick = { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-            Text("Import backup")
+            Text(stringResource(R.string.data_import_backup))
         }
         OutlinedButton(onClick = { vm.shareCsv(context) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-            Text("Share sessions as CSV")
+            Text(stringResource(R.string.data_share_sessions_as_csv))
         }
-        Text(state.message ?: if (state.busy) "Working…" else "JSON backups include sessions, activity types and settings. Photos aren’t included.",
+        Text(state.message ?: if (state.busy) stringResource(R.string.data_working) else stringResource(R.string.data_backup_note),
             style = MaterialTheme.typography.bodySmall)
     }
 
     state.backup?.let { backup ->
         AlertDialog(
             onDismissRequest = vm::dismissImport,
-            title = { Text("Import ${backup.sessions.size} sessions?") },
+            title = { Text(pluralStringResource(R.plurals.data_import_sessions, backup.sessions.size, backup.sessions.size)) },
             text = {
                 Text(
-                    "Merge keeps your settings and photos, adds activity types, and imports new or updated sessions. " +
-                        "Replace removes your current sessions and photos and restores the backup’s activity types and settings." +
+                    stringResource(R.string.data_merge_explained) + " " +
+                        stringResource(R.string.data_replace_explained) +
                         (state.message?.let { "\n\n$it" } ?: ""),
                 )
             },
-            confirmButton = { TextButton(onClick = { vm.restore(context.applicationContext, ImportMode.Merge) }) { Text("Merge") } },
+            confirmButton = { TextButton(onClick = { vm.restore(context.applicationContext, ImportMode.Merge) }) { Text(stringResource(R.string.data_merge)) } },
             dismissButton = {
-                TextButton(onClick = vm::dismissImport) { Text("Cancel") }
-                TextButton(onClick = { vm.restore(context.applicationContext, ImportMode.Replace) }) { Text("Replace") }
+                TextButton(onClick = vm::dismissImport) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { vm.restore(context.applicationContext, ImportMode.Replace) }) { Text(stringResource(R.string.data_replace)) }
             },
         )
     }

@@ -1,5 +1,7 @@
 package com.dailyactive.ui.update
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -99,8 +101,8 @@ private fun UpdateBody(
         Icon(Icons.Rounded.SystemUpdate, null, tint = DA.volt, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("UPDATE AVAILABLE", style = Eyebrow)
-            Text("Stryde ${release.versionName}", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.update_available), style = Eyebrow)
+            Text(stringResource(R.string.update_title, release.versionName), style = MaterialTheme.typography.titleLarge)
         }
     }
     release.notes?.takeIf { it.isNotBlank() }?.let {
@@ -112,25 +114,25 @@ private fun UpdateBody(
         is State.Downloading -> {
             ProgressBar(state.progress, color = DA.volt)
             Spacer(Modifier.height(6.dp))
-            Text("Downloading… ${(state.progress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+            Text(stringResource(R.string.update_downloading_percent, (state.progress * 100).toInt()), style = MaterialTheme.typography.labelMedium, color = DA.muted)
         }
         is State.Ready -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Spacer(Modifier.weight(1f))
-            TextButton(onLater) { Text("Later", color = DA.text2) }
-            Button({ onInstall(state.file) }, colors = volt()) { Text("Install") }
+            TextButton(onLater) { Text(stringResource(R.string.action_later), color = DA.text2) }
+            Button({ onInstall(state.file) }, colors = volt()) { Text(stringResource(R.string.update_install)) }
         }
         is State.Failed -> {
             Text(state.message, style = MaterialTheme.typography.bodySmall, color = DA.bad)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Spacer(Modifier.weight(1f))
-                TextButton(onLater) { Text("Later", color = DA.text2) }
-                Button({ onUpdate(release) }, colors = volt()) { Text("Retry") }
+                TextButton(onLater) { Text(stringResource(R.string.action_later), color = DA.text2) }
+                Button({ onUpdate(release) }, colors = volt()) { Text(stringResource(R.string.action_retry)) }
             }
         }
         else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Spacer(Modifier.weight(1f))
-            TextButton(onLater) { Text("Later", color = DA.text2) }
-            Button({ onUpdate(release) }, colors = volt()) { Text("Update") }
+            TextButton(onLater) { Text(stringResource(R.string.action_later), color = DA.text2) }
+            Button({ onUpdate(release) }, colors = volt()) { Text(stringResource(R.string.update_update)) }
         }
     }
 }
@@ -146,25 +148,25 @@ fun AboutUpdatesContent() {
     val state by Updater.state.collectAsStateWithLifecycle()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.update_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.titleSmall)
             Text(
                 when (val s = state) {
-                    State.Checking -> "Checking…"
-                    State.UpToDate -> "You're on the latest version."
-                    is State.Available -> "Version ${s.release.versionName} is available."
-                    is State.Downloading -> "Downloading ${s.release.versionName}…"
-                    is State.Ready -> "Version ${s.release.versionName} is ready to install."
+                    State.Checking -> stringResource(R.string.update_checking)
+                    State.UpToDate -> stringResource(R.string.update_latest)
+                    is State.Available -> stringResource(R.string.update_is_available, s.release.versionName)
+                    is State.Downloading -> stringResource(R.string.update_downloading, s.release.versionName)
+                    is State.Ready -> stringResource(R.string.update_ready, s.release.versionName)
                     is State.Failed -> s.message
-                    State.Idle -> "Updates are checked automatically."
+                    State.Idle -> stringResource(R.string.update_auto_note)
                 },
                 style = MaterialTheme.typography.bodySmall, color = DA.muted,
             )
         }
         when (val s = state) {
-            is State.Ready -> Button({ Updater.install(context, s.file) }, colors = volt()) { Text("Install") }
-            is State.Available -> Button({ Updater.dismissed.value = false; scope.launch { Updater.download(context, s.release) } }, colors = volt()) { Text("Update") }
+            is State.Ready -> Button({ Updater.install(context, s.file) }, colors = volt()) { Text(stringResource(R.string.update_install)) }
+            is State.Available -> Button({ Updater.dismissed.value = false; scope.launch { Updater.download(context, s.release) } }, colors = volt()) { Text(stringResource(R.string.update_update)) }
             else -> TextButton({ Updater.dismissed.value = false; scope.launch { Updater.check(context, force = true) } }, enabled = state !is State.Checking && state !is State.Downloading) {
-                Text("Check now", color = DA.volt)
+                Text(stringResource(R.string.update_check_now), color = DA.volt)
             }
         }
     }

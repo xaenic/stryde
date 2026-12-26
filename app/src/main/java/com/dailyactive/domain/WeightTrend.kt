@@ -17,7 +17,7 @@ fun toKg(value: Double, lb: Boolean) = if (lb) value * KG_PER_LB else value
 fun weightUnit(lb: Boolean) = if (lb) "lb" else "kg"
 
 fun formatWeight(kg: Double, lb: Boolean): String =
-    String.format(Locale.US, "%.1f %s", fromKg(kg, lb), weightUnit(lb))
+    String.format(Locale.getDefault(), "%.1f %s", fromKg(kg, lb), weightUnit(lb))
 
 /** "+1.2 kg", "−0.8 kg", "±0.0 kg". */
 fun formatWeightChange(deltaKg: Double, lb: Boolean): String {
@@ -28,7 +28,7 @@ fun formatWeightChange(deltaKg: Double, lb: Boolean): String {
         v > 0 -> "+"
         else -> "−"
     }
-    return String.format(Locale.US, "%s%.1f %s", sign, rounded, weightUnit(lb))
+    return String.format(Locale.getDefault(), "%s%.1f %s", sign, rounded, weightUnit(lb))
 }
 
 /** Collapses entries to one point per day (the day's mean), oldest first. */

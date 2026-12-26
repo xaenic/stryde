@@ -45,6 +45,7 @@ class DailyActiveApp : Application() {
 
     override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(com.dailyactive.platform.AppLanguage.wrap(base))
+        com.dailyactive.ui.i18n.AppStrings.install(this)
     }
 
     override fun onCreate() {

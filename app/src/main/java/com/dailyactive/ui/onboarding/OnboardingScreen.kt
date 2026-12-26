@@ -1,5 +1,8 @@
 package com.dailyactive.ui.onboarding
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -173,7 +176,7 @@ fun OnboardingScreen(
                 if (!last) TextButton(
                     { haptics.tick(); go(PAGES - 1) },
                     modifier = Modifier.graphicsLayer { alpha = seg(welcome.value, 0.7f, 0.3f) },
-                ) { Text("Skip", color = DA.text2) }
+                ) { Text(stringResource(R.string.action_skip), color = DA.text2) }
             }
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1) { page ->
                 Column(
@@ -203,7 +206,7 @@ fun OnboardingScreen(
                         { haptics.tick(); go(pager.currentPage - 1) },
                         enabled = pager.currentPage > 0,
                         modifier = Modifier.graphicsLayer { alpha = pager.position().coerceIn(0f, 1f) },
-                    ) { Text("Back", color = DA.text2) }
+                    ) { Text(stringResource(R.string.action_back), color = DA.text2) }
                     Spacer(Modifier.weight(1f))
                     Button(
                         {
@@ -220,9 +223,9 @@ fun OnboardingScreen(
                         modifier = Modifier.height(54.dp),
                     ) {
                         val label = when (pager.currentPage) {
-                            0 -> "Get started"
-                            PAGES - 1 -> "Start moving"
-                            else -> "Next"
+                            0 -> stringResource(R.string.onb_get_started)
+                            PAGES - 1 -> stringResource(R.string.onb_start_moving)
+                            else -> stringResource(R.string.action_next)
                         }
                         AnimatedContent(label, transitionSpec = { labelSwap(speed) }, label = "next") {
                             Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 12.dp))
@@ -292,17 +295,17 @@ private fun ColumnScope.WelcomePage(goalYear: Int, clock: () -> Float, fromSplas
     }
     Spacer(Modifier.height(36.dp))
     Text(
-        "WELCOME TO STRYDE", style = Eyebrow, color = DA.volt,
+        stringResource(R.string.onb_welcome), style = Eyebrow, color = DA.volt,
         modifier = Modifier.align(Alignment.CenterHorizontally).rise(clock, 0.40f),
     )
     Spacer(Modifier.height(8.dp))
     Text(
-        "Be active in $goalYear", style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center,
+        stringResource(R.string.onb_be_active_in, goalYear), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().rise(clock, 0.46f),
     )
     Spacer(Modifier.height(12.dp))
     Text(
-        "Log your hikes, runs and rides, keep a streak going and watch the year add up.",
+        stringResource(R.string.onb_welcome_body),
         style = MaterialTheme.typography.bodyLarge, color = DA.text2, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().rise(clock, 0.54f),
     )
@@ -323,11 +326,11 @@ private fun ColumnScope.NamePage(draft: OnboardingDraft, active: Boolean, onDone
     val focus = remember { FocusRequester() }
     LaunchedEffect(active) { if (active) runCatching { focus.requestFocus() } }
     Spacer(Modifier.weight(0.5f))
-    PageTitle("1 of 3 · About you", "What should we call you?", "It's only used to greet you. Everything stays on this phone.")
+    PageTitle(stringResource(R.string.onb_step1), stringResource(R.string.onb_name_title), stringResource(R.string.onb_name_body))
     Spacer(Modifier.height(28.dp))
     OutlinedTextField(
         draft.name, { draft.name = it.take(40) },
-        placeholder = { Text("Your name", color = DA.muted) },
+        placeholder = { Text(stringResource(R.string.settings_your_name), color = DA.muted) },
         singleLine = true,
         textStyle = MaterialTheme.typography.headlineSmall,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
@@ -340,7 +343,7 @@ private fun ColumnScope.NamePage(draft: OnboardingDraft, active: Boolean, onDone
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
     )
     Spacer(Modifier.height(12.dp))
-    val hello = draft.name.trim().takeIf { it.isNotEmpty() }?.let { "Nice to meet you, $it." } ?: "You can skip this."
+    val hello = draft.name.trim().takeIf { it.isNotEmpty() }?.let { stringResource(R.string.onb_nice_to_meet_you, it) } ?: stringResource(R.string.onb_nice_to_meet_you_2)
     Text(hello, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
     Spacer(Modifier.weight(1f))
 }
@@ -360,7 +363,7 @@ private fun PageTitle(eyebrow: String, title: String, body: String) {
 private fun ColumnScope.ActivitiesPage(draft: OnboardingDraft, types: List<ActivityType>, haptics: Haptics) {
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(8.dp))
-        PageTitle("2 of 3 · Your activities", "What do you do?", "Pick everything you want to log. You can change this any time in Settings.")
+        PageTitle(stringResource(R.string.onb_step2), stringResource(R.string.onb_types_title), stringResource(R.string.onb_types_body))
         Spacer(Modifier.height(20.dp))
         types.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -375,7 +378,7 @@ private fun ColumnScope.ActivitiesPage(draft: OnboardingDraft, types: List<Activ
             }
             Spacer(Modifier.height(12.dp))
         }
-        if (draft.picked.isEmpty()) Text("Pick at least one to continue.", style = MaterialTheme.typography.bodySmall, color = DA.sunrise)
+        if (draft.picked.isEmpty()) Text(stringResource(R.string.onb_pick_one), style = MaterialTheme.typography.bodySmall, color = DA.sunrise)
         Spacer(Modifier.height(8.dp))
     }
 }
@@ -390,7 +393,7 @@ private fun ActivityTile(type: ActivityType, on: Boolean, modifier: Modifier, on
     val shape = RoundedCornerShape(22.dp)
     Column(
         modifier.pop(on).clip(shape).background(bg).border(if (on) 2.dp else 1.dp, border, shape)
-            .clickable(onClickLabel = if (on) "Remove ${type.name}" else "Add ${type.name}", onClick = onToggle)
+            .clickable(onClickLabel = if (on) stringResource(R.string.log_remove_tag, type.name) else stringResource(R.string.onb_add_type, type.name), onClick = onToggle)
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
@@ -405,7 +408,7 @@ private fun ActivityTile(type: ActivityType, on: Boolean, modifier: Modifier, on
         Spacer(Modifier.height(12.dp))
         Text(type.name, style = MaterialTheme.typography.titleMedium, color = if (on) DA.text else DA.text2)
         Text(
-            if (type.countsAsActive) "Counts toward streaks" else "Logged, not counted",
+            if (type.countsAsActive) stringResource(R.string.onb_counts_toward_streaks) else stringResource(R.string.onb_logged_not_counted),
             style = MaterialTheme.typography.labelSmall, color = DA.muted,
         )
     }
@@ -417,16 +420,16 @@ private fun ActivityTile(type: ActivityType, on: Boolean, modifier: Modifier, on
 private fun ColumnScope.GoalsPage(draft: OnboardingDraft, goalYear: Int, haptics: Haptics) {
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(8.dp))
-        PageTitle("3 of 3 · Your goals", "Set a pace you'll keep", "Start modest. Hitting a small goal beats missing a big one, and you can raise it later.")
+        PageTitle(stringResource(R.string.onb_step3), stringResource(R.string.onb_goals_title), stringResource(R.string.onb_goals_body))
         Spacer(Modifier.height(20.dp))
-        GoalStepper("An active day is", draft.activeDayMinutes, "min", OnboardingGoals.activeDayMinutes, DA.volt, haptics) { draft.activeDayMinutes = it }
+        GoalStepper(stringResource(R.string.onb_active_day_is), draft.activeDayMinutes, "min", OnboardingGoals.activeDayMinutes, DA.volt, haptics) { draft.activeDayMinutes = it }
         Spacer(Modifier.height(12.dp))
-        GoalStepper("Active days per week", draft.weeklyDays, if (draft.weeklyDays == 1) "day" else "days", OnboardingGoals.weeklyDays, DA.sky, haptics) { draft.weeklyDays = it }
+        GoalStepper(stringResource(R.string.settings_active_days_per_week), draft.weeklyDays, if (draft.weeklyDays == 1) "day" else "days", OnboardingGoals.weeklyDays, DA.sky, haptics) { draft.weeklyDays = it }
         Spacer(Modifier.height(12.dp))
-        GoalStepper("Active days in $goalYear", draft.yearDays, "days", OnboardingGoals.yearDays, DA.sunrise, haptics) { draft.yearDays = it }
+        GoalStepper(stringResource(R.string.onb_active_days_in, goalYear), draft.yearDays, "days", OnboardingGoals.yearDays, DA.sunrise, haptics) { draft.yearDays = it }
         Spacer(Modifier.height(14.dp))
         Text(
-            "That's at least ${draft.activeDayMinutes * draft.weeklyDays} active minutes a week.",
+            pluralStringResource(R.plurals.onb_weekly_minutes, draft.activeDayMinutes * draft.weeklyDays, draft.activeDayMinutes * draft.weeklyDays),
             style = MaterialTheme.typography.bodyMedium, color = DA.text2,
         )
         Spacer(Modifier.height(8.dp))
@@ -459,13 +462,13 @@ private fun GoalStepper(label: String, value: Int, unit: String, step: GoalStep,
                 Text(unit, style = MaterialTheme.typography.labelLarge, color = DA.muted, modifier = Modifier.padding(bottom = 5.dp))
             }
         }
-        RoundStep(Icons.Rounded.Remove, "Less", step.canMinus(value)) {
+        RoundStep(Icons.Rounded.Remove, stringResource(R.string.action_less), step.canMinus(value)) {
             direction = -1
             haptics.tick()
             onChange(step.minus(value))
         }
         Spacer(Modifier.width(10.dp))
-        RoundStep(Icons.Rounded.Add, "More", step.canPlus(value)) {
+        RoundStep(Icons.Rounded.Add, stringResource(R.string.action_more), step.canPlus(value)) {
             direction = 1
             haptics.tick()
             onChange(step.plus(value))

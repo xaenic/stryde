@@ -250,7 +250,7 @@ private fun GearCard(g: GearView, miles: Boolean, typeNames: Map<String, String>
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "${formatDistance(wear.meters, miles)} · ${String.format(Locale.US, "%.1f", wear.hours)} h · ${wear.sessions} sessions",
+            "${formatDistance(wear.meters, miles)} · ${String.format(Locale.getDefault(), "%.1f", wear.hours)} h · ${wear.sessions} sessions",
             style = MaterialTheme.typography.labelLarge,
         )
         wear.used?.let { used ->

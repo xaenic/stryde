@@ -1,5 +1,8 @@
 package com.dailyactive.ui.stats
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,8 +43,8 @@ internal fun DistanceChart(stats: YearStats, settings: AppSettings) {
     val hasDistance = distance.totalMeters > 0
     DACard(Modifier.fillMaxWidth().scaleUp("distance-chart")) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionHeader("Year distance goal", formatDistance(distance.totalMeters, settings.useMiles))
-            Text("Goal · ${formatDistance(goal, settings.useMiles)}", style = MaterialTheme.typography.labelMedium, color = DA.sunrise)
+            SectionHeader(stringResource(R.string.stats_year_distance_goal), formatDistance(distance.totalMeters, settings.useMiles))
+            Text(stringResource(R.string.stats_goal_distance, formatDistance(goal, settings.useMiles)), style = MaterialTheme.typography.labelMedium, color = DA.sunrise)
             Canvas(Modifier.fillMaxWidth().height(126.dp)) {
                 val edge = 4.dp.toPx()
                 val bottom = size.height - edge
@@ -78,25 +81,25 @@ internal fun DistanceChart(stats: YearStats, settings: AppSettings) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("Jan", "Apr", "Jul", "Oct", "Dec").forEach {
+                listOf(1, 4, 7, 10, 12).map { java.time.Month.of(it).getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }.forEach {
                     Text(it, style = MaterialTheme.typography.labelSmall, color = DA.text2)
                 }
             }
             if (projection != null) {
-                Text("On pace for ${projectionDistance(projection, settings.useMiles)}", color = DA.sky,
+                Text(stringResource(R.string.stats_on_pace_for, projectionDistance(projection, settings.useMiles)), color = DA.sky,
                     style = MaterialTheme.typography.bodyMedium)
             } else if (!hasDistance) {
-                Text("Log distance in an active activity to start tracking your goal.", color = DA.text2,
+                Text(stringResource(R.string.stats_distance_goal_empty), color = DA.text2,
                     style = MaterialTheme.typography.bodySmall)
             }
             if (inProgress) {
                 val activeDays = distance.projectedActiveDays?.roundToInt()
                 if (activeDays != null) {
-                    Text("On pace for $activeDays active days", color = DA.text2, style = MaterialTheme.typography.bodySmall)
+                    Text(pluralStringResource(R.plurals.stats_on_pace_active_days, activeDays, activeDays), color = DA.text2, style = MaterialTheme.typography.bodySmall)
                 }
                 distance.metersAtActiveDayGoal?.let {
                     Text(
-                        "At ${settings.yearGoalDays} active days · ${projectionDistance(it, settings.useMiles)}",
+                        stringResource(R.string.stats_at_active_days, settings.yearGoalDays, projectionDistance(it, settings.useMiles)),
                         color = DA.text2, style = MaterialTheme.typography.bodySmall,
                     )
                 }

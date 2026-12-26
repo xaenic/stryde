@@ -90,6 +90,6 @@ internal fun cloudStatus(signedIn: Boolean, status: SyncStatus): String = if (!s
     SyncStatus.Waiting -> "Waiting to sync when online"
     SyncStatus.Syncing -> "Syncing…"
     SyncStatus.Retry -> "Sync delayed · Stryde will retry"
-    is SyncStatus.UpToDate -> "Last synced " + DateTimeFormatter.ofPattern("MMM d, HH:mm")
+    is SyncStatus.UpToDate -> "Last synced " + com.dailyactive.ui.i18n.localDate("MMM d, HH:mm")
         .withZone(ZoneId.systemDefault()).format(status.at)
 }

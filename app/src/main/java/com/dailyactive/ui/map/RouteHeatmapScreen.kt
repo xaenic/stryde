@@ -1,5 +1,7 @@
 package com.dailyactive.ui.map
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -63,23 +65,23 @@ fun RouteHeatmapScreen(nav: Nav) {
     var year by rememberSaveable { mutableStateOf<Int?>(null) }
     var type by rememberSaveable { mutableStateOf<String?>(null) }
 
-    MapPage(nav, "Route heatmap") {
+    MapPage(nav, stringResource(R.string.stats_route_heatmap)) {
         val all = routes
         when {
-            all == null -> MapMessage("Loading GPS routes…")
-            all.isEmpty() -> MapMessage("Record a GPS activity to see it on the route heatmap.")
+            all == null -> MapMessage(stringResource(R.string.map_loading_gps_routes))
+            all.isEmpty() -> MapMessage(stringResource(R.string.map_heatmap_empty))
             else -> {
                 val years = remember(all) { all.map { it.year }.distinct().sortedDescending() }
                 val types = remember(all, overview.typesById) {
                     all.map { it.type }.distinct().sortedBy { overview.typesById[it]?.name ?: it }
                 }
-                HeatFilters("All years", years, year, { it.toString() }) { year = it }
-                HeatFilters("All activities", types, type, { overview.typesById[it]?.name ?: it }) { type = it }
+                HeatFilters(stringResource(R.string.map_all_years), years, year, { it.toString() }) { year = it }
+                HeatFilters(stringResource(R.string.map_all_activities), types, type, { overview.typesById[it]?.name ?: it }) { type = it }
                 val visible = remember(all, type, year) {
                     all.filter { (type == null || it.type == type) && (year == null || it.year == year) }.map { it.trace }
                 }
                 val bounds = remember(visible) { routeBounds(visible.flatMap { trace -> trace.vertices.map { it.coordinate } }) }
-                if (bounds == null) MapMessage("No GPS routes match these filters.")
+                if (bounds == null) MapMessage(stringResource(R.string.map_heatmap_no_match))
                 else RasterMap(visible, bounds, Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp))
             }
         }

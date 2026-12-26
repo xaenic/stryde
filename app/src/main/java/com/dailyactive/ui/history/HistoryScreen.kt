@@ -1,5 +1,7 @@
 package com.dailyactive.ui.history
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -114,15 +116,15 @@ fun HistoryScreen(nav: Nav) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item("title") {
-            Text("History", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.slideUp("history-title"))
+            Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.slideUp("history-title"))
         }
         item("search") {
             OutlinedTextField(
                 text, { text = it },
-                placeholder = { Text("Search notes, places, tags") },
+                placeholder = { Text(stringResource(R.string.history_search_notes_places_tags)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null, tint = DA.muted) },
                 trailingIcon = {
-                    if (text.isNotEmpty()) IconButton({ text = "" }) { Icon(Icons.Rounded.Close, "Clear search") }
+                    if (text.isNotEmpty()) IconButton({ text = "" }) { Icon(Icons.Rounded.Close, stringResource(R.string.history_clear_search)) }
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
@@ -133,14 +135,14 @@ fun HistoryScreen(nav: Nav) {
             )
         }
         item("ranges") {
-            val options = listOf("all" to "All time", "week" to "This week", "month" to "This month", "year" to "This year")
+            val options = listOf("all" to stringResource(R.string.history_all_time), "week" to stringResource(R.string.home_this_week), "month" to stringResource(R.string.history_this_month), "year" to stringResource(R.string.history_this_year))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.slideIn("history-ranges")) {
                 items(options, key = { it.first }) { (kind, label) ->
                     FilterChip(rangeKind == kind, { rangeKind = kind }, { Text(label) }, colors = chipColors, modifier = Modifier.pop(rangeKind == kind, rangeKind == kind))
                 }
                 item("custom") {
                     val custom = range as? DateRange.Custom
-                    val fmt = DateTimeFormatter.ofPattern("d MMM")
+                    val fmt = com.dailyactive.ui.i18n.localDate("d MMM")
                     FilterChip(
                         custom != null, { pickRange = true },
                         { Text(custom?.let { "${it.from.format(fmt)} – ${it.to.format(fmt)}" } ?: "Custom…") },
@@ -154,7 +156,7 @@ fun HistoryScreen(nav: Nav) {
             val used = state.types.filter { t -> state.sessions.any { it.session.typeId == t.id } }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.slideIn("history-filters")) {
                 item {
-                    FilterChip(filter == null, { filter = null }, { Text("All") }, colors = chipColors)
+                    FilterChip(filter == null, { filter = null }, { Text(stringResource(R.string.history_all)) }, colors = chipColors)
                 }
                 items(used, key = { it.id }) { t ->
                     FilterChip(
@@ -188,16 +190,16 @@ fun HistoryScreen(nav: Nav) {
         if (state.loaded && shown.isEmpty()) {
             item("empty") {
                 if (state.sessions.isEmpty()) {
-                    EmptyState(Icons.Rounded.History, "Nothing logged yet", "Tap + to log your first hike, jog or ride.")
+                    EmptyState(Icons.Rounded.History, stringResource(R.string.history_nothing_logged_yet), stringResource(R.string.history_empty_body))
                 } else {
                     Column(Modifier.fillMaxWidth().scaleUp("history-nomatch")) {
-                        EmptyState(Icons.Rounded.SearchOff, "No matches", "Nothing fits these filters. Try a wider date range or fewer words.")
+                        EmptyState(Icons.Rounded.SearchOff, stringResource(R.string.history_no_matches), stringResource(R.string.history_no_matches_body))
                         TextButton(
                             {
                                 text = ""; filter = null; tag = null; rangeKind = "all"
                             },
                             modifier = Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally),
-                        ) { Text("Clear filters", color = DA.volt) }
+                        ) { Text(stringResource(R.string.history_clear_filters), color = DA.volt) }
                     }
                 }
             }
@@ -205,7 +207,7 @@ fun HistoryScreen(nav: Nav) {
         byMonth.forEach { (month, list) ->
             item("m-$month") {
                 SectionHeader(
-                    month.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
+                    month.format(com.dailyactive.ui.i18n.localDate("MMMM yyyy")),
                     modifier = Modifier.padding(top = 8.dp).slideUp("m-$month"),
                 ) {
                     Text(
@@ -245,11 +247,11 @@ fun HistoryScreen(nav: Nav) {
                         pickRange = false
                     },
                     enabled = picker.selectedStartDateMillis != null,
-                ) { Text("Apply") }
+                ) { Text(stringResource(R.string.action_apply)) }
             },
-            dismissButton = { TextButton({ pickRange = false }) { Text("Cancel") } },
+            dismissButton = { TextButton({ pickRange = false }) { Text(stringResource(R.string.action_cancel)) } },
         ) {
-            DateRangePicker(picker, title = { Text("Date range", Modifier.padding(start = 24.dp, top = 16.dp)) }, modifier = Modifier.weight(1f))
+            DateRangePicker(picker, title = { Text(stringResource(R.string.history_date_range), Modifier.padding(start = 24.dp, top = 16.dp)) }, modifier = Modifier.weight(1f))
         }
     }
 }

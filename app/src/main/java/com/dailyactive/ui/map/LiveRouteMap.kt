@@ -1,5 +1,7 @@
 package com.dailyactive.ui.map
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -95,10 +97,10 @@ internal fun LiveRouteMap(track: LiveTrack?, guide: TrailGuide?, miles: Boolean)
                 )
             }
             if (track?.position != null) {
-                FilterChip(follow, { follow = !follow }, { Text("Follow position") }, Modifier.pop(follow))
+                FilterChip(follow, { follow = !follow }, { Text(stringResource(R.string.map_follow_position)) }, Modifier.pop(follow))
             }
         }
-        if (track != null && track.position == null) Text("Waiting for GPS", color = DA.text2)
+        if (track != null && track.position == null) Text(stringResource(R.string.map_waiting_for_gps), color = DA.text2)
         RasterMap(
             traces, bounds, Modifier.fillMaxWidth().height(350.dp).clip(RoundedCornerShape(16.dp)),
             position = track?.position, follow = follow,
@@ -106,10 +108,10 @@ internal fun LiveRouteMap(track: LiveTrack?, guide: TrailGuide?, miles: Boolean)
         guide?.let {
             Text(it.name, style = MaterialTheme.typography.titleMedium, color = DA.volt)
             val current = it.progress
-            val label = if (current == null) "Trail distance · ${formatDistance(it.distance, miles)}" else {
+            val label = if (current == null) stringResource(R.string.map_trail_distance, formatDistance(it.distance, miles)) else {
                 val percent = (100 * current.meters / it.distance).toInt().coerceIn(0, 100)
-                "${formatDistance(current.meters, miles)} of ${formatDistance(it.distance, miles)} · $percent%" +
-                    if (current.offRoute) " · Off trail" else ""
+                stringResource(R.string.map_trail_progress, formatDistance(current.meters, miles), formatDistance(it.distance, miles), percent) +
+                    if (current.offRoute) stringResource(R.string.map_off_trail) else ""
             }
             Text(label, style = MaterialTheme.typography.bodySmall, color = DA.text2)
         }

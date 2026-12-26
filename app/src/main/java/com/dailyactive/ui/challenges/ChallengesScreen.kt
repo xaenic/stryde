@@ -1,5 +1,10 @@
 package com.dailyactive.ui.challenges
 
+import com.dailyactive.ui.i18n.appPlural
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,29 +74,29 @@ fun ChallengesScreen(nav: Nav) {
     fun toggle(c: ChallengeState) = scope.launch { if (c.joined) engine.leave(c.challenge.id) else engine.join(c.challenge.id) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        BackTopBar("Challenges", onBack = { nav.back() })
+        BackTopBar(stringResource(R.string.chal_challenges), onBack = { nav.back() })
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = BottomBarClearance),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item("joined-h") { SectionHeader("Joined", "${joined.size} active", Modifier.slideUp("ch-joined-h")) }
+            item("joined-h") { SectionHeader(stringResource(R.string.chal_joined), stringResource(R.string.chal_active, joined.size), Modifier.slideUp("ch-joined-h")) }
             if (joined.isEmpty()) {
                 item("joined-empty") {
                     EmptyState(
-                        Icons.Rounded.EmojiEvents, "No challenges yet",
-                        "Join one below. Everything you've already logged in its dates counts.",
+                        Icons.Rounded.EmojiEvents, stringResource(R.string.chal_no_challenges_yet),
+                        stringResource(R.string.chal_empty_body),
                         Modifier.scaleUp("ch-empty"),
                     )
                 }
             }
             items(joined, key = { it.challenge.id }) { ChallengeCard(it, Modifier.scaleUp("ch-" + it.challenge.id)) { toggle(it) } }
             if (open.isNotEmpty()) {
-                item("open-h") { SectionHeader("Open", modifier = Modifier.padding(top = 8.dp).slideUp("ch-open-h")) }
+                item("open-h") { SectionHeader(stringResource(R.string.action_open), modifier = Modifier.padding(top = 8.dp).slideUp("ch-open-h")) }
                 items(open, key = { it.challenge.id }) { ChallengeCard(it, Modifier.scaleUp("ch-" + it.challenge.id)) { toggle(it) } }
             }
             if (past.isNotEmpty()) {
-                item("past-h") { SectionHeader("Past", modifier = Modifier.padding(top = 8.dp).slideUp("ch-past-h")) }
+                item("past-h") { SectionHeader(stringResource(R.string.chal_past), modifier = Modifier.padding(top = 8.dp).slideUp("ch-past-h")) }
                 items(past, key = { it.challenge.id }) { ChallengeCard(it, Modifier.scaleUp("ch-" + it.challenge.id)) { toggle(it) } }
             }
         }
@@ -106,16 +111,16 @@ private fun ChallengeMetric.color(): Color = when (this) {
 }
 
 private fun amount(v: Double, metric: ChallengeMetric) =
-    if (metric == ChallengeMetric.DistanceKm && v < 100) String.format(Locale.US, "%.1f", v) else v.toInt().toString()
+    if (metric == ChallengeMetric.DistanceKm && v < 100) String.format(Locale.getDefault(), "%.1f", v) else v.toInt().toString()
 
 fun ChallengeState.progressText() =
     "${amount(minOf(progress, challenge.target), challenge.metric)} / ${amount(challenge.target, challenge.metric)} ${challenge.metric.unit}"
 
 fun ChallengeState.statusText(): String = when (status) {
-    ChallengeStatus.Completed -> "Completed"
-    ChallengeStatus.Ended -> "Ended"
-    ChallengeStatus.Upcoming -> if (daysLeft == 1) "Starts tomorrow" else "Starts in $daysLeft days"
-    ChallengeStatus.Live -> if (daysLeft == 1) "Last day" else "$daysLeft days left"
+    ChallengeStatus.Completed -> appString(R.string.chal_completed)
+    ChallengeStatus.Ended -> appString(R.string.chal_ended)
+    ChallengeStatus.Upcoming -> if (daysLeft == 1) appString(R.string.chal_starts_tomorrow) else appPlural(R.plurals.chal_starts_in_days, daysLeft.toInt(), daysLeft)
+    ChallengeStatus.Live -> if (daysLeft == 1) appString(R.string.chal_last_day) else appPlural(R.plurals.chal_days_left, daysLeft.toInt(), daysLeft)
 }
 
 @Composable
@@ -126,7 +131,7 @@ private fun ChallengeCard(state: ChallengeState, modifier: Modifier, onToggle: (
     DACard(modifier.fillMaxWidth().pop(state.joined)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             GrowRing(state.fraction, size = 76.dp, stroke = 8.dp, color = color) {
-                if (done) Icon(Icons.Rounded.Check, "Completed", tint = color, modifier = Modifier.size(30.dp))
+                if (done) Icon(Icons.Rounded.Check, stringResource(R.string.chal_completed), tint = color, modifier = Modifier.size(30.dp))
                 else Text("${(state.fraction * 100).roundToInt()}%", style = MaterialTheme.typography.titleSmall)
             }
             Spacer(Modifier.width(14.dp))
@@ -145,17 +150,17 @@ private fun ChallengeCard(state: ChallengeState, modifier: Modifier, onToggle: (
         Row(verticalAlignment = Alignment.CenterVertically) {
             StatusChip(state.statusText(), if (state.status == ChallengeStatus.Live || done) color else DA.muted)
             Spacer(Modifier.width(8.dp))
-            val range = DateTimeFormatter.ofPattern("d MMM")
+            val range = com.dailyactive.ui.i18n.localDate("d MMM")
             Text(
                 "${c.start.format(range)} – ${c.end.format(range)}",
                 style = MaterialTheme.typography.labelSmall, color = DA.muted, modifier = Modifier.weight(1f),
             )
             if (state.joined) {
-                OutlinedButton(onToggle) { Text("Leave") }
+                OutlinedButton(onToggle) { Text(stringResource(R.string.chal_leave)) }
             } else if (state.status != ChallengeStatus.Ended) {
                 Button(
                     onToggle, colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
-                ) { Text("Join") }
+                ) { Text(stringResource(R.string.chal_join)) }
             }
         }
     }
@@ -187,11 +192,11 @@ fun ChallengesEntryCard(nav: Nav, modifier: Modifier = Modifier) {
                 Text("CHALLENGES", style = Eyebrow)
                 if (focus != null) {
                     Text(focus.challenge.title, style = MaterialTheme.typography.titleMedium)
-                    val others = if (joined.size > 1) " · ${joined.size - 1} more joined" else ""
+                    val others = if (joined.size > 1) stringResource(R.string.chal_more_joined, joined.size - 1) else ""
                     Text("${focus.progressText()} · ${focus.statusText()}$others", style = MaterialTheme.typography.bodySmall, color = DA.muted, maxLines = 1)
                 } else {
-                    Text("Take on a challenge", style = MaterialTheme.typography.titleMedium)
-                    Text("${game.challenges.count { it.status != ChallengeStatus.Ended }} open for ${game.challenges.lastOrNull()?.challenge?.end?.year ?: ""}", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                    Text(stringResource(R.string.chal_take_on_a_challenge), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.chal_open_for, game.challenges.count { it.status != ChallengeStatus.Ended }, game.challenges.lastOrNull()?.challenge?.end?.year ?: ""), style = MaterialTheme.typography.bodySmall, color = DA.muted)
                 }
             }
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = DA.muted)

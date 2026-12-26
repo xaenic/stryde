@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_saved_template">Saved template “%1$s”</string>
+    <string name="session_not_found">Activity not found</string>
+    <string name="session_not_found_body">It may have been deleted.</string>
+    <string name="session_photo">Photo %1$s</string>
+    <string name="session_save_trail">Save trail</string>
+    <string name="session_logged_again">Logged again for now</string>
+    <string name="session_pace">Pace</string>
+    <string name="session_effort">Effort</string>
+    <string name="session_mood">Mood</string>
+    <string name="session_kcal">%1$s kcal</string>
+    <string name="session_kcal_2">Calories</string>
+    <string name="session_elevation">Elevation</string>
+    <string name="session_actions">Actions</string>
+    <string name="session_log_again">Log again</string>
+    <string name="session_save_as_template">Save as template</string>
+    <string name="session_template_note">Type, duration, distance, place and tags are kept. Log it again in one tap from Today.</string>
+    <string name="session_name">Name</string>
+    <string name="session_close_photos">Close photos</string>
+    <string name="session_deleted">%1$s deleted</string>
+    <string name="session_templates">Templates</string>
+    <string name="session_manage">Manage</string>
+    <string name="session_no_templates_yet">No templates yet</string>
+    <string name="session_templates_empty_body">Open any logged session and tap Save as template to log it again in one tap.</string>
+    <string name="session_rename_template">Rename template</string>
+    <string name="session_delete_template">Delete “%1$s”?</string>
+    <string name="session_delete_template_body">Sessions you logged from it stay in your history.</string>
+</resources>

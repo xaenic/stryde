@@ -1,5 +1,7 @@
 package com.dailyactive.ui.track
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -72,41 +74,41 @@ internal fun TrackPermissions(enabled: Boolean, start: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when {
                 !fine -> {
-                    Text("Precise location", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.track_precise_location), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        "Stryde uses precise location to record your route, distance and pace during a session. " +
-                            "Tracking can continue with the screen off and ends when you stop the session.",
+                        stringResource(R.string.track_location_why) +
+                            stringResource(R.string.track_location_why_2),
                         color = DA.text2,
                     )
                     if (locationAsked && !canAskAgain(location)) {
-                        Text("Enable precise location in app settings to continue.", color = DA.sunrise)
-                        Button({ appSettings() }) { Text("Open app settings") }
+                        Text(stringResource(R.string.track_location_denied), color = DA.sunrise)
+                        Button({ appSettings() }) { Text(stringResource(R.string.track_open_app_settings)) }
                     } else {
-                        if (locationAsked) Text("Tracking needs precise location to continue.", color = DA.sunrise)
+                        if (locationAsked) Text(stringResource(R.string.track_location_needed), color = DA.sunrise)
                         Button({ requestLocation.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, location)) }) {
-                            Text("Allow precise location")
+                            Text(stringResource(R.string.track_allow_precise_location))
                         }
                     }
                 }
                 !locationEnabled -> {
-                    Text("Turn on device location", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.track_turn_on_device_location), style = MaterialTheme.typography.titleLarge)
                     Button({ context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }) {
-                        Text("Open location settings")
+                        Text(stringResource(R.string.track_open_location_settings))
                     }
                 }
                 !notified -> {
-                    Text("Tracking notifications", style = MaterialTheme.typography.titleLarge)
-                    Text("See live stats and pause or stop from the notification while tracking.", color = DA.text2)
+                    Text(stringResource(R.string.track_tracking_notifications), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.track_notifications_why), color = DA.text2)
                     if (notificationsAsked && !canAskAgain(notifications)) {
-                        OutlinedButton({ appSettings() }) { Text("Open app settings") }
+                        OutlinedButton({ appSettings() }) { Text(stringResource(R.string.track_open_app_settings)) }
                     } else {
-                        OutlinedButton({ requestNotifications.launch(notifications) }) { Text("Allow notifications") }
+                        OutlinedButton({ requestNotifications.launch(notifications) }) { Text(stringResource(R.string.track_allow_notifications)) }
                     }
                     if (notificationsAsked) {
-                        Button(start, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Start without notifications") }
+                        Button(start, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.track_start_without_notifications)) }
                     }
                 }
-                else -> Button(start, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Start tracking") }
+                else -> Button(start, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.track_start_tracking)) }
             }
         }
     }

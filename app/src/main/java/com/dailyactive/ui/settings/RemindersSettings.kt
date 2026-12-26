@@ -130,7 +130,7 @@ private fun ReminderRow(kind: ReminderKind, enabled: Boolean, minute: Int, onTog
     val scope = rememberCoroutineScope()
     val format24h = DateFormat.is24HourFormat(context)
     val time = LocalTime.of(minute / 60, minute % 60)
-    val label = time.format(DateTimeFormatter.ofPattern(if (format24h) "HH:mm" else "h:mm a"))
+    val label = time.format(com.dailyactive.ui.i18n.localDate(if (format24h) "HH:mm" else "h:mm a"))
     var picking by rememberSaveable { mutableStateOf(false) }
 
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

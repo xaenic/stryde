@@ -59,7 +59,7 @@ private fun growIn(key: Any): Float {
 }
 
 private val axisStyle get() = TextStyle(fontFamily = DAFonts.body, fontSize = 10.sp, color = DA.muted)
-private val dayFmt = DateTimeFormatter.ofPattern("d MMM")
+private val dayFmt: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("d MMM")
 
 /**
  * One bar per day, growing up from the axis. [goal] draws a dashed line per bar (it can change day

@@ -1,5 +1,7 @@
 package com.dailyactive.ui.timer
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -125,9 +127,9 @@ fun TimerScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text("Timer", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (watch.active) TextButton({ confirmReset = true }) { Text("Discard", color = DA.muted) }
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
+            Text(stringResource(R.string.timer_timer), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (watch.active) TextButton({ confirmReset = true }) { Text(stringResource(R.string.action_discard), color = DA.muted) }
         }
 
         Column(
@@ -138,7 +140,7 @@ fun TimerScreen(nav: Nav) {
             val status = when {
                 watch.paused -> "PAUSED"
                 watch.running -> "RECORDING"
-                else -> "READY WHEN YOU ARE"
+                else -> stringResource(R.string.timer_ready)
             }
             Text(status, style = Eyebrow.copy(color = if (watch.paused) DA.sunrise else DA.volt), modifier = Modifier.slideUp("timer-status"))
             Spacer(Modifier.height(20.dp))
@@ -147,7 +149,7 @@ fun TimerScreen(nav: Nav) {
                     Text(formatClock(elapsed), style = MaterialTheme.typography.displayLarge)
                     val goalMin = overview.settings.activeDayMinutes
                     Text(
-                        if (elapsed >= goalMs) "Active-day goal reached" else "${goalMin} min makes an active day",
+                        if (elapsed >= goalMs) stringResource(R.string.timer_goal_reached) else stringResource(R.string.timer_goal_hint, goalMin),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (elapsed >= goalMs) DA.volt else DA.muted,
                     )
@@ -155,7 +157,7 @@ fun TimerScreen(nav: Nav) {
             }
             Spacer(Modifier.height(32.dp))
             Text(
-                "Keeps running if you leave the app. Finish to log it with today's date, start time and duration.",
+                stringResource(R.string.timer_note),
                 style = MaterialTheme.typography.bodySmall, color = DA.muted,
                 modifier = Modifier.padding(horizontal = 24.dp).slideUp("timer-hint"),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -167,16 +169,16 @@ fun TimerScreen(nav: Nav) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when {
-                !watch.active -> BigButton("Start", Icons.Rounded.PlayArrow, primary = true, Modifier.weight(1f)) {
+                !watch.active -> BigButton(stringResource(R.string.action_start), Icons.Rounded.PlayArrow, primary = true, Modifier.weight(1f)) {
                     scope.launch { graph.timer.start() }
                 }
                 else -> {
-                    if (watch.running) BigButton("Pause", Icons.Rounded.Pause, primary = false, Modifier.weight(1f)) {
+                    if (watch.running) BigButton(stringResource(R.string.action_pause), Icons.Rounded.Pause, primary = false, Modifier.weight(1f)) {
                         scope.launch { graph.timer.pause() }
-                    } else BigButton("Resume", Icons.Rounded.PlayArrow, primary = false, Modifier.weight(1f)) {
+                    } else BigButton(stringResource(R.string.action_resume), Icons.Rounded.PlayArrow, primary = false, Modifier.weight(1f)) {
                         scope.launch { graph.timer.resume() }
                     }
-                    BigButton("Finish", Icons.Rounded.Flag, primary = true, Modifier.weight(1f)) { finish() }
+                    BigButton(stringResource(R.string.timer_finish), Icons.Rounded.Flag, primary = true, Modifier.weight(1f)) { finish() }
                 }
             }
         }
@@ -185,10 +187,10 @@ fun TimerScreen(nav: Nav) {
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Discard this timer?") },
-            text = { Text("${formatClock(elapsed)} won't be logged.") },
-            confirmButton = { TextButton({ confirmReset = false; scope.launch { graph.timer.reset() } }) { Text("Discard", color = DA.bad) } },
-            dismissButton = { TextButton({ confirmReset = false }) { Text("Keep going") } },
+            title = { Text(stringResource(R.string.timer_discard_this_timer)) },
+            text = { Text(stringResource(R.string.timer_wont_be_logged, formatClock(elapsed))) },
+            confirmButton = { TextButton({ confirmReset = false; scope.launch { graph.timer.reset() } }) { Text(stringResource(R.string.action_discard), color = DA.bad) } },
+            dismissButton = { TextButton({ confirmReset = false }) { Text(stringResource(R.string.timer_keep_going)) } },
         )
     }
 }
@@ -271,11 +273,11 @@ fun TimerPill(watch: Stopwatch, nav: Nav, modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.width(10.dp))
             Text(
-                if (watch.paused) "Timer paused" else "Timer running",
+                if (watch.paused) stringResource(R.string.timer_timer_paused) else stringResource(R.string.timer_timer_running),
                 style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f),
             )
             Text(formatClock(watch.elapsedMs(now)), style = MaterialTheme.typography.titleMedium, color = if (watch.paused) DA.sunrise else DA.volt)
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Open timer", tint = DA.muted)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.timer_open_timer), tint = DA.muted)
         }
     }
 }

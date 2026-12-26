@@ -1,5 +1,8 @@
 package com.dailyactive.ui.map
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -123,7 +126,7 @@ private fun MapSurface(
             )
         } else if (interactive) {
             Text(
-                "Map tiles unavailable",
+                stringResource(R.string.map_map_tiles_unavailable),
                 Modifier.align(Alignment.BottomEnd).background(DA.bg).padding(horizontal = 6.dp, vertical = 3.dp),
                 style = MaterialTheme.typography.labelSmall, color = DA.text2,
             )
@@ -146,7 +149,7 @@ private class RouteMapWidget(
     private var drawnTiles = false
 
     init {
-        contentDescription = "Route map"
+        contentDescription = appString(R.string.map_route_map)
         setVerticalMapRepetitionEnabled(false)
         setMultiTouchControls(interactive)
         if (!interactive) setUseDataConnection(false)

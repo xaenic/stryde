@@ -1,5 +1,8 @@
 package com.dailyactive.ui.achievements
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,11 +44,11 @@ fun AchievementsEntryCard(nav: Nav, modifier: Modifier = Modifier) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text("ACHIEVEMENTS", style = Eyebrow)
-                Text("${game.unlockedCount} of ${game.achievements.size} badges", style = MaterialTheme.typography.titleMedium, modifier = Modifier.pop(game.unlockedCount))
+                Text(pluralStringResource(R.plurals.ach_of_badges, game.achievements.size, game.unlockedCount, game.achievements.size), style = MaterialTheme.typography.titleMedium, modifier = Modifier.pop(game.unlockedCount))
                 val line = latest?.let {
                     val date = Instant.ofEpochMilli(it.unlockedAt!!).atZone(ZoneId.systemDefault()).toLocalDate()
-                    "Latest: ${it.achievement.title} · ${date.format(DateTimeFormatter.ofPattern("d MMM"))}"
-                } ?: "Log a session to earn your first badge."
+                    stringResource(R.string.ach_latest, it.achievement.title, date.format(com.dailyactive.ui.i18n.localDate("d MMM")))
+                } ?: stringResource(R.string.ach_card_empty)
                 Text(line, style = MaterialTheme.typography.bodySmall, color = DA.muted, maxLines = 1)
             }
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = DA.muted)

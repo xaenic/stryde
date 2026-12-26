@@ -31,7 +31,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun clockLabel(time: LocalTime): String {
     val h24 = DateFormat.is24HourFormat(LocalContext.current)
-    return time.format(DateTimeFormatter.ofPattern(if (h24) "HH:mm" else "h:mm a"))
+    return time.format(com.dailyactive.ui.i18n.localDate(if (h24) "HH:mm" else "h:mm a"))
 }
 
 /** The Material clock-face picker in a dialog, tinted with the palette. */

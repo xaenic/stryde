@@ -1,5 +1,8 @@
 package com.dailyactive.ui.map
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
@@ -123,13 +126,13 @@ internal class RasterSource(context: Context, template: String) : OnlineTileSour
                 val index = MapTileIndex.getTileIndex(tile.zoom, tile.x, tile.y)
                 val target = offlineTile(index)
                 if (!target.isFile) {
-                    val response = fetch(index) ?: throw IOException("The tile server could not supply every tile.")
-                    if (response.noStore) throw IOException("The tile server marks its tiles as non-storable.")
-                    if (used + response.bytes.size > OFFLINE_BYTES) throw IOException("Offline tile storage is full.")
+                    val response = fetch(index) ?: throw IOException(appString(R.string.map_tiles_incomplete))
+                    if (response.noStore) throw IOException(appString(R.string.map_tiles_no_store))
+                    if (used + response.bytes.size > OFFLINE_BYTES) throw IOException(appString(R.string.map_tiles_full))
                     val temporary = File.createTempFile("tile-", ".tmp", offline)
                     try {
                         temporary.writeBytes(response.bytes)
-                        if (!temporary.renameTo(target)) throw IOException("Couldn’t save an offline tile.")
+                        if (!temporary.renameTo(target)) throw IOException(appString(R.string.map_tile_save_failed))
                     } finally {
                         temporary.delete()
                     }
@@ -142,7 +145,7 @@ internal class RasterSource(context: Context, template: String) : OnlineTileSour
 
     suspend fun clearDownloads() = withContext(Dispatchers.IO) {
         TileNetwork.downloadLock.withLock {
-            if (!offlineRoot.deleteRecursively()) throw IOException("Couldn’t clear offline areas.")
+            if (!offlineRoot.deleteRecursively()) throw IOException(appString(R.string.map_couldnt_clear_areas))
         }
     }
 }
