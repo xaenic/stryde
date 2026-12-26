@@ -25,6 +25,8 @@ import com.dailyactive.domain.presetChallenges
 import com.dailyactive.domain.typeGoalProgress
 import com.dailyactive.domain.weekProgress
 import com.dailyactive.domain.weekStart
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -160,13 +162,25 @@ class Gamification(
 
     fun dismiss(key: String) = queue.update { list -> list.filterNot { it.key == key } }
 
-    init {
-        // One collector, so evaluations never overlap and nothing is celebrated twice.
-        scope.launch { derived.collect { evaluate(it) } }
-    }
-
+    // Only touched by the single collector below. Declared before init so they exist when it starts.
     private var baselined = false
     private var lastStreak = 0
+
+    init {
+        // One collector, so evaluations never overlap and nothing is celebrated twice. A failed
+        // evaluation (e.g. a database error) skips that change instead of crashing the app.
+        scope.launch {
+            derived.collect { d ->
+                try {
+                    evaluate(d)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("Gamification", "Could not evaluate achievements", e)
+                }
+            }
+        }
+    }
 
     private suspend fun evaluate(d: Derived) {
         // Until the built-in types are seeded every type looks countable; don't unlock anything on that.
