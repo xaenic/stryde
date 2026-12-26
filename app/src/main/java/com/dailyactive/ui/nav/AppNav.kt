@@ -136,6 +136,11 @@ object Routes {
     @Serializable data class TrailTrack(val trailId: Long, val typeId: String)
     @Serializable data class Cloud(val invite: String? = null)
 
+    /** The Wrapped-style story of one year (ui/review/). */
+    @Serializable data class YearReview(val year: Int)
+    /** Health Connect: connect, sync status, sources and sharing. */
+    @Serializable data object HealthConnect
+
     /** Garage: vehicles, fuel, maintenance, gear and ride stats. */
     @Serializable data object Garage
     @Serializable data class Vehicle(val id: Long)
@@ -296,6 +301,8 @@ fun AppNav() {
             composable<Routes.Cloud>(deepLinks = listOf(navDeepLink { uriPattern = "stryde://friend/{invite}" })) {
                 com.dailyactive.ui.social.SocialScreen(nav, it.toRoute<Routes.Cloud>().invite)
             }
+            composable<Routes.YearReview> { com.dailyactive.ui.review.YearReviewScreen(nav, it.toRoute<Routes.YearReview>().year) }
+            composable<Routes.HealthConnect> { com.dailyactive.ui.health.HealthConnectScreen(nav) }
             composable<Routes.Garage>(deepLinks = listOf(navDeepLink { uriPattern = com.dailyactive.garage.GARAGE_URI })) {
                 com.dailyactive.ui.garage.GarageScreen(nav)
             }

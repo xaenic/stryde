@@ -108,6 +108,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.work.runtime.ktx)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.health.connect.client)
 
     implementation(libs.osmdroid.android)
     implementation(libs.okhttp)

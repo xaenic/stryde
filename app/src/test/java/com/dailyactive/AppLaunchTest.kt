@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -300,6 +301,115 @@ class AppLaunchTest {
             advance(1_500)
             val texts = visibleTexts()
             assertTrue("log screen not shown; on screen: ${texts.take(40)}", texts.any { "Log activity" in it || "Save activity" in it })
+        }
+    }
+    private fun openReviewFromStats() {
+        advance(3_000)
+        dismissCelebrations()
+        compose.onAllNodesWithText("Stats")[0].performClick()
+        advance(1_500)
+        dismissCelebrations()
+        val entry = compose.onAllNodesWithText("YEAR IN REVIEW")
+        assertTrue("review entry missing on Stats: ${visibleTexts().take(30)}", entry.fetchSemanticsNodes().isNotEmpty())
+        entry[0].performClick()
+        // The story loads history off the main thread: let it land before looking.
+        repeat(60) {
+            if (compose.onAllNodesWithText("IN REVIEW", substring = true).fetchSemanticsNodes().size > 1 ||
+                compose.onAllNodesWithText("Not enough data yet").fetchSemanticsNodes().isNotEmpty()
+            ) return
+            advance(100)
+            Thread.sleep(25)
+        }
+    }
+
+    /** DataStore outlives a test in this process: put the settings back for the tests after us. */
+    private fun resetSettings() = runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
+
+    @org.junit.After fun restoreSettingsAfterReviewTests() {
+        if (reviewTest) resetSettings()
+    }
+
+    private var reviewTest = false
+
+    @Test fun yearReviewPlaysEverySlideFromStats() {
+        reviewTest = true
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        val year = LocalDate.now().year
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, goalYear = year, animationSpeed = 1f) }
+            val zone = ZoneId.systemDefault()
+            val first = LocalDate.of(year, 1, 1)
+            listOf("hiking" to 0, "jogging" to 1, "jogging" to 2, "hiking" to 40, "motorcycle" to 41, "jogging" to 90, "hiking" to 91).forEach { (type, day) ->
+                val start = first.plusDays(day.toLong()).atTime(6, 15).atZone(zone).toInstant().toEpochMilli()
+                graph.sessions.save(
+                    Session(typeId = type, startAt = start, epochDay = 0, durationSec = 50 * 60, distanceM = 7400.0, place = "Ridge", elevationGainM = 320.0),
+                    emptyList(),
+                )
+            }
+        }
+        compose.mainClock.autoAdvance = false
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openReviewFromStats()
+            val next = compose.onNode(androidx.compose.ui.test.SemanticsMatcher("click label Next slide") { it.config.getOrElseNullable(SemanticsActions.OnClick) { null }?.label == "Next slide" })
+            val seen = mutableSetOf<String>()
+            repeat(16) {
+                seen += visibleTexts()
+                next.performSemanticsAction(SemanticsActions.OnClick)
+                advance(2_500)
+            }
+            seen += visibleTexts()
+            assertTrue("intro missing: ${seen.take(40)}", seen.any { "YOUR YEAR IN REVIEW" in it })
+            assertTrue("top activity missing", seen.any { "YOUR TOP ACTIVITY" in it })
+            assertTrue("streak missing", seen.any { "LONGEST STREAK" in it })
+            assertTrue("persona missing", seen.any { "IN ONE WORD" in it })
+            assertTrue("summary missing: ${visibleTexts()}", visibleTexts().any { "ON STRYDE" in it })
+            compose.onNodeWithText("Share my year").assertExists()
+            compose.onNodeWithContentDescription("Close review").performClick()
+            advance(1_500)
+            assertTrue(compose.onAllNodesWithText("YEAR IN REVIEW").fetchSemanticsNodes().isNotEmpty())
+        }
+    }
+
+    @Test fun yearReviewWithoutDataShowsTheEmptyState() {
+        reviewTest = true
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, goalYear = LocalDate.now().year + 1, animationSpeed = 0f) }
+        }
+        compose.mainClock.autoAdvance = false
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openReviewFromStats()
+            assertTrue("empty state missing: ${visibleTexts()}", compose.onAllNodesWithText("Not enough data yet").fetchSemanticsNodes().isNotEmpty())
+            compose.onNodeWithText("Share").assertDoesNotExist()
+        }
+    }
+
+    /** Settings → Health Connect opens even though this "phone" has no Health Connect to talk to. */
+    @Test fun healthConnectScreenOpens() {
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, name = "Tester", animationSpeed = 0f) }
+        }
+        compose.mainClock.autoAdvance = false
+        try { ActivityScenario.launch(MainActivity::class.java).use {
+            advance(3_000)
+            dismissCelebrations()
+            compose.onNodeWithText("Settings").performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            // Settings is one LazyColumn; its Health Connect item has the key "health".
+            compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToKey("health")
+            advance(500)
+            compose.onAllNodesWithText("Set up Health Connect")[0].performSemanticsAction(SemanticsActions.OnClick)
+            advance(2_000)
+            assertTrue(
+                "Health Connect screen not shown: ${visibleTexts()}",
+                compose.onAllNodesWithText("Your watch, in Stryde").fetchSemanticsNodes().isNotEmpty(),
+            )
+        } } finally {
+            // DataStore is shared by every test in this JVM: leave first-launch state for the others.
+            runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
         }
     }
 }

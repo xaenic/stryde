@@ -58,7 +58,10 @@ fun StepsCard(goal: Int, modifier: Modifier = Modifier) {
     }
 
     DACard(modifier.fillMaxWidth()) {
-        when (val s = steps.state) {
+        // Health Connect's total (watch + phone) wins over the phone's own sensor when it has one.
+        val healthSteps = com.dailyactive.ui.health.rememberHealthSteps()
+        if (healthSteps != null) Counting(com.dailyactive.domain.preferredSteps(healthSteps, null) ?: 0, goal, loaded = true)
+        else when (val s = steps.state) {
             is StepsState.Counting -> Counting(s.steps, goal, steps.loaded)
             StepsState.NeedsPermission -> Row(verticalAlignment = Alignment.CenterVertically) {
                 WalkBadge()

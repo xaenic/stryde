@@ -348,8 +348,8 @@ class GarageRepository(private val db: AppDatabase) {
     }
 }
 
-/** Adds the garage tables. Numbered 3 → 5: version 4 belongs to a parallel branch; renumber at merge. */
-val GarageMigration = object : Migration(3, 5) {
+/** Adds the garage tables (version 4 → 5). */
+val GarageMigration = object : Migration(4, 5) {
     override fun migrate(db: SupportSQLiteDatabase) {
         GarageSql.forEach(db::execSQL)
     }

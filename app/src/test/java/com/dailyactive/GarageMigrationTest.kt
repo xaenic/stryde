@@ -30,13 +30,22 @@ import java.io.File
 class GarageMigrationTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
 
-    @Test fun version3UpgradesKeepingHistoryAndGarageWorks() = runBlocking {
+    /** 4 → 5 (the previous update) and 1 → 5 (people still on 1.0.0) both keep history. */
+    @Test fun version4UpgradesKeepingHistoryAndGarageWorks() = runBlocking {
+        upgradeFrom(4)
+    }
+
+    @Test fun version1UpgradesThroughEveryMigration() = runBlocking {
+        upgradeFrom(1)
+    }
+
+    private suspend fun upgradeFrom(version: Int) {
         context.deleteDatabase("daily-active.db")
-        seedVersion3(context)
+        seedVersion(context, version)
         val db = AppDatabase.build(context)
         try {
             assertEquals("Preserved ride", db.sessions().observe(1).first()!!.session.notes)
-            assertEquals("Ridge", db.trails().observeAll().first().single().name)
+            if (version >= 3) assertEquals("Ridge", db.trails().observeAll().first().single().name)
 
             val garage = GarageRepository(db)
             val bike = garage.saveVehicle(Vehicle(name = "Scrambler", make = "Ducati", model = "Icon", year = 2022, odometerM = 1_000_000.0))
@@ -104,11 +113,11 @@ class GarageMigrationTest {
         }
     }
 
-    private fun seedVersion3(context: Context) {
-        val relative = "schemas/com.dailyactive.data.AppDatabase/3.json"
+    private fun seedVersion(context: Context, version: Int) {
+        val relative = "schemas/com.dailyactive.data.AppDatabase/$version.json"
         val file = listOf(File(relative), File("app/$relative")).first { it.isFile }
         val schema = Json.parseToJsonElement(file.readText()).jsonObject.getValue("database").jsonObject
-        val callback = object : SupportSQLiteOpenHelper.Callback(3) {
+        val callback = object : SupportSQLiteOpenHelper.Callback(version) {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 schema.getValue("entities").jsonArray.forEach { item ->
                     val entity = item.jsonObject
@@ -122,7 +131,7 @@ class GarageMigrationTest {
                 db.execSQL("""INSERT INTO session (id, typeId, startAt, epochDay, durationSec, distanceM,
                     notes, effort, mood, tags, place, calories, elevationGainM, source, createdAt, updatedAt) VALUES
                     (1, 'motorcycle', 0, 0, 3600, 80000, 'Preserved ride', NULL, NULL, '', '', NULL, NULL, 'manual', 0, 0)""")
-                db.execSQL("INSERT INTO saved_trail (name, typeId, distanceM, elevationGainM, routeJson) VALUES ('Ridge', 'hiking', 100, NULL, '[]')")
+                if (version >= 3) db.execSQL("INSERT INTO saved_trail (name, typeId, distanceM, elevationGainM, routeJson) VALUES ('Ridge', 'hiking', 100, NULL, '[]')")
             }
 
             override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = error("Unexpected upgrade")
