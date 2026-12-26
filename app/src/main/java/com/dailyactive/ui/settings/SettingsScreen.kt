@@ -152,6 +152,7 @@ fun SettingsScreen(nav: Nav) {
         item("data") { DataSettings() }
         item("wellness") { WellnessSettings(s, nav, Modifier.scaleUp("g-wellness")) }
         item("watches") { com.dailyactive.zepp.WatchesSettings(Modifier.scaleUp("g-watches")) }
+        item("garage") { com.dailyactive.ui.garage.GarageSettingsEntry(nav, Modifier.scaleUp("g-garage")) }
         item("about") { Group("About", Modifier.scaleUp("g-about")) { com.dailyactive.ui.update.AboutUpdatesContent() } }
     }
 }

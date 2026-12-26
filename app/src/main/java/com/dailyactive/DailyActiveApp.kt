@@ -30,6 +30,7 @@ class AppGraph(app: Application) {
     val timer = TimerRepository(app)
     val gamification = Gamification(db, sessions, types, settings, scope)
     val weights = WeightRepository(db)
+    val garage = com.dailyactive.data.GarageRepository(db)
     val cloud = com.dailyactive.cloud.CloudService(app, this)
     val zepp = com.dailyactive.zepp.ZeppBridge(app, this)
 }
@@ -45,5 +46,6 @@ class DailyActiveApp : Application() {
         graph.cloud.start()
         graph.scope.launch { graph.types.ensureBuiltIns() }
         graph.zepp.install()
+        com.dailyactive.garage.installGarage(this)
     }
 }

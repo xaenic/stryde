@@ -206,7 +206,7 @@ class LogViewModel(
         val meters = originalDistance ?: f.distance.replace(',', '.').toDoubleOrNull()
             ?.takeIf { it > 0 && type?.tracksDistance != false }?.let { toMeters(it, miles) }
         val base = f.existing ?: Session(typeId = f.typeId!!, startAt = startAt, epochDay = 0, durationSec = f.durationSec)
-        graph.sessions.save(
+        val savedId = graph.sessions.save(
             base.copy(
                 typeId = f.typeId!!, startAt = startAt, durationSec = f.durationSec, distanceM = meters,
                 notes = f.notes.trim(), place = f.place.trim(), effort = f.effort, mood = f.mood,
@@ -214,6 +214,7 @@ class LogViewModel(
             ),
             f.photos,
         )
+        graph.garage.commit(f.id, savedId, f.typeId)
         done()
     }
 
@@ -325,6 +326,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                     form.place, { v -> vm.edit { it.copy(place = v) } }, label = { Text("Place (trail, route, gym…)") },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
+                com.dailyactive.ui.garage.SessionGaragePicker(form.id, form.typeId, form.existing)
 
                 DACard(Modifier.fillMaxWidth().scaleUp("log-feel")) {
                     Label("Effort${form.effort?.let { " · $it/10" } ?: ""}")
