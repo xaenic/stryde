@@ -17,7 +17,10 @@ import kotlinx.coroutines.launch
 
 /** Hand-written dependency container: one instance per process, reached through [DailyActiveApp.graph]. */
 class AppGraph(app: Application) {
-    val scope = CoroutineScope(SupervisorJob())
+    /** App-wide background work. A failure in one job (widget refresh, badges…) is logged, never fatal. */
+    val scope = CoroutineScope(
+        SupervisorJob() + kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.e("DailyActive", "Background job failed", e) },
+    )
     val db = AppDatabase.build(app)
     val photos = PhotoStore(app)
     val types = ActivityTypeRepository(db)

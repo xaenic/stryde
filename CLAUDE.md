@@ -22,7 +22,18 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Emulator: `Pixel_8_Pro_API_35`. The device at `192.168.254.108:5555` is a **TV**, not a phone: don't install there.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Emulator: `Pixel_8_Pro_API_35`. adb may also list a TV on the local network: never install there.
+
+## Releases and in-app updates
+
+- The app checks `https://github.com/xaenic/daily-active/releases/latest/download/latest.json` (`update/Updater.kt`) at most every 6 hours. It shows `UpdatePrompt`, downloads the APK, verifies its SHA-256 and opens Android's installer. Settings → About has a manual "Check now".
+- To publish:
+  1. Bump `versionCode` (+1) **and** `versionName` in `app/build.gradle.kts`, then commit and push.
+  2. Run `tools/release.sh "What's new"`. It builds the signed release, writes `latest.json` and creates the GitHub release `v<versionName>` with `DailyActive.apk`.
+- Release builds are signed with `keystore/daily-active-release.jks` (passwords are in `keystore.properties`). Both are **gitignored and exist only on this PC**. If the key is lost, installed apps can never be updated: keep a backup. Never commit them.
+- Stable download link: https://github.com/xaenic/daily-active/releases/latest/download/DailyActive.apk
+- R8 is **off** for release builds until the release APK has been tested on a real phone. Re-enable `isMinifyEnabled`/`isShrinkResources` only after that.
+- `AppLaunchTest` (Robolectric, SDK 34) launches the real app and opens every tab. Keep it passing; it's the only check that runs without a device.
 
 ## Layout
 
@@ -45,7 +56,8 @@ app/src/test/           JVM unit tests (domain logic)
 ## Conventions
 
 **Data**
-- Before 1.0, the Room schema stays at **version 1** with destructive fallback. Add entities and columns freely and list new entities in `AppDatabase`. After 1.0, every change needs a Migration.
+- **1.0.0 is public: people's history is in Room.** Schema version 1 shipped. Every schema change must bump `AppDatabase.version` and add a Migration (or AutoMigration), and keep `app/schemas/` committed. Upgrades never drop data; only downgrades may (`fallbackToDestructiveMigrationOnDowngrade`).
+- New DataStore keys need safe defaults, because existing users won't have them.
 - `Session.epochDay` is the local start date. `SessionRepository.save` derives it, so never set it by hand.
 - Distances are stored in **meters** and durations in **seconds**. Convert only for display (`domain/Format.kt`) and respect `AppSettings.useMiles`.
 - Activity type ids are stable strings, so never rename one. Types with `countsAsActive = false` (motorcycle) are logged but don't count toward streaks or goals.

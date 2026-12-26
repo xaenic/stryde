@@ -147,6 +147,7 @@ fun SettingsScreen(nav: Nav) {
         item("reminders") { RemindersSettings(s) }
         item("data") { DataSettings() }
         item("wellness") { WellnessSettings(s, nav, Modifier.scaleUp("g-wellness")) }
+        item("about") { Group("About", Modifier.scaleUp("g-about")) { com.dailyactive.ui.update.AboutUpdatesContent() } }
     }
 }
 

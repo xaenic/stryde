@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
                         AppNav()
                     }
                     OnboardingHost(introPlaying = intro)
+                    if (!intro) com.dailyactive.ui.update.UpdatePrompt()
                     if (intro) SplashOverlay(onDone = { intro = false })
                 }
             }

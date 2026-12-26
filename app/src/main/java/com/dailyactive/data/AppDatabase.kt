@@ -6,8 +6,9 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 /*
- * Before the first release the schema stays at version 1 and destructive migration is allowed:
- * add entities and columns freely. After 1.0, bump the version and write a Migration instead.
+ * Version 1 shipped publicly in 1.0.0: people's activity history lives here. Every schema change
+ * from now on must bump the version and add a Migration (or an AutoMigration) — upgrades never
+ * drop data. Only a downgrade (installing an older APK) may wipe the database.
  */
 @Database(
     entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class],
@@ -28,7 +29,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "daily-active.db")
-                .fallbackToDestructiveMigration(dropAllTables = true)
+                .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                 .build()
     }
 }
