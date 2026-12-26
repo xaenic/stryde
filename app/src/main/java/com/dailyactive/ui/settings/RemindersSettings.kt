@@ -104,7 +104,7 @@ fun RemindersSettings(settings: AppSettings) {
         AlertDialog(
             onDismissRequest = { showRationale = false; pending = null },
             title = { Text("Allow notifications?") },
-            text = { Text("Daily Active uses notifications for the reminders you turn on here.") },
+            text = { Text("Stryde uses notifications for the reminders you turn on here.") },
             confirmButton = {
                 TextButton(onClick = {
                     showRationale = false

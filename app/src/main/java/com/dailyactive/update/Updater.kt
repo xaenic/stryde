@@ -29,12 +29,12 @@ data class Release(
 )
 
 object Releases {
-    const val REPO = "xaenic/daily-active"
+    const val REPO = "xaenic/stryde"
     const val PAGE = "https://github.com/$REPO/releases"
 
     /** GitHub redirects /releases/latest/download/<asset> to the newest release's asset. */
     const val LATEST_JSON = "https://github.com/$REPO/releases/latest/download/latest.json"
-    const val LATEST_APK = "https://github.com/$REPO/releases/latest/download/DailyActive.apk"
+    const val LATEST_APK = "https://github.com/$REPO/releases/latest/download/Stryde.apk"
 
     private val json = Json { ignoreUnknownKeys = true }
     fun parse(text: String): Release = json.decodeFromString(text)
@@ -46,7 +46,7 @@ object Releases {
 /**
  * In-app updates: reads latest.json, downloads the APK, checks its SHA-256 and hands it to
  * Android's installer. Android always asks the user to confirm, and the signature must match, so
- * only APKs signed with the Daily Active release key can replace the app.
+ * only APKs signed with the Stryde release key can replace the app.
  */
 object Updater {
     sealed interface State {
@@ -88,7 +88,7 @@ object Updater {
     suspend fun download(context: Context, release: Release) = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val file = File(dir, "DailyActive-${release.versionName}.apk")
+        val file = File(dir, "Stryde-${release.versionName}.apk")
         _state.value = State.Downloading(release, 0f)
         try {
             val digest = MessageDigest.getInstance("SHA-256")
@@ -129,7 +129,7 @@ object Updater {
         }
     }
 
-    /** True while Android still needs "Install unknown apps" allowed for Daily Active. */
+    /** True while Android still needs "Install unknown apps" allowed for Stryde. */
     fun needsPermission(context: Context): Boolean = !context.packageManager.canRequestPackageInstalls()
 
     fun openPermissionSettings(context: Context) {
@@ -158,7 +158,7 @@ object Updater {
         c.connectTimeout = 15_000
         c.readTimeout = 30_000
         c.instanceFollowRedirects = true
-        c.setRequestProperty("User-Agent", "DailyActive/${BuildConfig.VERSION_NAME}")
+        c.setRequestProperty("User-Agent", "Stryde/${BuildConfig.VERSION_NAME}")
         if (c.responseCode !in 200..299) {
             val code = c.responseCode
             c.disconnect()

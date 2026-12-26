@@ -55,7 +55,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /*
- * Cold-start title card: the Daily Active mark (an open activity ring, a mountain ridge and a
+ * Cold-start title card: the Stryde mark (an open activity ring, a mountain ridge and a
  * rising sun) built up in one Canvas. Every frame is a pure function of one clock (ms at 1×), so
  * a frame costs a redraw and never a recomposition.
  *
@@ -65,7 +65,7 @@ import kotlin.random.Random
  *   200 ── 820   ring: the activity ring sweeps round to 320°, a comet at its head
  *   520 ── 1000  ridge: the mountain line draws on left to right
  *   950 ── 1250  close: the ring thickens with a damped pulse
- *  1050 ── 1450  settle: the mark lifts; "daily active" pops in letter by letter
+ *  1050 ── 1450  settle: the mark lifts; "stryde." pops in letter by letter
  *  1350 ── 1650  tagline fades up
  *  1700 ── 2100  hand-off: the mark swells and dissolves into a volt burst, revealing Home
  *
@@ -162,11 +162,11 @@ fun SplashOverlay(onDone: () -> Unit) {
                     fontFamily = DAFonts.display, fontWeight = FontWeight.ExtraBold,
                     fontSize = 40.sp, letterSpacing = (-1).sp,
                 )
-                val word = "daily active"
+                val word = "stryde."
                 val whole = measurer.measure(word, wordStyle)
                 val letters: List<TextLayoutResult?> = word.mapIndexed { i, c ->
                     if (c == ' ') null
-                    else measurer.measure(c.toString(), wordStyle.copy(color = if (i < 5) DA.ivory else DA.volt))
+                    else measurer.measure(c.toString(), wordStyle.copy(color = if (c == '.') DA.volt else DA.ivory))
                 }
                 val letterX = word.indices.map { whole.getBoundingBox(it).left - whole.size.width / 2f }
                 val tagline = measurer.measure(

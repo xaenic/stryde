@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.dailyactive.R
 
-/** Daily Active palette. Dark only: the app is used outdoors, early and late. */
+/** Stryde palette. Dark only: the app is used outdoors, early and late. */
 object DA {
     val bg = Color(0xFF0A0D0C)
     val bg2 = Color(0xFF0F1412)

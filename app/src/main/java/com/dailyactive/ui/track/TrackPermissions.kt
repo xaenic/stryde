@@ -74,7 +74,7 @@ internal fun TrackPermissions(enabled: Boolean, start: () -> Unit) {
                 !fine -> {
                     Text("Precise location", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        "Daily Active uses precise location to record your route, distance and pace during a session. " +
+                        "Stryde uses precise location to record your route, distance and pace during a session. " +
                             "Tracking can continue with the screen off and ends when you stop the session.",
                         color = DA.text2,
                     )

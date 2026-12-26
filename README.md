@@ -1,10 +1,10 @@
-# Daily Active
+# Stryde
 
 An Android app for logging your daily physical activity — hiking, jogging, motorcycle rides, walking, cycling, gym, swimming and your own custom activities. Goal: be physically active in 2027.
 
 ## Download
 
-**[⬇ Download the latest APK](https://github.com/xaenic/daily-active/releases/latest/download/DailyActive.apk)** (Android 8.0+)
+**[⬇ Download the latest APK](https://github.com/xaenic/stryde/releases/latest/download/Stryde.apk)** (Android 8.0+)
 
 Open the file on your phone and allow "Install unknown apps" for your browser when Android asks. The app updates itself: when a new version is released it offers the update in-app (Settings → About → Check now).
 

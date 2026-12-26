@@ -107,7 +107,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val today = ZonedDateTime.now().toLocalDate()
         if (today.toEpochDay() == inputData.getLong(DAY, Long.MIN_VALUE) && canNotify(applicationContext)) {
             when (kind) {
-                ReminderKind.Daily -> post(kind, "Make time to move today", "Open Daily Active to log your activity.")
+                ReminderKind.Daily -> post(kind, "Make time to move today", "Open Stryde to log your activity.")
                 ReminderKind.Streak -> {
                     val types = graph.types.all.first().associateBy { it.id }
                     val sessions = graph.sessions.all.first().map { it.session }

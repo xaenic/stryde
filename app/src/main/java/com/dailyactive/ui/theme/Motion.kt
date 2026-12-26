@@ -31,7 +31,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 
 /*
- * Daily Active's motion, in one place (same rules as miru-android).
+ * Stryde's motion, in one place (same rules as miru-android).
  *
  *  - Only graphicsLayer properties animate (alpha, scale, translation): no layout work per frame.
  *  - Things decelerate into place: 220–420 ms, short distances, no overshoot on entrances.

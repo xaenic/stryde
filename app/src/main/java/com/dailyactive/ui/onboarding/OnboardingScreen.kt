@@ -292,7 +292,7 @@ private fun ColumnScope.WelcomePage(goalYear: Int, clock: () -> Float, fromSplas
     }
     Spacer(Modifier.height(36.dp))
     Text(
-        "WELCOME TO DAILY ACTIVE", style = Eyebrow, color = DA.volt,
+        "WELCOME TO STRYDE", style = Eyebrow, color = DA.volt,
         modifier = Modifier.align(Alignment.CenterHorizontally).rise(clock, 0.40f),
     )
     Spacer(Modifier.height(8.dp))

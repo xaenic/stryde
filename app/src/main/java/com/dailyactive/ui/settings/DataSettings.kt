@@ -42,7 +42,7 @@ class DataSettingsViewModel(graph: AppGraph) : ViewModel() {
         DataOperation(message = "Backup exported.")
     }
 
-    fun open(context: Context, uri: Uri) = runOperation("Couldn’t read this Daily Active backup.") {
+    fun open(context: Context, uri: Uri) = runOperation("Couldn’t read this Stryde backup.") {
         DataOperation(backup = backup.read(context, uri))
     }
 
@@ -91,7 +91,7 @@ fun DataSettings() {
     }
 
     Group("Data", Modifier.scaleUp("g-data")) {
-        OutlinedButton(onClick = { export.launch("daily-active-backup.json") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { export.launch("stryde-backup.json") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
             Text("Export backup")
         }
         OutlinedButton(onClick = { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {

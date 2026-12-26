@@ -40,7 +40,7 @@ suspend fun shareSessionsCsv(context: Context) {
     val file = withContext(Dispatchers.IO) {
         val sessions = graph.sessions.all.first().map { it.session }
         val types = graph.types.all.first().associateBy { it.id }
-        sharedFile(context, "daily-active-sessions.csv").apply { writeText(sessionsCsv(sessions, types)) }
+        sharedFile(context, "stryde-sessions.csv").apply { writeText(sessionsCsv(sessions, types)) }
     }
     withContext(Dispatchers.Main) { shareFile(context, file, "text/csv", "Share sessions") }
 }

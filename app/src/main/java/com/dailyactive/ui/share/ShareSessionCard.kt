@@ -57,7 +57,7 @@ suspend fun shareSessionCard(context: Context, sessionId: Long) {
         val streak = currentStreak(activeDays(minutes, settings.activeDayMinutes), LocalDate.now())
         val image = renderCard(context, session, types[session.typeId], streak, settings.useMiles)
         try {
-            sharedFile(context, "daily-active-session-$sessionId.png").apply {
+            sharedFile(context, "stryde-session-$sessionId.png").apply {
                 outputStream().use { check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
             }
         } finally {
@@ -123,7 +123,7 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
     paint.color = DA.volt.toArgb()
     canvas.drawRoundRect(padding, 76f, 110f, 112f, 12f, 12f, paint)
 
-    canvas.cardText("DAILY ACTIVE", 130f, 73f, 450, 30f, display, DA.text)
+    canvas.cardText("STRYDE", 130f, 73f, 450, 30f, display, DA.text)
     canvas.cardText(type?.name ?: session.typeId, padding, 292f, width, 98f, display, DA.text, 2)
     val date = LocalDate.ofEpochDay(session.epochDay).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
     canvas.cardText(date, padding, 545f, width, 36f, body, DA.text)

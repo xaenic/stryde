@@ -100,7 +100,7 @@ private fun UpdateBody(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("UPDATE AVAILABLE", style = Eyebrow)
-            Text("Daily Active ${release.versionName}", style = MaterialTheme.typography.titleLarge)
+            Text("Stryde ${release.versionName}", style = MaterialTheme.typography.titleLarge)
         }
     }
     release.notes?.takeIf { it.isNotBlank() }?.let {

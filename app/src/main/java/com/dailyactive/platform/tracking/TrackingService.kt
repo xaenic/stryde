@@ -98,7 +98,7 @@ class TrackingService : Service(), LocationListener {
             )
         } catch (exception: RuntimeException) {
             Log.w(TAG, "Unable to start the location foreground service", exception)
-            Tracking.reportError("Open Daily Active and check precise location access to start tracking.")
+            Tracking.reportError("Open Stryde and check precise location access to start tracking.")
             return
         }
         track = initial

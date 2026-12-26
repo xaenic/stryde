@@ -55,7 +55,7 @@ object Tracking {
         } catch (_: SecurityException) {
             reportError("Allow precise location to start tracking.")
         } catch (_: IllegalStateException) {
-            reportError("Open Daily Active to start tracking.")
+            reportError("Open Stryde to start tracking.")
         }
     }
 

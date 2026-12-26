@@ -145,7 +145,7 @@ private val Sun = Offset(62f, 42f)
 private const val SUN_R = 4.5f
 private val Ridge = listOf(Offset(38f, 65f), Offset(48f, 50f), Offset(55f, 59f), Offset(61f, 52f), Offset(70f, 65f))
 
-/** The settled Daily Active mark, in viewport units, with [shine] (0..1) sweeping a highlight round the ring. */
+/** The settled Stryde mark, in viewport units, with [shine] (0..1) sweeping a highlight round the ring. */
 internal fun DrawScope.drawMark(shine: Float, glow: Float) {
     if (glow > 0f) drawCircle(
         Brush.radialGradient(listOf(DA.volt.copy(alpha = 0.18f * glow), Color.Transparent), MarkCenter, 54f), 54f, MarkCenter,

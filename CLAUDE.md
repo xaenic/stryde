@@ -1,4 +1,4 @@
-# Daily Active
+# Stryde
 
 Android app for logging daily physical activity (hiking, jogging, motorcycle rides, and more). Goal: be active in 2027. Single user, offline-first, no account.
 
@@ -26,12 +26,12 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Emulator: `Pi
 
 ## Releases and in-app updates
 
-- The app checks `https://github.com/xaenic/daily-active/releases/latest/download/latest.json` (`update/Updater.kt`) at most every 6 hours. It shows `UpdatePrompt`, downloads the APK, verifies its SHA-256 and opens Android's installer. Settings → About has a manual "Check now".
+- The app checks `https://github.com/xaenic/stryde/releases/latest/download/latest.json` (`update/Updater.kt`) at most every 6 hours. It shows `UpdatePrompt`, downloads the APK, verifies its SHA-256 and opens Android's installer. Settings → About has a manual "Check now".
 - To publish:
   1. Bump `versionCode` (+1) **and** `versionName` in `app/build.gradle.kts`, then commit and push.
-  2. Run `tools/release.sh "What's new"`. It builds the signed release, writes `latest.json` and creates the GitHub release `v<versionName>` with `DailyActive.apk`.
+  2. Run `tools/release.sh "What's new"`. It builds the signed release, writes `latest.json` and creates the GitHub release `v<versionName>` with `Stryde.apk`.
 - Release builds are signed with `keystore/daily-active-release.jks` (passwords are in `keystore.properties`). Both are **gitignored and exist only on this PC**. If the key is lost, installed apps can never be updated: keep a backup. Never commit them.
-- Stable download link: https://github.com/xaenic/daily-active/releases/latest/download/DailyActive.apk
+- Stable download link: https://github.com/xaenic/stryde/releases/latest/download/Stryde.apk
 - R8 is **off** for release builds until the release APK has been tested on a real phone. Re-enable `isMinifyEnabled`/`isShrinkResources` only after that.
 - `AppLaunchTest` (Robolectric, SDK 34) launches the real app and opens every tab. Keep it passing; it's the only check that runs without a device.
 

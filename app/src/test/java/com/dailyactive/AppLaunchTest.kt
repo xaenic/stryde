@@ -42,7 +42,7 @@ class AppLaunchTest {
         compose.mainClock.autoAdvance = false
         ActivityScenario.launch(MainActivity::class.java).use {
             advance(3_000)
-            assertTrue(compose.onAllNodesWithText("Daily Active", substring = true).fetchSemanticsNodes().isNotEmpty() ||
+            assertTrue(compose.onAllNodesWithText("Stryde", substring = true, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() ||
                 compose.onAllNodesWithText("2027", substring = true).fetchSemanticsNodes().isNotEmpty())
         }
     }
