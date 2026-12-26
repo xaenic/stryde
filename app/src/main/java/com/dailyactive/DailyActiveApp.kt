@@ -6,6 +6,8 @@ import com.dailyactive.data.AppDatabase
 import com.dailyactive.data.PhotoStore
 import com.dailyactive.data.SessionRepository
 import com.dailyactive.data.SettingsRepository
+import com.dailyactive.data.TemplateRepository
+import com.dailyactive.data.TimerRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -18,6 +20,8 @@ class AppGraph(app: Application) {
     val types = ActivityTypeRepository(db)
     val sessions = SessionRepository(db, photos)
     val settings = SettingsRepository(app)
+    val templates = TemplateRepository(db)
+    val timer = TimerRepository(app)
 }
 
 class DailyActiveApp : Application() {

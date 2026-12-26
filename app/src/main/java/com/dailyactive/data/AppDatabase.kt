@@ -10,7 +10,7 @@ import androidx.room.RoomDatabase
  * add entities and columns freely. After 1.0, bump the version and write a Migration instead.
  */
 @Database(
-    entities = [ActivityType::class, Session::class, Photo::class],
+    entities = [ActivityType::class, Session::class, Photo::class, Template::class],
     version = 1,
     exportSchema = true,
 )
@@ -18,6 +18,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun activityTypes(): ActivityTypeDao
     abstract fun sessions(): SessionDao
     abstract fun photos(): PhotoDao
+    abstract fun templates(): TemplateDao
 
     companion object {
         fun build(context: Context): AppDatabase =
