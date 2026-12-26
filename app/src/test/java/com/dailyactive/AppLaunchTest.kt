@@ -334,14 +334,9 @@ class AppLaunchTest {
                     advance(32)
                     compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty()
                 }
-                // Swipe rather than performScrollToNode, which hangs on this screen under Robolectric.
-                compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(0)
+                // Jump to the card by its LazyColumn key: Home grows with every feature, so swiping can overshoot.
+                compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToKey(eyebrow.lowercase())
                 advance(600)
-                var swipes = 0
-                while (compose.onAllNodesWithText(eyebrow).fetchSemanticsNodes().isEmpty() && swipes++ < 20) {
-                    compose.onAllNodes(hasScrollToIndexAction())[0].performTouchInput { swipeUp(durationMillis = 200) }
-                    advance(600)
-                }
                 compose.onAllNodesWithText(eyebrow)[0].performSemanticsAction(SemanticsActions.OnClick)
                 advance(1_500)
             }
