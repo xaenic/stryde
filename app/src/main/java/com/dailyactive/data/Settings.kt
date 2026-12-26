@@ -1,0 +1,74 @@
+package com.dailyactive.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+data class AppSettings(
+    val name: String = "",
+    /** Animation duration multiplier: 0 = off, 0.5, 1, 1.5. */
+    val animationSpeed: Float = 1f,
+    val useMiles: Boolean = false,
+    /** A day is active once its countable sessions reach this many minutes. */
+    val activeDayMinutes: Int = 20,
+    val weeklyGoalDays: Int = 4,
+    val weeklyGoalMinutes: Int = 150,
+    val yearGoalDays: Int = 200,
+    val yearGoalKm: Int = 1000,
+    /** The year the goals and stats are about. */
+    val goalYear: Int = 2027,
+)
+
+private val Context.store by preferencesDataStore("settings")
+
+class SettingsRepository(private val context: Context) {
+    private object K {
+        val name = stringPreferencesKey("name")
+        val speed = floatPreferencesKey("animation_speed")
+        val miles = booleanPreferencesKey("use_miles")
+        val activeMin = intPreferencesKey("active_day_minutes")
+        val weekDays = intPreferencesKey("weekly_goal_days")
+        val weekMin = intPreferencesKey("weekly_goal_minutes")
+        val yearDays = intPreferencesKey("year_goal_days")
+        val yearKm = intPreferencesKey("year_goal_km")
+        val year = intPreferencesKey("goal_year")
+    }
+
+    val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
+
+    private fun Preferences.toSettings() = AppSettings().let { d ->
+        AppSettings(
+            name = this[K.name] ?: d.name,
+            animationSpeed = this[K.speed] ?: d.animationSpeed,
+            useMiles = this[K.miles] ?: d.useMiles,
+            activeDayMinutes = this[K.activeMin] ?: d.activeDayMinutes,
+            weeklyGoalDays = this[K.weekDays] ?: d.weeklyGoalDays,
+            weeklyGoalMinutes = this[K.weekMin] ?: d.weeklyGoalMinutes,
+            yearGoalDays = this[K.yearDays] ?: d.yearGoalDays,
+            yearGoalKm = this[K.yearKm] ?: d.yearGoalKm,
+            goalYear = this[K.year] ?: d.goalYear,
+        )
+    }
+
+    suspend fun update(transform: (AppSettings) -> AppSettings) {
+        context.store.edit { p ->
+            val s = transform(p.toSettings())
+            p[K.name] = s.name
+            p[K.speed] = s.animationSpeed
+            p[K.miles] = s.useMiles
+            p[K.activeMin] = s.activeDayMinutes
+            p[K.weekDays] = s.weeklyGoalDays
+            p[K.weekMin] = s.weeklyGoalMinutes
+            p[K.yearDays] = s.yearGoalDays
+            p[K.yearKm] = s.yearGoalKm
+            p[K.year] = s.goalYear
+        }
+    }
+}

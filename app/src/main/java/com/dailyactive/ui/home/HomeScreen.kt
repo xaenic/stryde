@@ -1,0 +1,236 @@
+package com.dailyactive.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dailyactive.data.ActivityType
+import com.dailyactive.data.SessionWithPhotos
+import com.dailyactive.domain.formatDistance
+import com.dailyactive.domain.formatDuration
+import com.dailyactive.domain.weekStart
+import com.dailyactive.ui.Overview
+import com.dailyactive.ui.components.ActivityBadge
+import com.dailyactive.ui.components.DACard
+import com.dailyactive.ui.components.ProgressBar
+import com.dailyactive.ui.components.ProgressRing
+import com.dailyactive.ui.components.SectionHeader
+import com.dailyactive.ui.components.tint
+import com.dailyactive.ui.nav.Nav
+import com.dailyactive.ui.overviewViewModel
+import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.pop
+import com.dailyactive.ui.theme.scaleUp
+import com.dailyactive.ui.theme.slideIn
+import com.dailyactive.ui.theme.slideUp
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+
+/** Bottom padding so content clears the floating bottom bar. */
+val BottomBarClearance = 120.dp
+
+@Composable
+fun HomeScreen(nav: Nav) {
+    val state by overviewViewModel().state.collectAsStateWithLifecycle()
+    LazyColumn(
+        Modifier.fillMaxSize().statusBarsPadding(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = BottomBarClearance),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item("greeting") { Greeting(state, Modifier.slideUp("greeting")) }
+        item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
+        item("year") { YearCard(state, Modifier.scaleUp("year")) }
+        item("quick") { QuickLog(state.enabledTypes, onLog = { nav.logSession(it.id) }) }
+        if (state.sessions.isNotEmpty()) {
+            item("recent-h") { SectionHeader("Recent", modifier = Modifier.slideUp("recent-h")) }
+            items(state.sessions.take(5), key = { it.session.id }) {
+                SessionRow(it, state.typesById[it.session.typeId], state.settings.useMiles, Modifier.scaleUp(it.session.id)) {
+                    nav.editSession(it.session.id)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Greeting(state: Overview, modifier: Modifier) {
+    val hour = LocalTime.now().hour
+    val hello = when (hour) { in 4..11 -> "Good morning"; in 12..17 -> "Good afternoon"; else -> "Good evening" }
+    val name = state.settings.name.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""
+    Column(modifier) {
+        Text(state.today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")).uppercase(), style = com.dailyactive.ui.theme.Eyebrow)
+        Text("$hello$name", style = MaterialTheme.typography.headlineMedium)
+        val line = when {
+            state.todayActive -> "Today counts. Nice work."
+            state.streak > 0 -> "Keep your ${state.streak}-day streak alive today."
+            else -> "One session today starts a streak."
+        }
+        Text(line, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+    }
+}
+
+@Composable
+private fun StreakAndWeek(state: Overview, modifier: Modifier) {
+    DACard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Rounded.LocalFireDepartment, null,
+                        tint = if (state.streak > 0) DA.sunrise else DA.muted,
+                        modifier = Modifier.size(30.dp).pop(state.streak),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("${state.streak}", style = MaterialTheme.typography.displaySmall)
+                }
+                Text("day streak", style = MaterialTheme.typography.labelLarge, color = DA.text2)
+                Spacer(Modifier.height(4.dp))
+                Text("Best ${state.bestStreak} days", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+            }
+            ProgressRing(state.week.dayFraction, size = 112.dp, stroke = 11.dp) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("${state.week.activeDays}/${state.week.goalDays}", style = MaterialTheme.typography.titleLarge)
+                    Text("days", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        WeekDots(state)
+        Spacer(Modifier.height(12.dp))
+        Row {
+            Text("This week", style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f))
+            Text("${state.week.minutes} / ${state.week.goalMinutes} min", style = MaterialTheme.typography.labelMedium)
+        }
+        Spacer(Modifier.height(6.dp))
+        ProgressBar(state.week.minuteFraction, color = DA.sky)
+    }
+}
+
+@Composable
+private fun WeekDots(state: Overview) {
+    val start = weekStart(state.today)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        for (i in 0L..6L) {
+            val day = start.plusDays(i)
+            val active = day in state.activeDays
+            val minutes = state.minutesByDay[day] ?: 0
+            val isToday = day == state.today
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    day.dayOfWeek.name.take(1), style = MaterialTheme.typography.labelSmall,
+                    color = if (isToday) DA.text else DA.muted,
+                )
+                Spacer(Modifier.height(4.dp))
+                Box(
+                    Modifier.size(30.dp).clip(CircleShape).background(
+                        when {
+                            active -> DA.volt
+                            minutes > 0 -> DA.volt.copy(alpha = 0.3f)
+                            isToday -> DA.surface3
+                            else -> DA.surface2
+                        },
+                    ).pop(active, active),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun YearCard(state: Overview, modifier: Modifier) {
+    val year = state.settings.goalYear
+    val today = state.today
+    DACard(modifier.fillMaxWidth()) {
+        if (today.year < year) {
+            val days = ChronoUnit.DAYS.between(today, LocalDate.of(year, 1, 1))
+            SectionHeader("Countdown", "$days days to $year")
+            Text(
+                "Warm up now. Everything you log counts toward your streak today; the $year goals start on 1 January.",
+                style = MaterialTheme.typography.bodyMedium, color = DA.text2,
+            )
+        } else {
+            val sessions = state.inYear(year)
+            val activeDays = state.activeDays.count { it.year == year }
+            val km = sessions.sumOf { it.session.distanceM ?: 0.0 } / 1000.0
+            SectionHeader("$year goal", "$activeDays of ${state.settings.yearGoalDays} active days")
+            Spacer(Modifier.height(10.dp))
+            ProgressBar(activeDays / state.settings.yearGoalDays.coerceAtLeast(1).toFloat())
+            Spacer(Modifier.height(12.dp))
+            Row {
+                Text("Distance", style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f))
+                Text("${km.toInt()} / ${state.settings.yearGoalKm} km", style = MaterialTheme.typography.labelMedium)
+            }
+            Spacer(Modifier.height(6.dp))
+            ProgressBar((km / state.settings.yearGoalKm.coerceAtLeast(1)).toFloat(), color = DA.sunrise)
+        }
+    }
+}
+
+@Composable
+private fun QuickLog(types: List<ActivityType>, onLog: (ActivityType) -> Unit) {
+    Column {
+        SectionHeader("Quick log", modifier = Modifier.slideUp("quick-h"))
+        Spacer(Modifier.height(8.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideIn("quick-row")) {
+            items(types, key = { it.id }) { type ->
+                DACard(onClick = { onLog(type) }, padding = 12.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ActivityBadge(type, size = 34.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(type.name, style = MaterialTheme.typography.titleSmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SessionRow(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val s = item.session
+    DACard(modifier.fillMaxWidth(), onClick = onClick, padding = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ActivityBadge(type, size = 44.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(type?.name ?: "Activity", style = MaterialTheme.typography.titleMedium)
+                val date = LocalDate.ofEpochDay(s.epochDay).format(DateTimeFormatter.ofPattern("EEE d MMM"))
+                val extra = listOfNotNull(s.place.takeIf { it.isNotBlank() }, if (item.photos.isNotEmpty()) "${item.photos.size} photos" else null)
+                Text((listOf(date) + extra).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = DA.muted)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(formatDuration(s.durationSec), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                s.distanceM?.let { Text(formatDistance(it, miles), style = MaterialTheme.typography.bodySmall, color = type?.tint ?: DA.text2) }
+            }
+        }
+    }
+}

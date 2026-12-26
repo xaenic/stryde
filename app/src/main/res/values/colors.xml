@@ -1,0 +1,7 @@
+<resources>
+    <!-- Brand palette: see CLAUDE.md. Compose reads the same values from ui/theme/Theme.kt. -->
+    <color name="bg">#FF0A0D0C</color>
+    <color name="volt">#FFC4F24A</color>
+    <color name="sunrise">#FFFF8A3D</color>
+    <color name="ivory">#FFF4F6EC</color>
+</resources>

@@ -1,0 +1,28 @@
+package com.dailyactive.data
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+/*
+ * Before the first release the schema stays at version 1 and destructive migration is allowed:
+ * add entities and columns freely. After 1.0, bump the version and write a Migration instead.
+ */
+@Database(
+    entities = [ActivityType::class, Session::class, Photo::class],
+    version = 1,
+    exportSchema = true,
+)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun activityTypes(): ActivityTypeDao
+    abstract fun sessions(): SessionDao
+    abstract fun photos(): PhotoDao
+
+    companion object {
+        fun build(context: Context): AppDatabase =
+            Room.databaseBuilder(context, AppDatabase::class.java, "daily-active.db")
+                .fallbackToDestructiveMigration(dropAllTables = true)
+                .build()
+    }
+}

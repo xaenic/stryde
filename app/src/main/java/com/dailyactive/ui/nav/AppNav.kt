@@ -1,0 +1,208 @@
+package com.dailyactive.ui.nav
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.dailyactive.ui.history.HistoryScreen
+import com.dailyactive.ui.home.HomeScreen
+import com.dailyactive.ui.log.LogSessionScreen
+import com.dailyactive.ui.settings.SettingsScreen
+import com.dailyactive.ui.stats.StatsScreen
+import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.LocalSpeed
+import com.dailyactive.ui.theme.MoveEasing
+import com.dailyactive.ui.theme.ms
+import com.dailyactive.ui.theme.pop
+import kotlinx.serialization.Serializable
+import kotlin.reflect.KClass
+
+/*
+ * Type-safe routes (navigation-compose 2.8+). Tabs crossfade; everything else slides up over the
+ * tabs and back down on Back. To add a screen: add a route here and a composable<Route> entry below.
+ */
+object Routes {
+    @Serializable data object Home
+    @Serializable data object History
+    @Serializable data object Stats
+    @Serializable data object Settings
+
+    /** Create (sessionId = 0) or edit a session. [typeId] preselects a type for quick log. */
+    @Serializable data class LogSession(val sessionId: Long = 0, val typeId: String? = null)
+}
+
+private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
+
+private val tabs = listOf(
+    Tab(Routes.Home, Routes.Home::class, "Today", Icons.Rounded.Home),
+    Tab(Routes.History, Routes.History::class, "History", Icons.Rounded.History),
+    Tab(Routes.Stats, Routes.Stats::class, "Stats", Icons.Rounded.BarChart),
+    Tab(Routes.Settings, Routes.Settings::class, "Settings", Icons.Rounded.Settings),
+)
+
+/** Navigation actions screens may call. Keeps screens free of NavController. */
+class Nav(private val controller: NavHostController) {
+    fun back() = controller.popBackStack()
+    fun logSession(typeId: String? = null) = controller.navigate(Routes.LogSession(typeId = typeId))
+    fun editSession(id: Long) = controller.navigate(Routes.LogSession(sessionId = id))
+    fun to(route: Any) = controller.navigate(route)
+    fun tab(route: Any) = controller.navigate(route) {
+        popUpTo(Routes.Home) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+@Composable
+fun AppNav() {
+    val controller = rememberNavController()
+    val nav = remember(controller) { Nav(controller) }
+    val speed = LocalSpeed.current
+    val entry by controller.currentBackStackEntryAsState()
+    val destination = entry?.destination
+    val onTab = tabs.any { destination?.hasRoute(it.cls) == true }
+
+    fun AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.isTabSwitch() =
+        tabs.any { initialState.destination.hasRoute(it.cls) } && tabs.any { targetState.destination.hasRoute(it.cls) }
+
+    Box(Modifier.fillMaxSize()) {
+        NavHost(
+            controller,
+            startDestination = Routes.Home,
+            enterTransition = {
+                if (speed == 0f) EnterTransition.None
+                else if (isTabSwitch()) fadeIn(tween(speed.ms(220), easing = MoveEasing))
+                else fadeIn(tween(speed.ms(260))) + slideInVertically(tween(speed.ms(340), easing = MoveEasing)) { it / 10 }
+            },
+            exitTransition = {
+                if (speed == 0f) ExitTransition.None else fadeOut(tween(speed.ms(180), easing = MoveEasing))
+            },
+            popEnterTransition = {
+                if (speed == 0f) EnterTransition.None else fadeIn(tween(speed.ms(220), easing = MoveEasing))
+            },
+            popExitTransition = {
+                if (speed == 0f) ExitTransition.None
+                else fadeOut(tween(speed.ms(200))) + slideOutVertically(tween(speed.ms(300), easing = MoveEasing)) { it / 10 }
+            },
+        ) {
+            composable<Routes.Home> { HomeScreen(nav) }
+            composable<Routes.History> { HistoryScreen(nav) }
+            composable<Routes.Stats> { StatsScreen(nav) }
+            composable<Routes.Settings> { SettingsScreen(nav) }
+            composable<Routes.LogSession> { LogSessionScreen(nav, it.toRoute<Routes.LogSession>()) }
+        }
+
+        AnimatedVisibility(
+            visible = onTab,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = fadeIn(tween(speed.ms(200))) + slideInVertically(tween(speed.ms(300), easing = MoveEasing)) { it },
+            exit = fadeOut(tween(speed.ms(200))) + slideOutVertically(tween(speed.ms(300), easing = MoveEasing)) { it },
+        ) {
+            BottomBar(
+                selected = tabs.indexOfFirst { destination?.hasRoute(it.cls) == true }.coerceAtLeast(0),
+                onSelect = { nav.tab(tabs[it].route) },
+                onAdd = { nav.logSession() },
+            )
+        }
+    }
+}
+
+/** Floating pill bar: four tabs around a raised volt "+" button. The highlight slides between tabs. */
+@Composable
+private fun BottomBar(selected: Int, onSelect: (Int) -> Unit, onAdd: () -> Unit) {
+    val speed = LocalSpeed.current
+    val slot = 64.dp
+    val addSlot = 72.dp
+    // Slots: tab0 tab1 [+] tab2 tab3
+    val x = slot * selected + (if (selected >= 2) addSlot else 0.dp)
+    val highlight by animateDpAsState(x, tween(speed.ms(280).coerceAtLeast(1), easing = MoveEasing), label = "highlight")
+    val shape = RoundedCornerShape(32.dp)
+    Box(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.shadow(18.dp, shape).clip(shape).background(DA.surface2).border(1.dp, DA.line, shape).padding(6.dp),
+        ) {
+            Box(Modifier.offset(x = highlight).size(slot, 52.dp).clip(RoundedCornerShape(26.dp)).background(DA.volt.copy(alpha = 0.14f)))
+            Row(horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
+                tabs.forEachIndexed { i, tab ->
+                    if (i == 2) {
+                        Box(Modifier.width(addSlot), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier.size(52.dp).clip(CircleShape).background(DA.volt)
+                                    .clickable(onClickLabel = "Log activity", onClick = onAdd),
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(Icons.Rounded.Add, "Log activity", tint = DA.voltInk, modifier = Modifier.size(28.dp)) }
+                        }
+                    }
+                    val active = i == selected
+                    Box(
+                        Modifier.size(slot, 52.dp).clip(RoundedCornerShape(26.dp))
+                            .clickable(remember { MutableInteractionSource() }, indication = null) { onSelect(i) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                tab.icon, tab.label,
+                                tint = if (active) DA.volt else DA.muted,
+                                modifier = Modifier.size(22.dp).pop(active, active),
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(tab.label, style = MaterialTheme.typography.labelSmall, color = if (active) DA.text else DA.muted)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
