@@ -62,9 +62,9 @@ class PlatformLogicTest {
         val settings = AppSettings(dailyReminderEnabled = true, dailyReminderMinute = 605, useMiles = true)
         val backup = BackupData(sessions = listOf(session), activityTypes = listOf(run), settings = settings)
         val json = encodeBackup(backup)
-        assertTrue(json.contains("\"schemaVersion\":1"))
+        assertTrue(json.contains("\"schemaVersion\":2"))
         assertEquals(backup, decodeBackup(json))
-        assertThrows(IllegalArgumentException::class.java) { decodeBackup(json.replace("\"schemaVersion\":1", "\"schemaVersion\":2")) }
+        assertThrows(IllegalArgumentException::class.java) { decodeBackup(json.replace("\"schemaVersion\":2", "\"schemaVersion\":3")) }
         assertThrows(IllegalArgumentException::class.java) { decodeBackup(encodeBackup(backup.copy(sessions = listOf(session, session)))) }
     }
 
