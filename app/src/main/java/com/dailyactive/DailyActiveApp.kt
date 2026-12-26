@@ -32,6 +32,7 @@ class AppGraph(app: Application) {
     val weights = WeightRepository(db)
     val cloud = com.dailyactive.cloud.CloudService(app, this)
     val zepp = com.dailyactive.zepp.ZeppBridge(app, this)
+    val health by lazy { com.dailyactive.health.HealthSync(app, db, sessions, types) }
 }
 
 class DailyActiveApp : Application() {
@@ -43,6 +44,7 @@ class DailyActiveApp : Application() {
         graph = AppGraph(this)
         installPlatformIntegrations(this)
         graph.cloud.start()
+        com.dailyactive.health.installHealthSync(this)
         graph.scope.launch { graph.types.ensureBuiltIns() }
         graph.zepp.install()
     }

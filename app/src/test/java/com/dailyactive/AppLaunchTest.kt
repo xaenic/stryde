@@ -3,6 +3,7 @@ package com.dailyactive
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -297,6 +298,33 @@ class AppLaunchTest {
             openReviewFromStats()
             assertTrue("empty state missing: ${visibleTexts()}", compose.onAllNodesWithText("Not enough data yet").fetchSemanticsNodes().isNotEmpty())
             compose.onNodeWithText("Share").assertDoesNotExist()
+        }
+    }
+
+    /** Settings → Health Connect opens even though this "phone" has no Health Connect to talk to. */
+    @Test fun healthConnectScreenOpens() {
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, name = "Tester", animationSpeed = 0f) }
+        }
+        compose.mainClock.autoAdvance = false
+        try { ActivityScenario.launch(MainActivity::class.java).use {
+            advance(3_000)
+            dismissCelebrations()
+            compose.onNodeWithText("Settings").performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            // Settings is one LazyColumn; its Health Connect item has the key "health".
+            compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToKey("health")
+            advance(500)
+            compose.onAllNodesWithText("Set up Health Connect")[0].performSemanticsAction(SemanticsActions.OnClick)
+            advance(2_000)
+            assertTrue(
+                "Health Connect screen not shown: ${visibleTexts()}",
+                compose.onAllNodesWithText("Your watch, in Stryde").fetchSemanticsNodes().isNotEmpty(),
+            )
+        } } finally {
+            // DataStore is shared by every test in this JVM: leave first-launch state for the others.
+            runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
         }
     }
 }

@@ -138,6 +138,8 @@ object Routes {
 
     /** The Wrapped-style story of one year (ui/review/). */
     @Serializable data class YearReview(val year: Int)
+    /** Health Connect: connect, sync status, sources and sharing. */
+    @Serializable data object HealthConnect
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, val label: String, val icon: ImageVector)
@@ -292,6 +294,7 @@ fun AppNav() {
                 com.dailyactive.ui.social.SocialScreen(nav, it.toRoute<Routes.Cloud>().invite)
             }
             composable<Routes.YearReview> { com.dailyactive.ui.review.YearReviewScreen(nav, it.toRoute<Routes.YearReview>().year) }
+            composable<Routes.HealthConnect> { com.dailyactive.ui.health.HealthConnectScreen(nav) }
         }
 
         AnimatedVisibility(
