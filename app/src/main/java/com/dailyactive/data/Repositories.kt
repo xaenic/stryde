@@ -1,5 +1,6 @@
 package com.dailyactive.data
 
+import androidx.room.withTransaction
 import com.dailyactive.domain.localizeBuiltInName
 import com.dailyactive.domain.storeBuiltInName
 import com.dailyactive.domain.BuiltInTypes
@@ -53,14 +54,47 @@ class SessionRepository(
     }
 
     /** Deletes the row but keeps photo files, so [restore] (undo) can put it back. */
-    suspend fun delete(id: Long): SessionWithPhotos? {
-        val existing = db.sessions().get(id) ?: return null
-        db.sessions().delete(id)
+    suspend fun delete(id: Long): SessionWithPhotos? = trash(id)?.item
+
+    /**
+     * Deletes the session and returns everything linked to it, for [untrash]. Photo files stay:
+     * the caller deletes them once Undo has expired.
+     */
+    suspend fun trash(id: Long): DeletedSession? {
+        val deleted = db.withTransaction {
+            val existing = db.sessions().get(id) ?: return@withTransaction null
+            val trash = db.sessionTrash()
+            DeletedSession(
+                item = existing,
+                points = trash.points(id),
+                vehicleId = db.garage().vehicleFor(id),
+                gearIds = db.garage().gearFor(id),
+                healthLinkIds = trash.healthLinks(id),
+            ).also { db.sessions().delete(id) }
+        } ?: return null
         onSessionsChanged()
-        return existing
+        return deleted
+    }
+
+    /** Undo for [trash]: the session comes back with its own id, track, photos and links. Returns its id. */
+    suspend fun untrash(deleted: DeletedSession): Long {
+        val id = db.withTransaction {
+            val trash = db.sessionTrash()
+            val session = deleted.item.session
+            // Same id, so cloud sync and anything else keyed by it still recognises the session.
+            val id = trash.insertSession(session).takeIf { it != -1L } ?: db.sessions().upsert(session.copy(id = 0))
+            trash.insertPhotos(deleted.item.photos.map { it.copy(id = 0, sessionId = id) })
+            trash.insertPoints(deleted.points.map { it.copy(id = 0, sessionId = id) })
+            deleted.vehicleId?.let { trash.vehicleExists(it) }?.let { db.garage().linkVehicle(SessionVehicle(id, it)) }
+            if (deleted.gearIds.isNotEmpty()) db.garage().linkGear(trash.existingGear(deleted.gearIds).map { SessionGear(id, it) })
+            if (deleted.healthLinkIds.isNotEmpty()) trash.relinkHealth(deleted.healthLinkIds, id)
+            id
+        }
+        onSessionsChanged()
+        return id
     }
 
     suspend fun restore(item: SessionWithPhotos) {
-        save(item.session.copy(id = 0), item.photos.map { it.path })
+        untrash(DeletedSession(item))
     }
 }

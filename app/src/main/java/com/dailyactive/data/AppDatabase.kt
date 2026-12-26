@@ -36,6 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun garage(): GarageDao
     abstract fun water(): WaterDao
     abstract fun sleep(): SleepDao
+    abstract fun sessionTrash(): SessionTrashDao
 
     companion object {
         fun build(context: Context): AppDatabase =

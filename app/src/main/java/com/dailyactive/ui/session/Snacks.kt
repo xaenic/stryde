@@ -17,7 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dailyactive.AppGraph
-import com.dailyactive.data.SessionWithPhotos
+import com.dailyactive.data.DeletedSession
 import com.dailyactive.ui.appGraph
 import com.dailyactive.ui.theme.DA
 import kotlinx.coroutines.CancellationException
@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 object SessionSnacks {
     sealed interface Snack {
         data class Message(val text: String) : Snack
-        data class Deleted(val item: SessionWithPhotos, val label: String) : Snack
+        data class Deleted(val item: DeletedSession, val label: String) : Snack
     }
 
     internal val queue = Channel<Snack>(Channel.UNLIMITED)
@@ -40,11 +40,11 @@ object SessionSnacks {
 
     /**
      * Deletes the session now but keeps its photo files until the Undo snackbar is gone, so
-     * [com.dailyactive.data.SessionRepository.restore] can bring it back whole.
+     * [com.dailyactive.data.SessionRepository.untrash] can bring it back whole, links and all.
      */
     fun delete(graph: AppGraph, id: Long, label: String) {
         graph.scope.launch {
-            val removed = graph.sessions.delete(id) ?: return@launch
+            val removed = graph.sessions.trash(id) ?: return@launch
             queue.trySend(Snack.Deleted(removed, label))
         }
     }
@@ -71,9 +71,9 @@ fun SessionSnackbarHost(aboveBar: Boolean, modifier: Modifier = Modifier) {
                         throw e
                     }
                     graph.scope.launch {
-                        if (result == SnackbarResult.ActionPerformed) graph.sessions.restore(snack.item)
+                        if (result == SnackbarResult.ActionPerformed) graph.sessions.untrash(snack.item)
                         // Undo has expired: only now can the photo files go.
-                        else snack.item.photos.forEach { graph.photos.delete(it.path) }
+                        else snack.item.item.photos.forEach { graph.photos.delete(it.path) }
                     }
                 }
             }
