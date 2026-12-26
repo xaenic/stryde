@@ -119,6 +119,7 @@ fun HomeScreen(nav: Nav) {
         item("weight") { WeightCard(state.settings.useMiles, state.today, nav, Modifier.scaleUp("weight")) }
         item("achievements") { AchievementsEntryCard(nav, Modifier.scaleUp("achievements")) }
         item("challenges") { ChallengesEntryCard(nav, Modifier.scaleUp("challenges")) }
+        item("garage") { com.dailyactive.ui.garage.GarageHomeCard(nav, Modifier.scaleUp("garage")) }
         item("quick") { QuickLog(state.enabledTypes, onLog = { nav.logSession(it.id) }) }
         if (templates.isNotEmpty()) item("templates") { TemplatesRow(templates, nav) }
         if (state.sessions.isNotEmpty()) {

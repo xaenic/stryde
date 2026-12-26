@@ -48,6 +48,7 @@ class CloudMigrationTest {
         val db = Room.databaseBuilder(context, AppDatabase::class.java, name)
             .addMigrations(CloudMigration)
             .addMigrations(com.dailyactive.data.TrailMigration)
+            .addMigrations(com.dailyactive.data.GarageMigration)
             .addMigrations(com.dailyactive.data.RecoveryMigration)
             .build()
         try {

@@ -93,6 +93,7 @@ fun SleepScreen(nav: Nav) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             BackTopBar("Sleep", onBack = { nav.back() })
             if (data != null && data.entries.isEmpty()) {
+                HealthSleepCard(Modifier.padding(horizontal = 20.dp).scaleUp("sleep-health"))
                 EmptyState(
                     Icons.Rounded.Bedtime, "No nights logged yet",
                     "Log when you went to bed and woke up. Regular, 7–9 hour nights do more for recovery than anything else.",
@@ -104,6 +105,7 @@ fun SleepScreen(nav: Nav) {
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = BottomBarClearance),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    item("health") { HealthSleepCard(Modifier.scaleUp("sleep-health")) }
                     item("chart") {
                         val history = sleepHistory(data.nights, today, NIGHTS)
                         DACard(Modifier.fillMaxWidth().scaleUp("sleep-chart")) {

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stryde</string>
+    <string name="start">Start</string>
+    <string name="start_activity">Start an activity</string>
+    <string name="day_streak">DAY STREAK</string>
+    <string name="day_streak_one">DAY STREAK</string>
+    <string name="streak_short">streak</string>
+    <string name="min_short">min</string>
+    <string name="streak_description">%1$d day streak</string>
+    <string name="today_minutes">%1$d / %2$d min</string>
+    <string name="not_synced">Open Stryde on your phone to sync</string>
+    <string name="stale">Not synced for a while</string>
+    <string name="not_counted">Logged, not counted</string>
+    <string name="workout">Workout</string>
+    <string name="workout_channel">Workouts</string>
+    <string name="workout_running">Stryde is recording</string>
+    <string name="paused">PAUSED</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="finish">Finish</string>
+    <string name="gps_searching">Finding GPS…</string>
+    <string name="gps_lost">GPS lost</string>
+    <string name="too_short">Under a minute, so it wasn\'t saved.</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="discard">Discard</string>
+    <string name="avg_hr">Avg %1$d · max %2$d bpm</string>
+    <string name="kcal">%1$d kcal</string>
+    <string name="tile_label">Stryde streak</string>
+    <string name="tile_description">Your streak, today\'s minutes and a Start button</string>
+    <string name="complication_streak">Stryde streak</string>
+    <string name="complication_today">Stryde today</string>
+</resources>

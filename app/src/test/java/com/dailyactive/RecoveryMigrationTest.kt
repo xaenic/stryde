@@ -25,10 +25,10 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class RecoveryMigrationTest {
-    @Test fun version3UpgradesWithDataIntactAndRecoveryTablesWork() = runBlocking {
+    @Test fun version5UpgradesWithDataIntactAndRecoveryTablesWork() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.deleteDatabase("daily-active.db")
-        seedVersion3(context)
+        seedVersion5(context)
         val db = AppDatabase.build(context)
         try {
             val session = db.sessions().observe(1).first()!!.session
@@ -54,11 +54,11 @@ class RecoveryMigrationTest {
         }
     }
 
-    private fun seedVersion3(context: Context) {
-        val relative = "schemas/com.dailyactive.data.AppDatabase/3.json"
+    private fun seedVersion5(context: Context) {
+        val relative = "schemas/com.dailyactive.data.AppDatabase/5.json"
         val file = listOf(File(relative), File("app/$relative")).first { it.isFile }
         val schema = Json.parseToJsonElement(file.readText()).jsonObject.getValue("database").jsonObject
-        val callback = object : SupportSQLiteOpenHelper.Callback(3) {
+        val callback = object : SupportSQLiteOpenHelper.Callback(5) {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 schema.getValue("entities").jsonArray.forEach { item ->
                     val entity = item.jsonObject

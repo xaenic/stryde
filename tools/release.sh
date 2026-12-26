@@ -16,7 +16,7 @@ repo="xaenic/stryde"
 [ -z "$(git status --porcelain)" ] || { echo "Commit your changes first" >&2; exit 1; }
 
 export JAVA_HOME="${JAVA_HOME:-/c/Program Files/Android/Android Studio/jbr}"
-./gradlew --console=plain testDebugUnitTest assembleRelease
+./gradlew --console=plain testDebugUnitTest assembleRelease :wear:assembleRelease
 
 code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -1)
 name=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
@@ -63,4 +63,12 @@ if command -v npx >/dev/null 2>&1 && [ -f watch-zepp/package.json ]; then
     else
         echo "Zepp watch app build failed: $tag was published without Stryde-zepp.zab" >&2
     fi
+fi
+
+# Wear OS watch app (:wear): same key and applicationId as the phone app, which the Data Layer
+# requires. Built above with the phone APK. Stable link: releases/latest/download/Stryde-Wear.apk
+if [ -f wear/build/outputs/apk/release/wear-release.apk ]; then
+    cp wear/build/outputs/apk/release/wear-release.apk "$out/Stryde-Wear.apk"
+    gh release upload "$tag" --repo "$repo" "$out/Stryde-Wear.apk"
+    echo "Attached the Wear OS app: https://github.com/$repo/releases/latest/download/Stryde-Wear.apk"
 fi

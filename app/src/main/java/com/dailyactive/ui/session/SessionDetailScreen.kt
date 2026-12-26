@@ -238,6 +238,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
 @Composable
 fun SessionExtras(sessionId: Long) {
     RouteCard(sessionId)
+    com.dailyactive.ui.health.SessionHealthCard(sessionId)
 }
 
 @Composable

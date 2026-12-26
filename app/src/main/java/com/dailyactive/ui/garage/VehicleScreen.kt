@@ -1,0 +1,275 @@
+package com.dailyactive.ui.garage
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LocalGasStation
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dailyactive.domain.DueState
+import com.dailyactive.domain.costPerUnit
+import com.dailyactive.domain.distanceUnit
+import com.dailyactive.domain.formatDistance
+import com.dailyactive.domain.formatDuration
+import com.dailyactive.domain.formatEconomy
+import com.dailyactive.domain.formatOdometer
+import com.dailyactive.domain.formatPer100
+import com.dailyactive.domain.monthlyFuelSpend
+import com.dailyactive.domain.FuelFill
+import com.dailyactive.garage.ServiceView
+import com.dailyactive.garage.VehicleView
+import com.dailyactive.ui.appGraph
+import com.dailyactive.ui.components.DACard
+import com.dailyactive.ui.components.ProgressBar
+import com.dailyactive.ui.components.SectionHeader
+import com.dailyactive.ui.components.StatTile
+import com.dailyactive.ui.components.TileRow
+import com.dailyactive.ui.home.BottomBarClearance
+import com.dailyactive.ui.nav.Nav
+import com.dailyactive.ui.nav.Routes
+import com.dailyactive.ui.overviewViewModel
+import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.Eyebrow
+import com.dailyactive.ui.theme.scaleUp
+import com.dailyactive.ui.theme.slideUp
+import com.dailyactive.ui.wellness.rememberHaptics
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlin.math.abs
+
+@Composable
+fun VehicleScreen(nav: Nav, id: Long) {
+    val garage = rememberGarage()
+    val overview by overviewViewModel().state.collectAsStateWithLifecycle()
+    val miles = overview.settings.useMiles
+    val repo = appGraph().garage
+    val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
+    // Ids survive rotation; 0 means "new".
+    var fillDialog by rememberSaveable { mutableStateOf<Long?>(null) }
+    var itemDialog by rememberSaveable { mutableStateOf<Long?>(null) }
+    var serviceDialog by rememberSaveable { mutableStateOf<Long?>(null) }
+    val v = garage.vehicles.firstOrNull { it.vehicle.id == id }
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        GarageTopBar(v?.vehicle?.name ?: "Vehicle", { nav.back() }) {
+            if (v != null) TextButton({ nav.to(Routes.EditVehicle(id)) }) { Text("Edit") }
+        }
+        if (garage.loaded && v == null) {
+            Text("This vehicle was removed.", color = DA.text2, modifier = Modifier.padding(20.dp))
+            return@Column
+        }
+        if (v == null) return@Column
+        LazyColumn(
+            Modifier.weight(1f),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = BottomBarClearance),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item("hero") { Hero(v, miles, Modifier.slideUp("vehicle-hero-$id")) }
+            item("maintenance-h") {
+                SectionHeader("Maintenance", modifier = Modifier.slideUp("maint-h")) {
+                    TextButton({ itemDialog = 0 }) { Text("Add item") }
+                }
+            }
+            if (v.services.isEmpty()) item("no-services") {
+                Text(
+                    "Add oil changes, chain lube or tyres with an interval, and Stryde tells you when they're due.",
+                    style = MaterialTheme.typography.bodyMedium, color = DA.text2,
+                )
+            }
+            items(v.services, key = { "s-${it.item.id}" }) { s ->
+                ServiceCard(s, miles, Modifier.scaleUp("service-${s.item.id}"), edit = { itemDialog = s.item.id }) { serviceDialog = s.item.id }
+            }
+            if (v.kind.usesFuel) fuel(v, miles, overview.today) { fillDialog = it }
+            rides(v, miles, nav)
+        }
+    }
+
+    fillDialog?.let { fillId ->
+        val existing = v?.fills?.firstOrNull { it.id == fillId }
+        FillUpDialog(
+            id, existing, v?.odometerM ?: 0.0, miles,
+            onSave = { fill -> haptics.confirm(); scope.launch { repo.saveFill(fill) }; fillDialog = null },
+            onDelete = existing?.let { { scope.launch { repo.deleteFill(it.id) }; fillDialog = null } },
+            onDismiss = { fillDialog = null },
+        )
+    }
+    itemDialog?.let { itemId ->
+        val existing = v?.services?.firstOrNull { it.item.id == itemId }?.item
+        ServiceItemDialog(
+            id, existing, v?.odometerM ?: 0.0, miles, v?.services.orEmpty().map { it.item.kind }.toSet(),
+            onSave = { item -> scope.launch { repo.saveServiceItem(item) }; itemDialog = null },
+            onDelete = existing?.let { { scope.launch { repo.deleteServiceItem(it.id) }; itemDialog = null } },
+            onDismiss = { itemDialog = null },
+        )
+    }
+    serviceDialog?.let { itemId ->
+        val item = v?.services?.firstOrNull { it.item.id == itemId }?.item
+        if (item != null) LogServiceDialog(
+            item, v.odometerM, miles,
+            onSave = { record -> haptics.confirm(); scope.launch { repo.logService(record) }; serviceDialog = null },
+            onDismiss = { serviceDialog = null },
+        )
+    }
+}
+
+@Composable
+private fun Hero(v: VehicleView, miles: Boolean, modifier: Modifier) {
+    DACard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            VehicleThumb(v, 72)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                val sub = listOfNotNull(v.vehicle.year?.toString(), v.vehicle.make.ifBlank { null }, v.vehicle.model.ifBlank { null }).joinToString(" ")
+                Text(sub.ifBlank { v.kind.label }, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+                Text(formatOdometer(v.odometerM, miles), style = MaterialTheme.typography.headlineMedium)
+                Text("Odometer, with rides since the last reading", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServiceCard(s: ServiceView, miles: Boolean, modifier: Modifier, edit: () -> Unit, log: () -> Unit) {
+    val due = s.due
+    DACard(modifier.fillMaxWidth(), onClick = edit) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(s.item.name, style = MaterialTheme.typography.titleMedium)
+                val parts = buildList {
+                    due.remainingM?.let { add(if (it >= 0) "${formatDistance(it, miles)} left" else "${formatDistance(abs(it), miles)} over") }
+                    due.dueDate?.let { add("due ${it.format(dayFormat)}") }
+                }
+                Text(parts.joinToString(" · ").ifBlank { "No interval set" }, style = MaterialTheme.typography.bodySmall, color = DA.text2)
+            }
+            StatusPill(due.state)
+        }
+        if (due.remainingM != null || due.dueDate != null) {
+            Spacer(Modifier.height(10.dp))
+            ProgressBar(due.used.toFloat(), color = dueColor(due.state))
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                s.last?.let { "Last done ${dayText(it.epochDay)}" + (it.cost?.let { c -> " · ${money(c)}" } ?: "") } ?: "Not logged yet",
+                style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f),
+            )
+            TextButton(log) { Text(if (due.state == DueState.Ok) "Log service" else "Done it", color = DA.volt) }
+        }
+        if (s.history.size > 1) {
+            Text("HISTORY", style = Eyebrow, modifier = Modifier.padding(top = 4.dp))
+            s.history.take(5).forEach { r ->
+                Text(
+                    "${dayText(r.epochDay)} · ${formatOdometer(r.odometerM, miles)}" + (r.notes.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall, color = DA.text2,
+                )
+            }
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.fuel(v: VehicleView, miles: Boolean, today: LocalDate, open: (Long) -> Unit) {
+    item("fuel-h") {
+        SectionHeader("Fuel", modifier = Modifier.slideUp("fuel-h")) { TextButton({ open(0) }) { Text("Log fill-up") } }
+    }
+    val fuel = v.fuel
+    if (v.fills.isEmpty()) {
+        item("no-fuel") {
+            Text("Log fill-ups with the odometer and litres. Two full tanks in a row give your consumption.", color = DA.text2, style = MaterialTheme.typography.bodyMedium)
+        }
+        return
+    }
+    item("fuel-tiles") {
+        TileRow {
+            StatTile(fuel.kmPerLitre?.let { formatEconomy(it, miles) } ?: "—", "average", Modifier.weight(1f).scaleUp("fuel-avg"), accent = DA.sky)
+            StatTile(fuel.litresPer100Km?.let { formatPer100(it) } ?: "—", "consumption", Modifier.weight(1f).scaleUp("fuel-100"))
+        }
+    }
+    item("fuel-tiles-2") {
+        TileRow {
+            StatTile(fuel.costPerKm?.let { money(costPerUnit(it, miles)) } ?: "—", "per ${distanceUnit(miles)}", Modifier.weight(1f).scaleUp("fuel-cost"), accent = DA.sunrise)
+            StatTile(money(fuel.totalCost), "${typed(fuel.totalLitres, 1)} L in total", Modifier.weight(1f).scaleUp("fuel-total"))
+        }
+    }
+    if (fuel.segments.size >= 2) item("consumption-chart") {
+        DACard(Modifier.fillMaxWidth().scaleUp("consumption-chart")) {
+            SectionHeader("Consumption", "Tank by tank")
+            Spacer(Modifier.height(12.dp))
+            ConsumptionChart(
+                fuel.segments.map { it.kmPerLitre }, { formatEconomy(it, miles) },
+                "Consumption over ${fuel.segments.size} tanks, latest ${formatEconomy(fuel.segments.last().kmPerLitre, miles)}",
+            )
+        }
+    }
+    item("spend-chart") {
+        val spend = monthlyFuelSpend(v.fills.map { FuelFill(it.id, it.epochDay, it.odometerM, it.litres, it.cost, it.fullTank) }, today)
+        DACard(Modifier.fillMaxWidth().scaleUp("spend-chart")) {
+            SectionHeader("Fuel spend", "Per month")
+            Spacer(Modifier.height(12.dp))
+            GarageBarChart(
+                spend.map { (m, c) -> m.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()) to c },
+                DA.sunrise, ::money, "Fuel spend per month, ${money(spend.sumOf { it.second })} in six months",
+            )
+        }
+    }
+    items(v.fills.take(20), key = { "f-${it.id}" }) { f ->
+        Row(
+            Modifier.fillMaxWidth().clickable(onClickLabel = "Edit fill-up") { open(f.id) }.padding(vertical = 6.dp).scaleUp("fill-${f.id}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.LocalGasStation, null, tint = if (f.fullTank) DA.sky else DA.muted)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("${typed(f.litres)} L · ${money(f.cost)}", style = MaterialTheme.typography.titleSmall)
+                Text("${dayText(f.epochDay)} · ${formatOdometer(f.odometerM, miles)}${if (f.fullTank) "" else " · top-up"}", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+            }
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.rides(v: VehicleView, miles: Boolean, nav: Nav) {
+    val stats = v.rideStats ?: return
+    item("rides-h") { SectionHeader("Rides", modifier = Modifier.slideUp("rides-h")) }
+    item("ride-tiles") {
+        TileRow {
+            StatTile("${stats.rides}", "rides", Modifier.weight(1f).scaleUp("v-rides"))
+            StatTile(formatDistance(stats.meters, miles), formatDuration(stats.seconds.toInt()), Modifier.weight(1f).scaleUp("v-km"), accent = DA.volt)
+        }
+    }
+    stats.longest?.let { longest ->
+        item("v-longest") {
+            DACard(Modifier.fillMaxWidth().scaleUp("v-longest"), onClick = { nav.sessionDetail(longest.sessionId) }) {
+                Text("LONGEST RIDE", style = Eyebrow)
+                Text(formatDistance(longest.meters, miles), style = MaterialTheme.typography.titleLarge, color = DA.sunrise)
+                Text(dayText(longest.epochDay), style = MaterialTheme.typography.bodySmall, color = DA.muted)
+            }
+        }
+    }
+}

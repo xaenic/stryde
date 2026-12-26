@@ -138,6 +138,16 @@ object Routes {
 
     /** The Wrapped-style story of one year (ui/review/). */
     @Serializable data class YearReview(val year: Int)
+    /** Health Connect: connect, sync status, sources and sharing. */
+    @Serializable data object HealthConnect
+
+    /** Garage: vehicles, fuel, maintenance, gear and ride stats. */
+    @Serializable data object Garage
+    @Serializable data class Vehicle(val id: Long)
+
+    /** Edit a vehicle or gear, or add one when [id] is 0. */
+    @Serializable data class EditVehicle(val id: Long = 0)
+    @Serializable data class EditGear(val id: Long = 0)
 
     /** Water goal, history and reminders (ui/recovery/). */
     @Serializable data object Hydration
@@ -299,6 +309,13 @@ fun AppNav() {
                 com.dailyactive.ui.social.SocialScreen(nav, it.toRoute<Routes.Cloud>().invite)
             }
             composable<Routes.YearReview> { com.dailyactive.ui.review.YearReviewScreen(nav, it.toRoute<Routes.YearReview>().year) }
+            composable<Routes.HealthConnect> { com.dailyactive.ui.health.HealthConnectScreen(nav) }
+            composable<Routes.Garage>(deepLinks = listOf(navDeepLink { uriPattern = com.dailyactive.garage.GARAGE_URI })) {
+                com.dailyactive.ui.garage.GarageScreen(nav)
+            }
+            composable<Routes.Vehicle> { com.dailyactive.ui.garage.VehicleScreen(nav, it.toRoute<Routes.Vehicle>().id) }
+            composable<Routes.EditVehicle> { com.dailyactive.ui.garage.EditVehicleScreen(nav, it.toRoute<Routes.EditVehicle>().id) }
+            composable<Routes.EditGear> { com.dailyactive.ui.garage.EditGearScreen(nav, it.toRoute<Routes.EditGear>().id) }
             composable<Routes.Hydration> { com.dailyactive.ui.recovery.HydrationScreen(nav) }
             composable<Routes.Sleep> { com.dailyactive.ui.recovery.SleepScreen(nav) }
             composable<Routes.Recovery> { com.dailyactive.ui.recovery.RecoveryScreen(nav) }

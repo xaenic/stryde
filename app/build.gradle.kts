@@ -108,9 +108,15 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.work.runtime.ktx)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.health.connect.client)
 
     implementation(libs.osmdroid.android)
     implementation(libs.okhttp)
+
+    // Wear OS sync (app/.../wear/): guarded, so phones without Play services still run.
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.androidx.fragment)
 
     testImplementation(libs.junit)
     // Launch smoke test on the JVM (no emulator): app/src/test/.../AppLaunchTest.kt

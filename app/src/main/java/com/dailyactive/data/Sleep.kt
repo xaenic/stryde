@@ -52,9 +52,8 @@ interface SleepDao {
 }
 
 /**
- * The hook for reading sleep from elsewhere. When a Health Connect client lands (a `health/`
- * package), implement this with `SleepSessionRecord`s and call [SleepRepository.import]: records are
- * keyed by their id, so importing the same range twice is harmless.
+ * Sleep from elsewhere, e.g. Health Connect (ui/recovery/HealthSleep.kt). Records are keyed by their
+ * id, so importing the same range twice is harmless.
  */
 fun interface SleepSource {
     /** Sleep that ended after [sinceMillis]: (external id, bedAt, wakeAt). */
@@ -98,10 +97,9 @@ class SleepRepository(private val db: AppDatabase) {
 }
 
 /**
- * Adds water and sleep logs. Written 3 → 5 because a parallel branch takes 4; the coordinator
- * renumbers it to (4, 5) at merge. It only creates tables, so existing data is untouched.
+ * 6: water and sleep logs. It only creates its own tables, so existing data is untouched.
  */
-val RecoveryMigration = object : Migration(3, 5) {
+val RecoveryMigration = object : Migration(5, 6) {
     override fun migrate(db: SupportSQLiteDatabase) = createRecoveryTables(db)
 }
 
