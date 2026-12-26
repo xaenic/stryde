@@ -1,10 +1,17 @@
 package com.dailyactive
 
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.dailyactive.data.Session
@@ -39,6 +46,22 @@ class AppLaunchTest {
         compose.mainClock.advanceTimeBy(ms)
     }
 
+    private fun visibleTexts(): List<String> =
+        compose.onAllNodes(androidx.compose.ui.test.isRoot().not()).fetchSemanticsNodes()
+            .mapNotNull { node ->
+                node.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.joinToString()
+            }
+
+    private fun dismissCelebrations() {
+        repeat(20) {
+            val button = listOf("Tap to continue", "Next (", "Continue").firstOrNull { label ->
+                compose.onAllNodesWithText(label, substring = label != "Continue").fetchSemanticsNodes().isNotEmpty()
+            } ?: return
+            compose.onAllNodesWithText(button, substring = button != "Continue")[0].performClick()
+            advance(1_200)
+        }
+    }
+
     @Test fun firstLaunchShowsOnboardingWithoutCrashing() {
         compose.mainClock.autoAdvance = false
         ActivityScenario.launch(MainActivity::class.java).use {
@@ -48,10 +71,122 @@ class AppLaunchTest {
         }
     }
 
-    @Test fun everyTabOpensWithHistory() {
+    @Test fun cloudScreenOpensFromSettingsWhenConfigured() {
+        runBlocking {
+            graph.settings.update { it.copy(onboardingDone = true, animationSpeed = 0f) }
+        }
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(
+            "https://strydetest.supabase.co", "sb_publishable_stryde_test",
+        ))
+        compose.mainClock.autoAdvance = false
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                advance(3_000)
+                dismissCelebrations()
+                compose.onNodeWithText("Settings").performSemanticsAction(SemanticsActions.OnClick)
+                advance(1_500)
+                val cloudEntry = compose.onAllNodesWithText("Cloud & friends", substring = true)
+                assertTrue("Cloud entry missing (configured=${graph.cloud.configuration.value != null}): ${visibleTexts()}",
+                    cloudEntry.fetchSemanticsNodes().isNotEmpty())
+                cloudEntry[0].performSemanticsAction(SemanticsActions.OnClick)
+                advance(1_500)
+                assertTrue(compose.onAllNodesWithText("Sign in to Stryde", ignoreCase = true).fetchSemanticsNodes().isNotEmpty())
+            }
+        } finally {
+            graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        }
+    }
+
+    @Test fun mapsAndSavedTrailsOpenWithGpsHistory() {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
         runBlocking {
             graph.types.ensureBuiltIns()
-            graph.settings.update { it.copy(onboardingDone = true, name = "Tester") }
+            graph.settings.update { it.copy(onboardingDone = true, animationSpeed = 0f) }
+            com.dailyactive.ui.map.saveTileUrl(
+                ApplicationProvider.getApplicationContext(), "https://127.0.0.1:1/{z}/{x}/{y}.png",
+            )
+            val id = graph.sessions.save(
+                Session(typeId = "hiking", startAt = System.currentTimeMillis(), epochDay = 0,
+                    durationSec = 90, distanceM = 120.0, place = "GPS Ridge", source = "gps"),
+                emptyList(),
+            )
+            val points = listOf(
+                com.dailyactive.data.TrackPoint(sessionId = id, lat = 14.0, lon = 121.0,
+                    altitude = null, accuracy = 4.0, time = 0, segmentMeters = 0.0,
+                    segmentSeconds = 0.0, smoothedAltitude = null),
+                com.dailyactive.data.TrackPoint(sessionId = id, lat = 14.001, lon = 121.0,
+                    altitude = null, accuracy = 4.0, time = 10, segmentMeters = 120.0,
+                    segmentSeconds = 10.0, smoothedAltitude = null),
+            )
+            graph.db.tracks().insert(points)
+        }
+        compose.mainClock.autoAdvance = false
+        ActivityScenario.launch(MainActivity::class.java).use {
+            fun awaitText(label: String, substring: Boolean = false) {
+                compose.waitUntil(5_000) {
+                    advance(32)
+                    compose.onAllNodesWithText(label, substring = substring).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+            fun click(label: String, substring: Boolean = false) {
+                awaitText(label, substring)
+                compose.onNodeWithText(label, substring = substring).performSemanticsAction(SemanticsActions.OnClick)
+                advance(1_500)
+            }
+            fun scrollToDetailsRoute() {
+                compose.waitUntil(5_000) {
+                    advance(32)
+                    compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty()
+                }
+                // The seeded session has a hero, statistics and place before its GPS route.
+                compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(3)
+                advance(1_500)
+            }
+
+            advance(3_000)
+            dismissCelebrations()
+            click("History")
+            compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(hasText("GPS Ridge", substring = true))
+            click("GPS Ridge", substring = true)
+            scrollToDetailsRoute()
+            click("Full-screen map")
+            awaitText("Route map")
+            clickBack()
+            scrollToDetailsRoute()
+            click("Save trail")
+            awaitText("Save favourite trail")
+            click("Save")
+            compose.waitUntil(5_000) {
+                advance(32)
+                compose.onAllNodesWithText("Save favourite trail").fetchSemanticsNodes().isEmpty()
+            }
+            clickBack()
+            click("Stats")
+            click("Route heatmap")
+            awaitText("All years")
+            click("Hiking")
+            clickBack()
+            click("Favourite trails")
+            awaitText("GPS Ridge")
+            click("Offline maps")
+            awaitText("Tile server URL")
+            click("Cancel")
+            click("Follow this trail")
+            compose.onNodeWithText("GPS tracking").assertExists()
+            awaitText("GPS Ridge")
+        }
+    }
+
+    private fun clickBack() {
+        compose.onNodeWithContentDescription("Back").performSemanticsAction(SemanticsActions.OnClick)
+        advance(1_500)
+    }
+
+    @Test fun everyTabOpensWithHistory() {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, name = "Tester", animationSpeed = 1f) }
             val zone = ZoneId.systemDefault()
             listOf("hiking" to 5, "jogging" to 3, "motorcycle" to 1, "jogging" to 0).forEach { (type, daysAgo) ->
                 val start = LocalDate.now().minusDays(daysAgo.toLong()).atTime(7, 30).atZone(zone).toInstant().toEpochMilli()
@@ -65,24 +200,16 @@ class AppLaunchTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             advance(3_000) // splash
             for (tab in listOf("History", "Stats", "Settings", "Today")) {
+                dismissCelebrations()
                 compose.onAllNodesWithText(tab).fetchSemanticsNodes().let { assertTrue("tab $tab missing", it.isNotEmpty()) }
                 compose.onAllNodesWithText(tab)[0].performClick()
                 advance(1_500)
+                if (tab == "Settings") compose.onNodeWithText("Cloud & friends").assertDoesNotExist()
             }
-            // The seeded history earns badges and a level-up: tap through those celebrations first.
-            repeat(10) {
-                val tap = compose.onAllNodesWithText("Tap to continue", substring = true).fetchSemanticsNodes()
-                if (tap.isNotEmpty()) {
-                    compose.onAllNodesWithText("Tap to continue", substring = true)[0].performClick()
-                    advance(1_200)
-                }
-            }
-            compose.onNodeWithContentDescription("Log activity").performClick()
+            dismissCelebrations()
+            compose.onNodeWithContentDescription("Log activity").performSemanticsAction(SemanticsActions.OnClick)
             advance(1_500)
-            val texts: List<String> = compose.onAllNodes(androidx.compose.ui.test.isRoot().not()).fetchSemanticsNodes()
-                .mapNotNull { node ->
-                    node.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.joinToString()
-                }
+            val texts = visibleTexts()
             assertTrue("log screen not shown; on screen: ${texts.take(40)}", texts.any { "Log activity" in it || "Save activity" in it })
         }
     }
@@ -91,22 +218,26 @@ class AppLaunchTest {
     @Test fun healthConnectScreenOpens() {
         runBlocking {
             graph.types.ensureBuiltIns()
-            graph.settings.update { it.copy(onboardingDone = true, name = "Tester") }
+            graph.settings.update { it.copy(onboardingDone = true, name = "Tester", animationSpeed = 0f) }
         }
         compose.mainClock.autoAdvance = false
-        ActivityScenario.launch(MainActivity::class.java).use {
+        try { ActivityScenario.launch(MainActivity::class.java).use {
             advance(3_000)
-            compose.onAllNodesWithText("Settings")[0].performClick()
+            dismissCelebrations()
+            compose.onNodeWithText("Settings").performSemanticsAction(SemanticsActions.OnClick)
             advance(1_500)
-            compose.onNode(androidx.compose.ui.test.hasScrollAction())
-                .performScrollToNode(androidx.compose.ui.test.hasText("Set up Health Connect"))
+            // Settings is one LazyColumn; its Health Connect item has the key "health".
+            compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToKey("health")
             advance(500)
-            compose.onAllNodesWithText("Set up Health Connect")[0].performClick()
+            compose.onAllNodesWithText("Set up Health Connect")[0].performSemanticsAction(SemanticsActions.OnClick)
             advance(2_000)
             assertTrue(
-                "Health Connect screen not shown",
+                "Health Connect screen not shown: ${visibleTexts()}",
                 compose.onAllNodesWithText("Your watch, in Stryde").fetchSemanticsNodes().isNotEmpty(),
             )
+        } } finally {
+            // DataStore is shared by every test in this JVM: leave first-launch state for the others.
+            runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
         }
     }
 }

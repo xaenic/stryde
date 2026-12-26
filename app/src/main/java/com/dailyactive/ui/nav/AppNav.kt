@@ -58,6 +58,7 @@ import androidx.navigation.toRoute
 import androidx.navigation.navDeepLink
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.platform.LocalContext
 import com.dailyactive.platform.tracking.TRACK_LOG_URI
@@ -126,6 +127,11 @@ object Routes {
 
     /** Body weight log: trend chart and weigh-ins. */
     @Serializable data object Weight
+    @Serializable data class FullRouteMap(val sessionId: Long)
+    @Serializable data object RouteHeatmap
+    @Serializable data object Trails
+    @Serializable data class TrailTrack(val trailId: Long, val typeId: String)
+    @Serializable data class Cloud(val invite: String? = null)
 
     /** Health Connect: connect, sync status, sources and sharing. */
     @Serializable data object HealthConnect
@@ -184,6 +190,7 @@ class Nav(private val controller: NavHostController) {
             entry.toRoute<Routes.LogSession>().sessionId == id
         ) return
         if (entry?.destination?.hasRoute(Routes.Track::class) == true) controller.popBackStack()
+        if (entry?.destination?.hasRoute(Routes.TrailTrack::class) == true) controller.popBackStack()
         editSession(id)
     }
 }
@@ -196,6 +203,14 @@ fun AppNav() {
     val entry by controller.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onTab = tabs.any { destination?.hasRoute(it.cls) == true }
+    val cloud = com.dailyactive.ui.appGraph().cloud
+    val googleReturn by cloud.googleReturn.collectAsStateWithLifecycle()
+    LaunchedEffect(googleReturn, destination != null) {
+        if (googleReturn && destination != null) {
+            if (!destination.hasRoute(Routes.Cloud::class)) nav.to(Routes.Cloud())
+            cloud.consumeGoogleReturn()
+        }
+    }
     val logRequest = LocalLogRequest.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
@@ -259,6 +274,16 @@ fun AppNav() {
             composable<Routes.Goals> { GoalsScreen(nav) }
             composable<Routes.Calendar> { CalendarScreen(nav, it.toRoute<Routes.Calendar>().year) }
             composable<Routes.Weight> { WeightScreen(nav) }
+            composable<Routes.FullRouteMap> { com.dailyactive.ui.map.FullRouteMapScreen(nav, it.toRoute<Routes.FullRouteMap>().sessionId) }
+            composable<Routes.RouteHeatmap> { com.dailyactive.ui.map.RouteHeatmapScreen(nav) }
+            composable<Routes.Trails> { com.dailyactive.ui.trails.TrailsScreen(nav) }
+            composable<Routes.TrailTrack> {
+                val route = it.toRoute<Routes.TrailTrack>()
+                TrackScreen(nav, Routes.Track(route.typeId), route.trailId)
+            }
+            composable<Routes.Cloud>(deepLinks = listOf(navDeepLink { uriPattern = "stryde://friend/{invite}" })) {
+                com.dailyactive.ui.social.SocialScreen(nav, it.toRoute<Routes.Cloud>().invite)
+            }
             composable<Routes.HealthConnect> { com.dailyactive.ui.health.HealthConnectScreen(nav) }
         }
 

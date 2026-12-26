@@ -52,3 +52,15 @@ git push origin "$tag"
 gh release create "$tag" --repo "$repo" --title "Stryde $name" --notes "${notes:-Stryde $name}" \
     "$out/Stryde.apk" "$out/Stryde-$name.apk" "$out/DailyActive.apk" "$out/latest.json"
 echo "Published $tag: https://github.com/$repo/releases/latest/download/Stryde.apk"
+
+# Zepp OS watch app (watch-zepp/): attach the .zab as well when Node.js is installed. Optional, so
+# a PC without Node still publishes the APK. Stable link: releases/latest/download/Stryde-zepp.zab
+if command -v npx >/dev/null 2>&1 && [ -f watch-zepp/package.json ]; then
+    if (cd watch-zepp && npm ci --silent && npm test --silent && rm -rf dist && npx zeus build >/dev/null); then
+        cp watch-zepp/dist/*.zab "$out/Stryde-zepp.zab"
+        gh release upload "$tag" --repo "$repo" "$out/Stryde-zepp.zab"
+        echo "Attached the Zepp watch app: https://github.com/$repo/releases/latest/download/Stryde-zepp.zab"
+    else
+        echo "Zepp watch app build failed: $tag was published without Stryde-zepp.zab" >&2
+    fi
+fi

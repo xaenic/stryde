@@ -1,6 +1,8 @@
 package com.dailyactive.ui.session
 
+import com.dailyactive.data.TrackPoint
 import com.dailyactive.ui.track.RouteCard
+import com.dailyactive.ui.trails.SaveTrailDialog
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -126,9 +128,11 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
     val overview by overviewViewModel().state.collectAsStateWithLifecycle()
     val vm = graphViewModel(key = "detail-$id") { SessionDetailViewModel(it, id) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val cloudConfig by graph.cloud.configuration.collectAsStateWithLifecycle()
     val viewer = rememberPhotoViewer()
     var leaving by remember { mutableStateOf(false) }
     var templateDialog by remember { mutableStateOf(false) }
+    var trailPoints by remember(id) { mutableStateOf<List<TrackPoint>?>(null) }
 
     val item = state.item
     // Deleted from the edit screen underneath: there's nothing left to show.
@@ -180,7 +184,16 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                         }
                     }
                 }
-                item("extras") { SessionExtras(s.id) }
+                item("extras") {
+                    RouteCard(s.id, onFullScreen = { nav.to(com.dailyactive.ui.nav.Routes.FullRouteMap(s.id)) }) { points ->
+                        if (points.any { it.segmentMeters > 0 }) {
+                            TextButton({ trailPoints = points }) { Text("Save trail") }
+                        }
+                    }
+                }
+                if (cloudConfig != null) item("cloud-sharing") {
+                    Box(Modifier.padding(horizontal = 20.dp)) { com.dailyactive.ui.social.SessionCloudSharing(s) }
+                }
                 item("actions") {
                     Actions(
                         Modifier.navigationBarsPadding().padding(horizontal = 20.dp).scaleUp("detail-actions"),
@@ -195,6 +208,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                     )
                 }
             }
+            trailPoints?.let { points -> SaveTrailDialog(s, points) { trailPoints = null } }
             if (templateDialog) {
                 TemplateNameDialog(
                     initial = graph.templates.from(s, type?.name ?: "Activity").name,

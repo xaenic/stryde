@@ -88,6 +88,7 @@ class TrackingService : Service(), LocationListener {
         }
         val initial = LiveTrack(
             typeId, intent.getStringExtra(NAME) ?: "Activity", autoPause = intent.getBooleanExtra(AUTO_PAUSE_ENABLED, true),
+            trailId = intent.getLongExtra(TRAIL, 0L).takeIf { it > 0 },
         )
         miles = intent.getBooleanExtra(MILES, false)
         TrackNotifications.createChannel(this)
@@ -160,6 +161,7 @@ class TrackingService : Service(), LocationListener {
                     latestAccuracy = fix.accuracy.takeIf { it.isFinite() }
                     latestFixAt = time
                 }
+                if (fix.usable) track = track?.copy(position = com.dailyactive.domain.RouteCoordinate(fix.latitude, fix.longitude))
                 val accepted = current.record(fix)
                 if (accepted != null) {
                     pending += TrackPoint(
@@ -277,6 +279,7 @@ class TrackingService : Service(), LocationListener {
         internal const val AUTO_PAUSE_ENABLED = "autoPause"
         internal const val MILES = "miles"
         private const val TAG = "TrackingService"
+        const val TRAIL = "trailId"
         private const val POINT_ERROR = "Track points are waiting to be saved."
     }
 }

@@ -15,6 +15,12 @@ val signing = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+fun jsonBuildProperty(name: String): String =
+    providers.gradleProperty(name).orElse("").map { value ->
+        require(value.none(Char::isISOControl)) { "Invalid control character in $name" }
+        "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+    }.get()
+
 android {
     namespace = "com.dailyactive"
     compileSdk {
@@ -27,6 +33,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+        buildConfigField("String", "SUPABASE_URL", jsonBuildProperty("stryde.supabaseUrl"))
+        buildConfigField("String", "SUPABASE_ANON_KEY", jsonBuildProperty("stryde.supabaseAnonKey"))
     }
 
     signingConfigs {
@@ -101,6 +109,9 @@ dependencies {
     implementation(libs.work.runtime.ktx)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.health.connect.client)
+
+    implementation(libs.osmdroid.android)
+    implementation(libs.okhttp)
 
     testImplementation(libs.junit)
     // Launch smoke test on the JVM (no emulator): app/src/test/.../AppLaunchTest.kt

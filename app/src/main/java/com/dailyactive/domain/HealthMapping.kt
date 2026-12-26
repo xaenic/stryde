@@ -237,10 +237,13 @@ data class SessionSpan(val sessionId: Long, val startMs: Long, val endMs: Long)
 /** How much two spans overlap, as a share of the shorter one (0..1). */
 fun overlapFraction(aStart: Long, aEnd: Long, bStart: Long, bEnd: Long): Double {
     val shorter = minOf(aEnd - aStart, bEnd - bStart)
+    if (shorter <= 0) {
+        // A zero-length span counts as a full match when its moment falls inside the other one.
+        val (point, from, to) = if (aEnd - aStart <= 0) Triple(aStart, bStart, bEnd) else Triple(bStart, aStart, aEnd)
+        return if (point in from..to) 1.0 else 0.0
+    }
     val overlap = minOf(aEnd, bEnd) - maxOf(aStart, bStart)
     if (overlap <= 0) return 0.0
-    // A zero-length span inside the other one counts as a full match.
-    if (shorter <= 0) return 1.0
     return (overlap.toDouble() / shorter).coerceIn(0.0, 1.0)
 }
 

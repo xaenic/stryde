@@ -56,6 +56,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(nav: Nav) {
     val graph = appGraph()
+    val cloudConfig by graph.cloud.configuration.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(graph.cloud) { graph.cloud.refreshConfig() }
     val scope = rememberCoroutineScope()
     val state by overviewViewModel().state.collectAsStateWithLifecycle()
     val s = state.settings
@@ -68,6 +70,7 @@ fun SettingsScreen(nav: Nav) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Text("Settings", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.slideUp("settings-title")) }
+        if (cloudConfig != null) item("cloud") { com.dailyactive.ui.social.CloudSettings(nav) }
 
         item {
             Group("You", Modifier.scaleUp("g-you")) {
@@ -147,6 +150,7 @@ fun SettingsScreen(nav: Nav) {
         item("reminders") { RemindersSettings(s) }
         item("data") { DataSettings() }
         item("wellness") { WellnessSettings(s, nav, Modifier.scaleUp("g-wellness")) }
+        item("watches") { com.dailyactive.zepp.WatchesSettings(Modifier.scaleUp("g-watches")) }
         item("health") { com.dailyactive.ui.health.HealthConnectSettings(nav, Modifier.scaleUp("g-health")) }
         item("about") { Group("About", Modifier.scaleUp("g-about")) { com.dailyactive.ui.update.AboutUpdatesContent() } }
     }

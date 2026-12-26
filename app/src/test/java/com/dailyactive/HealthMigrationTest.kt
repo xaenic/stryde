@@ -28,8 +28,10 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * 1.0.0 users have a version 1 database. This builds one from the committed schema, fills it, and
- * opens it with the current AppDatabase: the sessions must survive and health_link must exist.
+ * 1.0.0 users have a version 1 database, and users of the previous update have version 3. This
+ * builds each from its committed schema, fills it, and opens it with the current AppDatabase through
+ * every migration (1→2 cloud, 2→3 trails, 3→4 health_link): the sessions must survive and
+ * health_link must exist.
  * Then it checks the health_link queries the sync relies on.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -44,8 +46,8 @@ class HealthMigrationTest {
         context.deleteDatabase(name)
     }
 
-    private fun createVersion1() {
-        val schema = Json.parseToJsonElement(File("schemas/com.dailyactive.data.AppDatabase/1.json").readText())
+    private fun createVersion(version: Int) {
+        val schema = Json.parseToJsonElement(File("schemas/com.dailyactive.data.AppDatabase/$version.json").readText())
             .jsonObject["database"]!!.jsonObject
         val file = context.getDatabasePath(name).apply { parentFile?.mkdirs() }
         SQLiteDatabase.openOrCreateDatabase(file, null).use { sql ->
@@ -60,17 +62,28 @@ class HealthMigrationTest {
                 "INSERT INTO session (id, typeId, startAt, epochDay, durationSec, distanceM, notes, tags, place, source, createdAt, updatedAt) " +
                     "VALUES (1, 'jogging', 1000, 0, 1800, 5000.0, 'Kept through the update', '', '', 'manual', 1, 1)",
             )
-            sql.version = 1
+            sql.version = version
         }
     }
 
     private fun JsonObject.str(key: String) = this[key]!!.jsonPrimitive.content
 
     private fun open(): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, name)
+        .addMigrations(com.dailyactive.cloud.CloudMigration)
+        .addMigrations(com.dailyactive.data.TrailMigration)
         .allowMainThreadQueries().build().also { db = it }
 
-    @Test fun version1DataSurvivesAndLinksWork() = runBlocking {
-        createVersion1()
+    @Test fun version1DataSurvivesAllMigrations() = runBlocking {
+        createVersion(1)
+        checkSurvivedAndLinksWork()
+    }
+
+    @Test fun version3DataSurvivesHealthMigration() = runBlocking {
+        createVersion(3)
+        checkSurvivedAndLinksWork()
+    }
+
+    private suspend fun checkSurvivedAndLinksWork() {
         val db = open()
         val kept = db.sessions().get(1)
         assertNotNull("session lost in migration", kept)

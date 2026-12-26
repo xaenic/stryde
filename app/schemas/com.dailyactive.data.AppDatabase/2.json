@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "f0d28e0f4127d883db6e4ebbdde8ff49",
+    "identityHash": "fe473491ffb5f88cab329407680d1a6b",
     "entities": [
       {
         "tableName": "activity_type",
@@ -572,110 +572,50 @@
         ]
       },
       {
-        "tableName": "health_link",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `recordId` TEXT NOT NULL, `sessionId` INTEGER, `kind` TEXT NOT NULL, `sourcePackage` TEXT NOT NULL, `avgHr` INTEGER, `minHr` INTEGER, `maxHr` INTEGER, `version` INTEGER NOT NULL, `linkedAt` INTEGER NOT NULL, FOREIGN KEY(`sessionId`) REFERENCES `session`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "tableName": "cloud_revision",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`account` TEXT NOT NULL, `recordKey` TEXT NOT NULL, `encoded` TEXT NOT NULL, `localSessionId` INTEGER, `localSessionCreatedAt` INTEGER, PRIMARY KEY(`account`, `recordKey`))",
         "fields": [
           {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "recordId",
-            "columnName": "recordId",
+            "fieldPath": "account",
+            "columnName": "account",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "sessionId",
-            "columnName": "sessionId",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "kind",
-            "columnName": "kind",
+            "fieldPath": "recordKey",
+            "columnName": "recordKey",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "sourcePackage",
-            "columnName": "sourcePackage",
+            "fieldPath": "encoded",
+            "columnName": "encoded",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "avgHr",
-            "columnName": "avgHr",
+            "fieldPath": "localSessionId",
+            "columnName": "localSessionId",
             "affinity": "INTEGER"
           },
           {
-            "fieldPath": "minHr",
-            "columnName": "minHr",
+            "fieldPath": "localSessionCreatedAt",
+            "columnName": "localSessionCreatedAt",
             "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "maxHr",
-            "columnName": "maxHr",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "version",
-            "columnName": "version",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "linkedAt",
-            "columnName": "linkedAt",
-            "affinity": "INTEGER",
-            "notNull": true
           }
         ],
         "primaryKey": {
-          "autoGenerate": true,
+          "autoGenerate": false,
           "columnNames": [
-            "id"
+            "account",
+            "recordKey"
           ]
-        },
-        "indices": [
-          {
-            "name": "index_health_link_sessionId",
-            "unique": false,
-            "columnNames": [
-              "sessionId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_health_link_sessionId` ON `${TABLE_NAME}` (`sessionId`)"
-          },
-          {
-            "name": "index_health_link_recordId",
-            "unique": true,
-            "columnNames": [
-              "recordId"
-            ],
-            "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_health_link_recordId` ON `${TABLE_NAME}` (`recordId`)"
-          }
-        ],
-        "foreignKeys": [
-          {
-            "table": "session",
-            "onDelete": "SET NULL",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "sessionId"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
-          }
-        ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f0d28e0f4127d883db6e4ebbdde8ff49')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fe473491ffb5f88cab329407680d1a6b')"
     ]
   }
 }

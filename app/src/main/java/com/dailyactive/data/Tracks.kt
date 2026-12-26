@@ -39,6 +39,9 @@ interface TrackDao {
     @Query("SELECT * FROM track_point WHERE sessionId = :sessionId ORDER BY id")
     fun observe(sessionId: Long): Flow<List<TrackPoint>>
 
+    @Query("SELECT * FROM track_point WHERE sessionId IS NULL ORDER BY id")
+    fun observeStaged(): Flow<List<TrackPoint>>
+
     @Query("UPDATE track_point SET sessionId = :sessionId WHERE sessionId IS NULL")
     suspend fun attachStaged(sessionId: Long)
 

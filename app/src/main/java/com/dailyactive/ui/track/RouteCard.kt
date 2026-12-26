@@ -44,9 +44,15 @@ import com.dailyactive.ui.theme.LocalSpeed
 import com.dailyactive.ui.theme.ms
 import com.dailyactive.ui.theme.scaleUp
 import kotlin.math.cos
+import com.dailyactive.ui.map.SessionMap
+import androidx.compose.material3.TextButton
 
 @Composable
-fun RouteCard(sessionId: Long) {
+fun RouteCard(
+    sessionId: Long,
+    onFullScreen: (() -> Unit)? = null,
+    actions: @Composable (List<TrackPoint>) -> Unit = {},
+) {
     val dao = appGraph().db.tracks()
     val points by remember(dao, sessionId) { dao.observe(sessionId) }.collectAsStateWithLifecycle(emptyList())
     if (points.isEmpty()) return
@@ -56,7 +62,11 @@ fun RouteCard(sessionId: Long) {
         DACard(Modifier.fillMaxWidth().scaleUp("track-route-$sessionId")) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Route", style = MaterialTheme.typography.titleLarge)
-                RouteMap(points)
+                SessionMap(points, Modifier.fillMaxWidth().height(220.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    onFullScreen?.let { open -> TextButton(open) { Text("Full-screen map") } }
+                    actions(points)
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Start · End", style = MaterialTheme.typography.labelMedium, color = DA.text2)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -71,7 +81,7 @@ fun RouteCard(sessionId: Long) {
 }
 
 @Composable
-private fun RouteMap(points: List<TrackPoint>) {
+internal fun RouteCanvas(points: List<TrackPoint>, modifier: Modifier) {
     val projected = remember(points) {
         val origin = points.first()
         val latScale = cos(Math.toRadians(points.map { it.lat }.average())).coerceAtLeast(1e-6)
@@ -86,7 +96,7 @@ private fun RouteMap(points: List<TrackPoint>) {
     val maxY = remember(projected) { projected.maxOf { it.y } }
     val maxSpeed = remember(points) { points.maxOf { it.leg.speed }.coerceAtLeast(1.0) }
     val reveal = chartReveal(points)
-    Canvas(Modifier.fillMaxWidth().height(200.dp)) {
+    Canvas(modifier) {
         val gutter = 12.dp.toPx()
         val spanX = maxX - minX
         val spanY = maxY - minY

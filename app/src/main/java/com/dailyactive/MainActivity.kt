@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleLogIntent(intent: Intent) {
+        (application as DailyActiveApp).graph.cloud.receiveGoogleResult(intent)
         if (intent.action == LOG_ACTION) {
             logRequest = LogRequest(intent.getStringExtra(LOG_TYPE)) {
                 if (this.intent === intent) logRequest = null

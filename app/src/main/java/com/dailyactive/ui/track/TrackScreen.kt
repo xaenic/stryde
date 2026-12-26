@@ -82,6 +82,9 @@ import com.dailyactive.ui.theme.slideUp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.dailyactive.ui.map.LiveRouteMap
+import com.dailyactive.ui.map.observeTrail
+import com.dailyactive.ui.map.trailGuide
 
 @Composable
 fun StartTrackingButton(nav: Nav, typeId: String? = null, inHeader: Boolean = false) {
@@ -104,7 +107,10 @@ fun StartTrackingButton(nav: Nav, typeId: String? = null, inHeader: Boolean = fa
 }
 
 @Composable
-fun TrackScreen(nav: Nav, route: Routes.Track) {
+fun TrackScreen(nav: Nav, route: Routes.Track) = TrackScreen(nav, route, null)
+
+@Composable
+fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
     val context = LocalContext.current
     val overview by overviewViewModel().state.collectAsStateWithLifecycle()
     val live by Tracking.live.collectAsStateWithLifecycle()
@@ -115,6 +121,9 @@ fun TrackScreen(nav: Nav, route: Routes.Track) {
     val type = types.firstOrNull { it.id == chosen } ?: types.firstOrNull()
     val track = live
     val miles = overview.settings.useMiles
+    val trail = observeTrail(track?.trailId ?: trailId)
+    val guide = trailGuide(trail, track)
+    var showMap by rememberSaveable(trailId) { mutableStateOf(trailId != null || track?.trailId != null) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(
@@ -122,13 +131,17 @@ fun TrackScreen(nav: Nav, route: Routes.Track) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text(track?.name ?: "GPS tracking", style = MaterialTheme.typography.titleLarge)
+            Text(track?.name ?: "GPS tracking", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            if (track == null && trailId == null) {
+                TextButton({ nav.to(Routes.Trails) }) { Text("Trails") }
+            }
         }
         LazyColumn(
             Modifier.weight(1f).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (track == null) {
+                if (trail != null) item("trail-preview") { LiveRouteMap(null, guide, miles) }
                 item("type") {
                     Column(Modifier.slideUp("track-type")) {
                         Text("ACTIVITY", style = Eyebrow)
@@ -151,13 +164,22 @@ fun TrackScreen(nav: Nav, route: Routes.Track) {
                 item("auto-pause") { AutoPauseCard(autoPause, true) { autoPause = !autoPause } }
                 item("permissions") {
                     TrackPermissions(enabled = type != null) {
-                        type?.let { Tracking.start(context, it.id, it.name, autoPause, miles) }
+                        type?.let { Tracking.start(context, it.id, it.name, autoPause, miles, trail?.id) }
                     }
                 }
                 error?.let { item("startup-error") { Text(it, color = DA.bad) } }
             } else {
-                item("timer") { ActivityDial(track, miles) }
-                item("stats") { TrackTiles(track, miles) }
+                item("mode") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(!showMap, { showMap = false }, { Text("Stats") }, Modifier.pop(!showMap))
+                        FilterChip(showMap, { showMap = true }, { Text("Live map") }, Modifier.pop(showMap))
+                    }
+                }
+                if (showMap) item("live-map") { LiveRouteMap(track, guide, miles) }
+                if (!showMap) {
+                    item("timer") { ActivityDial(track, miles) }
+                    item("stats") { TrackTiles(track, miles) }
+                }
                 item("auto-pause") {
                     AutoPauseCard(track.autoPause, !track.saving) { Tracking.toggleAutoPause(context) }
                 }
