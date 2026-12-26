@@ -1,0 +1,104 @@
+package com.dailyactive.zepp
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dailyactive.domain.PairingCode
+import com.dailyactive.ui.appGraph
+import com.dailyactive.ui.settings.Group
+import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.DAFonts
+import com.dailyactive.ui.theme.pop
+import com.dailyactive.ui.theme.scaleUp
+import com.dailyactive.ui.wellness.rememberHaptics
+import kotlinx.coroutines.launch
+import java.text.DateFormat
+import java.util.Date
+
+/** Settings → Watches: the Zepp OS bridge switch, its pairing code and the last sync. */
+@Composable
+fun WatchesSettings(modifier: Modifier = Modifier) {
+    val bridge = appGraph().zepp
+    val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
+    val prefs by bridge.prefs.collectAsStateWithLifecycle(ZeppPrefs())
+    val status by bridge.status.collectAsStateWithLifecycle()
+
+    Group("Watches", modifier) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Zepp watch", style = MaterialTheme.typography.titleSmall)
+                Text("Amazfit Bip 6 and other Zepp OS watches with the Stryde mini-app", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(
+                prefs.enabled, { on -> haptics.toggle(on); scope.launch { bridge.setEnabled(on) } },
+                colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+            )
+        }
+
+        if (prefs.enabled) {
+            Spacer(Modifier.height(14.dp))
+            Column(
+                Modifier.fillMaxWidth().scaleUp("zepp-code")
+                    .background(DA.surface2, RoundedCornerShape(16.dp)).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("PAIRING CODE", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                Text(
+                    if (prefs.code.isEmpty()) "…" else PairingCode.grouped(prefs.code),
+                    style = TextStyle(fontFamily = DAFonts.display, fontWeight = FontWeight.Bold, fontSize = 34.sp, letterSpacing = 3.sp),
+                    color = DA.volt,
+                    modifier = Modifier.pop(prefs.code),
+                )
+                Text(statusLine(status), style = MaterialTheme.typography.bodySmall, color = if (status == BridgeStatus.PortBusy) DA.bad else DA.text2)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(lastSyncLine(prefs), style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "1. Install Stryde on your watch from the Zepp app.\n" +
+                    "2. In the Zepp app, open your watch → Stryde → Settings and enter this code.\n" +
+                    "3. Open Stryde on the watch. It syncs whenever Stryde is open on this phone.",
+                style = MaterialTheme.typography.bodySmall, color = DA.muted,
+            )
+            TextButton({ haptics.tick(); scope.launch { bridge.newCode() } }) { Text("New code", color = DA.volt) }
+        }
+    }
+}
+
+private fun statusLine(status: BridgeStatus) = when (status) {
+    BridgeStatus.Listening -> "Listening on this phone only (port ${LocalBridge.DEFAULT_PORT})"
+    BridgeStatus.PortBusy -> "Port ${LocalBridge.DEFAULT_PORT} is in use by another app. Turn the switch off and on again"
+    BridgeStatus.Off -> "Starting…"
+}
+
+private fun lastSyncLine(prefs: ZeppPrefs): String {
+    if (prefs.lastSyncAt <= 0) return "No watch has synced yet."
+    val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(prefs.lastSyncAt))
+    val imported = if (prefs.lastImported > 0) " · last import: ${prefs.lastImported} workout${if (prefs.lastImported == 1) "" else "s"}" else ""
+    return "Last sync $time$imported"
+}

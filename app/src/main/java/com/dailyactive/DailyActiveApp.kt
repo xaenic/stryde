@@ -31,6 +31,7 @@ class AppGraph(app: Application) {
     val gamification = Gamification(db, sessions, types, settings, scope)
     val weights = WeightRepository(db)
     val cloud = com.dailyactive.cloud.CloudService(app, this)
+    val zepp = com.dailyactive.zepp.ZeppBridge(app, this)
 }
 
 class DailyActiveApp : Application() {
@@ -43,5 +44,6 @@ class DailyActiveApp : Application() {
         installPlatformIntegrations(this)
         graph.cloud.start()
         graph.scope.launch { graph.types.ensureBuiltIns() }
+        graph.zepp.install()
     }
 }
