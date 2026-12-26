@@ -1,0 +1,323 @@
+package com.dailyactive.ui.track
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dailyactive.domain.MAX_TRACK_ACCURACY_METERS
+import com.dailyactive.domain.formatDistance
+import com.dailyactive.domain.formatElevation
+import com.dailyactive.platform.tracking.LiveTrack
+import com.dailyactive.platform.tracking.Tracking
+import com.dailyactive.platform.tracking.trackingClock
+import com.dailyactive.platform.tracking.trackingRate
+import com.dailyactive.ui.components.DACard
+import com.dailyactive.ui.components.StatTile
+import com.dailyactive.ui.nav.Nav
+import com.dailyactive.ui.nav.Routes
+import com.dailyactive.ui.overviewViewModel
+import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.Eyebrow
+import com.dailyactive.ui.theme.LocalSpeed
+import com.dailyactive.ui.theme.ms
+import com.dailyactive.ui.theme.pop
+import com.dailyactive.ui.theme.scaleUp
+import com.dailyactive.ui.theme.slideIn
+import com.dailyactive.ui.theme.slideUp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+@Composable
+fun StartTrackingButton(nav: Nav, typeId: String? = null, inHeader: Boolean = false) {
+    val live by Tracking.live.collectAsStateWithLifecycle()
+    val label = if (live != null) "View tracking" else "Start tracking"
+    val open = { nav.track(typeId) }
+    if (inHeader) {
+        TextButton(open) { Text(label) }
+    } else {
+        DACard(Modifier.fillMaxWidth().scaleUp("start-tracking"), onClick = open) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Rounded.MyLocation, contentDescription = null, tint = DA.volt)
+                Column {
+                    Text(label, style = MaterialTheme.typography.titleMedium)
+                    live?.let { Text(it.name, style = MaterialTheme.typography.bodySmall, color = DA.text2) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TrackScreen(nav: Nav, route: Routes.Track) {
+    val context = LocalContext.current
+    val overview by overviewViewModel().state.collectAsStateWithLifecycle()
+    val live by Tracking.live.collectAsStateWithLifecycle()
+    val error by Tracking.error.collectAsStateWithLifecycle()
+    val types = overview.types.filter { it.tracksDistance && (it.enabled || it.id == route.typeId) }
+    var chosen by rememberSaveable(route.typeId) { mutableStateOf(route.typeId) }
+    var autoPause by rememberSaveable { mutableStateOf(true) }
+    val type = types.firstOrNull { it.id == chosen } ?: types.firstOrNull()
+    val track = live
+    val miles = overview.settings.useMiles
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            Text(track?.name ?: "GPS tracking", style = MaterialTheme.typography.titleLarge)
+        }
+        LazyColumn(
+            Modifier.weight(1f).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (track == null) {
+                item("type") {
+                    Column(Modifier.slideUp("track-type")) {
+                        Text("ACTIVITY", style = Eyebrow)
+                        if (types.isEmpty()) {
+                            Text("Enable an activity that tracks distance to use GPS.", color = DA.text2)
+                        } else {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(types, key = { it.id }) { option ->
+                                    FilterChip(
+                                        selected = option.id == type?.id,
+                                        onClick = { chosen = option.id },
+                                        label = { Text(option.name) },
+                                        modifier = Modifier.slideIn(option.id).pop(option.id == type?.id),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                item("auto-pause") { AutoPauseCard(autoPause, true) { autoPause = !autoPause } }
+                item("permissions") {
+                    TrackPermissions(enabled = type != null) {
+                        type?.let { Tracking.start(context, it.id, it.name, autoPause, miles) }
+                    }
+                }
+                error?.let { item("startup-error") { Text(it, color = DA.bad) } }
+            } else {
+                item("timer") { ActivityDial(track, miles) }
+                item("stats") { TrackTiles(track, miles) }
+                item("auto-pause") {
+                    AutoPauseCard(track.autoPause, !track.saving) { Tracking.toggleAutoPause(context) }
+                }
+                track.error?.let { item("recording-error") { Text(it, color = DA.bad) } }
+                item("actions") {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            { Tracking.togglePause(context) }, Modifier.weight(1f).height(58.dp),
+                            enabled = !track.saving,
+                        ) { Text(if (track.paused || track.stats.autoPaused) "Resume" else "Pause") }
+                        HoldStopButton(Modifier.weight(1f), !track.saving) { Tracking.stop(context) }
+                    }
+                }
+            }
+            item("bottom") { Spacer(Modifier.height(12.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun AutoPauseCard(checked: Boolean, enabled: Boolean, toggle: () -> Unit) {
+    DACard(Modifier.fillMaxWidth().scaleUp("track-auto-pause")) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("Auto-pause", style = MaterialTheme.typography.titleMedium)
+                Text("Pause after 10 seconds without movement.", style = MaterialTheme.typography.bodySmall, color = DA.text2)
+            }
+            Switch(checked, onCheckedChange = { toggle() }, enabled = enabled, modifier = Modifier.pop(checked))
+        }
+    }
+}
+
+@Composable
+private fun ActivityDial(track: LiveTrack, miles: Boolean) {
+    val stats = track.stats
+    val active = !track.paused && !stats.autoPaused && !track.saving
+    val speed = LocalSpeed.current
+    val rotation = if (active && speed > 0f) {
+        val infinite = rememberInfiniteTransition(label = "tracking dial")
+        infinite.animateFloat(
+            0f, 360f, infiniteRepeatable(tween(speed.ms(7000).coerceAtLeast(1), easing = LinearEasing)),
+            label = "tracking dial rotation",
+        )
+    } else null
+    val state = when {
+        track.saving -> "SAVING"
+        track.paused -> "PAUSED"
+        stats.autoPaused -> "AUTO-PAUSED"
+        else -> "RECORDING"
+    }
+    val tint = if (active) DA.volt else DA.sunrise
+    DACard(Modifier.fillMaxWidth().scaleUp("track-dial")) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            GpsAccuracy(track)
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.size(232.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize().padding(6.dp)) {
+                    val stroke = Stroke(7.dp.toPx(), cap = StrokeCap.Round)
+                    drawArc(DA.surface3, 0f, 360f, false, style = stroke)
+                    drawArc(tint, (rotation?.value ?: 0f) - 90f, if (active) 255f else 82f, false, style = stroke)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(state, style = Eyebrow, color = tint)
+                    Text(trackingClock(stats.elapsedMs), style = MaterialTheme.typography.displaySmall)
+                    Text(formatDistance(stats.meters, miles), color = DA.text2, style = MaterialTheme.typography.titleLarge)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GpsAccuracy(track: LiveTrack) {
+    val accuracy = track.accuracy
+    val speed = LocalSpeed.current
+    val tint = if (accuracy != null && accuracy <= MAX_TRACK_ACCURACY_METERS) DA.good else DA.sunrise
+    val strength = if (!track.paused && !track.saving && speed > 0f) {
+        val infinite = rememberInfiniteTransition(label = "GPS accuracy")
+        infinite.animateFloat(
+            0.35f, 1f, infiniteRepeatable(tween(speed.ms(850).coerceAtLeast(1)), RepeatMode.Reverse),
+            label = "GPS pulse",
+        )
+    } else null
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(9.dp).graphicsLayer { alpha = strength?.value ?: 1f }.background(tint, CircleShape))
+        val label = when {
+            accuracy == null -> "Searching for GPS"
+            accuracy > MAX_TRACK_ACCURACY_METERS -> "Weak GPS · ±${accuracy.roundToInt()} m"
+            else -> "GPS accuracy · ±${accuracy.roundToInt()} m"
+        }
+        Text(label, style = MaterialTheme.typography.labelMedium, color = DA.text2)
+    }
+}
+
+@Composable
+private fun TrackTiles(track: LiveTrack, miles: Boolean) {
+    val stats = track.stats
+    val ride = track.typeId in setOf("motorcycle", "cycling")
+    val rate = if (ride) "speed" else "pace"
+    Column(Modifier.fillMaxWidth().slideUp("track-stats"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatTile(trackingRate(stats.currentSpeed, miles, ride), "Current $rate", Modifier.weight(1f), DA.sky)
+            StatTile(trackingRate(stats.averageSpeed, miles, ride), "Average $rate", Modifier.weight(1f), DA.volt)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatTile(trackingClock((stats.movingSeconds * 1000).toLong()), "Moving time", Modifier.weight(1f))
+            StatTile(stats.elevationGain?.let { formatElevation(it, miles) } ?: "—", "Elevation gain", Modifier.weight(1f), DA.good)
+        }
+    }
+}
+
+private const val STOP_HOLD_MS = 1200
+
+@Composable
+private fun HoldStopButton(modifier: Modifier, enabled: Boolean, stop: () -> Unit) {
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    val progress = remember { Animatable(0f) }
+    val currentStop by rememberUpdatedState(stop)
+    val speed = LocalSpeed.current
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(pressed, enabled, speed) {
+        progress.snapTo(0f)
+        if (pressed && enabled) {
+            if (speed > 0f) launch {
+                // The arc tracks the actual hold threshold regardless of decorative motion speed.
+                progress.animateTo(1f, tween(STOP_HOLD_MS, easing = LinearEasing))
+            }
+            delay(STOP_HOLD_MS.toLong())
+            currentStop()
+        }
+    }
+    Button(
+        onClick = {},
+        modifier = modifier.height(58.dp).semantics {
+            if (enabled) customActions = listOf(CustomAccessibilityAction("Confirm stop") {
+                confirm = true
+                true
+            })
+        },
+        enabled = enabled,
+        interactionSource = interactions,
+        colors = ButtonDefaults.buttonColors(containerColor = DA.surface3, contentColor = DA.bad),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Canvas(Modifier.size(18.dp)) {
+                val stroke = Stroke(2.dp.toPx(), cap = StrokeCap.Round)
+                drawArc(DA.muted, 0f, 360f, false, style = stroke)
+                drawArc(DA.bad, -90f, 360f * progress.value, false, style = stroke)
+            }
+            Text(if (enabled) "Hold to stop" else "Saving")
+        }
+    }
+    if (enabled && confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text("Stop tracking?") },
+            text = { Text("Your route and session will be saved.") },
+            confirmButton = { TextButton({ confirm = false; stop() }) { Text("Stop and save") } },
+            dismissButton = { TextButton({ confirm = false }) { Text("Keep tracking") } },
+        )
+    }
+}

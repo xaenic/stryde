@@ -1,5 +1,7 @@
 package com.dailyactive.ui.log
 
+import com.dailyactive.ui.track.StartTrackingButton
+
 import com.dailyactive.ui.share.ShareSessionButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -129,7 +131,10 @@ data class LogForm(
     /** Where the prefill came from ("template name" or "timer"), shown under the title. */
     val prefilledFrom: String? = null,
 ) {
-    val durationSec get() = (hours * 60 + minutes) * 60
+    val durationSec get() = (hours * 60 + minutes) * 60 + gpsSecondsRemainder
+    private val gpsSecondsRemainder get() = existing
+        ?.takeIf { it.source == "gps" && it.durationSec / 60 == hours * 60 + minutes }
+        ?.let { it.durationSec % 60 } ?: 0
     val valid get() = typeId != null && durationSec > 0
 }
 
@@ -190,8 +195,15 @@ class LogViewModel(
     fun save(miles: Boolean, type: ActivityType?, done: () -> Unit) = viewModelScope.launch {
         val f = form.value
         if (!f.valid) return@launch
-        val startAt = LocalDateTime.of(f.date, f.time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val meters = f.distance.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && type?.tracksDistance != false }?.let { toMeters(it, miles) }
+        val typedStart = LocalDateTime.of(f.date, f.time)
+        val zone = ZoneId.systemDefault()
+        val gps = f.existing?.takeIf { it.source == "gps" }
+        val originalStart = gps?.startAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDateTime() }
+        val startAt = if (gps != null && originalStart?.withSecond(0)?.withNano(0) == typedStart) gps.startAt
+            else typedStart.atZone(zone).toInstant().toEpochMilli()
+        val originalDistance = gps?.distanceM?.takeIf { type?.tracksDistance != false && typedDistance(it, miles) == f.distance }
+        val meters = originalDistance ?: f.distance.replace(',', '.').toDoubleOrNull()
+            ?.takeIf { it > 0 && type?.tracksDistance != false }?.let { toMeters(it, miles) }
         val base = f.existing ?: Session(typeId = f.typeId!!, startAt = startAt, epochDay = 0, durationSec = f.durationSec)
         graph.sessions.save(
             base.copy(
@@ -239,6 +251,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                     }
                 }
                 if (form.id != 0L) ShareSessionButton(form.id)
+                if (form.loaded && form.id == 0L) StartTrackingButton(nav, form.typeId, inHeader = true)
                 if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete", tint = DA.bad) }
             }
             if (!form.loaded) return@Column
@@ -279,7 +292,11 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                     Label("Duration")
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        buildString { if (form.hours > 0) append("${form.hours} h "); append("${form.minutes} min") },
+                        buildString {
+                            if (form.hours > 0) append("${form.hours} h ")
+                            append("${form.minutes} min")
+                            if (form.existing?.source == "gps" && form.durationSec % 60 > 0) append(" ${form.durationSec % 60} sec")
+                        },
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Text("Hours", style = MaterialTheme.typography.labelMedium, color = DA.muted)
