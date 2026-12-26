@@ -1,5 +1,8 @@
 package com.dailyactive.ui.wellness
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -66,22 +69,21 @@ fun TodayTimelineCard(state: Overview, nav: Nav, modifier: Modifier = Modifier) 
     HapticOnIncrease(if (summary.reached) 1 else 0, armed = state.loaded)
     DACard(modifier.fillMaxWidth()) {
         SectionHeader(
-            "Today",
+            stringResource(R.string.tab_today),
             when {
-                summary.sessions.isEmpty() -> "Nothing logged yet"
-                summary.sessions.size == 1 -> "1 session"
-                else -> "${summary.sessions.size} sessions"
+                summary.sessions.isEmpty() -> stringResource(R.string.history_nothing_logged_yet)
+                else -> pluralStringResource(R.plurals.stats_sessions_count, summary.sessions.size, summary.sessions.size)
             },
         ) {
             if (summary.reached) {
-                Icon(Icons.Rounded.CheckCircle, "Active day", tint = DA.volt, modifier = Modifier.size(26.dp).pop(summary.reached, summary.reached))
+                Icon(Icons.Rounded.CheckCircle, stringResource(R.string.settings_active_day), tint = DA.volt, modifier = Modifier.size(26.dp).pop(summary.reached, summary.reached))
             }
         }
         Spacer(Modifier.height(12.dp))
         if (summary.sessions.isEmpty()) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(DA.surface2)
-                    .clickable(onClickLabel = "Log activity") { nav.logSession() }.padding(14.dp),
+                    .clickable(onClickLabel = stringResource(R.string.log_title)) { nav.logSession() }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(36.dp).clip(CircleShape).background(DA.volt), contentAlignment = Alignment.Center) {
@@ -89,7 +91,7 @@ fun TodayTimelineCard(state: Overview, nav: Nav, modifier: Modifier = Modifier) 
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "${summary.thresholdMinutes} active minutes make today count.",
+                    pluralStringResource(R.plurals.well_active_minutes_threshold, summary.thresholdMinutes, summary.thresholdMinutes),
                     style = MaterialTheme.typography.bodyMedium, color = DA.text2,
                 )
             }
@@ -99,11 +101,11 @@ fun TodayTimelineCard(state: Overview, nav: Nav, modifier: Modifier = Modifier) 
         Spacer(Modifier.height(14.dp))
         Row {
             Text(
-                if (summary.reached) "Active day reached" else "${summary.remaining} min to an active day",
+                if (summary.reached) stringResource(R.string.well_active_day_reached) else stringResource(R.string.well_min_to_active_day, summary.remaining),
                 style = MaterialTheme.typography.labelMedium, color = if (summary.reached) DA.volt else DA.muted,
                 modifier = Modifier.weight(1f),
             )
-            Text("${summary.countedMinutes} / ${summary.thresholdMinutes} min", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.home_min, summary.countedMinutes, summary.thresholdMinutes), style = MaterialTheme.typography.labelMedium)
         }
         Spacer(Modifier.height(6.dp))
         ProgressBar(summary.fraction, color = if (summary.reached) DA.volt else DA.sunrise)
@@ -152,11 +154,11 @@ private fun TimelineRow(s: Session, type: ActivityType?, miles: Boolean, badge: 
         Box(Modifier.size(badge).clip(CircleShape).background(DA.surface)) { ActivityBadge(type, size = badge) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(type?.name ?: "Activity", style = MaterialTheme.typography.titleSmall)
+            Text(type?.name ?: stringResource(R.string.home_activity), style = MaterialTheme.typography.titleSmall)
             val extra = listOfNotNull(
                 time,
                 s.distanceM?.let { formatDistance(it, miles) },
-                if (type?.countsAsActive == false) "not counted" else null,
+                if (type?.countsAsActive == false) stringResource(R.string.types_not_counted) else null,
             )
             Text(extra.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = DA.muted)
         }

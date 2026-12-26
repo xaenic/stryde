@@ -1,5 +1,7 @@
 package com.dailyactive.ui.recovery
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,7 +63,7 @@ fun RecoveryScreen(nav: Nav) {
     val series = remember(overview) { if (overview.loaded) loadSeries(overview.loadSessions(), overview.today) else emptyList() }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        BackTopBar("Readiness", onBack = { nav.back() })
+        BackTopBar(stringResource(R.string.rec_readiness), onBack = { nav.back() })
         if (readiness == null) return@Column
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -84,14 +86,14 @@ fun RecoveryScreen(nav: Nav) {
                         if (readiness.lowConfidence) {
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "Based on little data so far. Log sleep and rate effort and mood after sessions for a sharper score.",
+                                stringResource(R.string.rec_little_data),
                                 style = MaterialTheme.typography.labelMedium, color = DA.muted,
                             )
                         }
                     }
                 }
             }
-            item("factors-h") { SectionHeader("What went into it", modifier = Modifier.slideUp("factors-h")) }
+            item("factors-h") { SectionHeader(stringResource(R.string.rec_what_went_into_it), modifier = Modifier.slideUp("factors-h")) }
             items(readiness.factors, key = { it.kind.name }) { factor ->
                 FactorRow(factor, readiness.factors, Modifier.scaleUp("factor-${factor.kind}"), onClick = when (factor.kind) {
                     FactorKind.Sleep -> ({ nav.to(Routes.Sleep) })
@@ -101,10 +103,10 @@ fun RecoveryScreen(nav: Nav) {
             item("load") {
                 DACard(Modifier.fillMaxWidth().scaleUp("training-load")) {
                     val ratio = readiness.load.ratio
-                    SectionHeader("Training load", ratio?.let { loadZone(it).label } ?: "Building your baseline")
+                    SectionHeader(stringResource(R.string.rec_training_load), ratio?.let { loadZone(it).label } ?: stringResource(R.string.rec_building_your_baseline))
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Effort × minutes. The orange line is your last 7 days; the dashed line is your usual week over the last 28.",
+                        stringResource(R.string.rec_load_explained),
                         style = MaterialTheme.typography.bodySmall, color = DA.muted,
                     )
                     Spacer(Modifier.height(12.dp))
@@ -115,14 +117,14 @@ fun RecoveryScreen(nav: Nav) {
             }
             item("how") {
                 DACard(Modifier.fillMaxWidth().scaleUp("readiness-how")) {
-                    SectionHeader("How it works")
+                    SectionHeader(stringResource(R.string.rec_how_it_works))
                     Spacer(Modifier.height(6.dp))
                     listOf(
-                        "Training load (40%) compares the last 7 days with your usual week. Up to 1.3× is a healthy build; past 1.5× injuries get more likely.",
-                        "Sleep (30%) scores last night: 7–9 hours is full marks, and how you rated it moves it a little.",
-                        "Days in a row (15%) notices long runs without an easy day. Light sessions count for less.",
-                        "Mood (15%) averages how you felt after sessions over the last 3 days.",
-                        "Missing inputs are left out rather than guessed. A low score never asks you to break your streak: a short, easy session keeps it going.",
+                        stringResource(R.string.rec_how_load),
+                        stringResource(R.string.rec_how_sleep),
+                        stringResource(R.string.rec_how_days),
+                        stringResource(R.string.rec_how_mood),
+                        stringResource(R.string.rec_how_missing),
                     ).forEach {
                         Text("• $it", style = MaterialTheme.typography.bodyMedium, color = DA.text2)
                         Spacer(Modifier.height(6.dp))
@@ -134,7 +136,7 @@ fun RecoveryScreen(nav: Nav) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.WaterDrop, null, tint = DA.sky)
                         Spacer(Modifier.width(12.dp))
-                        Text("Water log and reminders", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.rec_water_log_and_reminders), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -159,7 +161,7 @@ private fun FactorRow(factor: ReadinessFactor, all: List<ReadinessFactor>, modif
             Spacer(Modifier.width(10.dp))
             Text(factor.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(
-                factor.score?.let { "$it" } ?: "No data",
+                factor.score?.let { "$it" } ?: stringResource(R.string.rec_no_data),
                 style = MaterialTheme.typography.titleMedium,
                 color = factor.score?.let(::readinessColor) ?: DA.muted,
             )
@@ -168,7 +170,7 @@ private fun FactorRow(factor: ReadinessFactor, all: List<ReadinessFactor>, modif
         ProgressBar((factor.score ?: 0) / 100f, color = factor.score?.let(::readinessColor) ?: DA.surface3, height = 6.dp)
         Spacer(Modifier.height(8.dp))
         Text(factor.detail, style = MaterialTheme.typography.bodySmall, color = DA.text2)
-        if (factor.score != null) Text("$share% of today's score", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+        if (factor.score != null) Text(stringResource(R.string.rec_share_of_score, share), style = MaterialTheme.typography.labelSmall, color = DA.muted)
     }
 }
 
@@ -177,19 +179,19 @@ private fun LoadLegend() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Swatch(DA.sunrise)
-            Text("Last 7 days", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+            Text(stringResource(R.string.rec_last_7_days), style = MaterialTheme.typography.labelSmall, color = DA.muted)
             Spacer(Modifier.width(8.dp))
             Canvas(Modifier.width(18.dp).height(8.dp)) {
                 drawLine(DA.sky, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)))
             }
-            Text("Usual week", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+            Text(stringResource(R.string.rec_usual_week), style = MaterialTheme.typography.labelSmall, color = DA.muted)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Swatch(DA.volt.copy(alpha = 0.35f))
-            Text("Sweet spot (0.8–1.3×)", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+            Text(stringResource(R.string.rec_sweet_spot), style = MaterialTheme.typography.labelSmall, color = DA.muted)
             Spacer(Modifier.width(8.dp))
             Swatch(DA.bad.copy(alpha = 0.35f))
-            Text("Injury risk (over 1.5×)", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+            Text(stringResource(R.string.rec_injury_risk), style = MaterialTheme.typography.labelSmall, color = DA.muted)
         }
     }
 }

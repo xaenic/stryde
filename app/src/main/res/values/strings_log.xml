@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="log_title">Log activity</string>
-    <string name="log_title_2">Edit activity</string>
+    <string name="log_edit_activity">Edit activity</string>
     <string name="log_from_timer">From the timer</string>
     <string name="log_from_template">From template “%1$s”</string>
     <string name="log_when">When</string>
@@ -24,7 +24,7 @@
     <string name="log_delete_this_activity">Delete this activity?</string>
     <string name="log_delete_body">It will be removed from your history, streaks and stats.</string>
     <string name="log_timer_running">Timer %1$s</string>
-    <string name="log_timer_running_2">Start timer</string>
+    <string name="log_start_timer">Start timer</string>
     <string name="log_timer_running_hint">Open it to pause or finish</string>
     <string name="log_timer_hint">Time it live; finish fills in this form</string>
     <string name="log_remove_tag">Remove %1$s</string>

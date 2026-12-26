@@ -1,5 +1,7 @@
 package com.dailyactive.ui.garage
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
@@ -77,7 +79,7 @@ private fun PickerCard(pick: GaragePick, typeId: String?, id: String, choose: (L
             Spacer(Modifier.height(6.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item("none") {
-                    FilterChip(pick.vehicleId == null, { choose(null, pick.gearIds) }, label = { Text("None") }, modifier = Modifier.pop(pick.vehicleId == null))
+                    FilterChip(pick.vehicleId == null, { choose(null, pick.gearIds) }, label = { Text(stringResource(R.string.garage_none)) }, modifier = Modifier.pop(pick.vehicleId == null))
                 }
                 items(vehicles, key = { it.vehicle.id }) { v ->
                     val on = v.vehicle.id == pick.vehicleId

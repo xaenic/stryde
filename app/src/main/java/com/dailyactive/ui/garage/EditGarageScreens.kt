@@ -1,5 +1,7 @@
 package com.dailyactive.ui.garage
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -88,7 +90,7 @@ private fun FormPage(
     val haptics = rememberHaptics()
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         GarageTopBar(title, { nav.back() }) {
-            if (onDelete != null) TextButton({ confirm = true }) { Text("Delete", color = DA.bad) }
+            if (onDelete != null) TextButton({ confirm = true }) { Text(stringResource(R.string.action_delete), color = DA.bad) }
         }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
@@ -99,14 +101,14 @@ private fun FormPage(
             { haptics.confirm(); onSave() }, enabled = canSave,
             colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
             modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),
-        ) { Text("Save", style = MaterialTheme.typography.titleMedium) }
+        ) { Text(stringResource(R.string.action_save), style = MaterialTheme.typography.titleMedium) }
     }
     if (confirm && onDelete != null) AlertDialog(
         onDismissRequest = { confirm = false },
-        title = { Text("Delete?") },
+        title = { Text(stringResource(R.string.garage_delete_named)) },
         text = { Text(deleteText) },
-        confirmButton = { TextButton({ confirm = false; onDelete() }) { Text("Delete", color = DA.bad) } },
-        dismissButton = { TextButton({ confirm = false }) { Text("Cancel") } },
+        confirmButton = { TextButton({ confirm = false; onDelete() }) { Text(stringResource(R.string.action_delete), color = DA.bad) } },
+        dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -159,7 +161,7 @@ fun EditVehicleScreen(nav: Nav, id: Long) {
     val yearValue = year.toIntOrNull()?.takeIf { it in 1885..LocalDate.now().year + 1 }
 
     FormPage(
-        if (id == 0L) "Add vehicle" else "Edit vehicle", nav,
+        if (id == 0L) stringResource(R.string.garage_add_vehicle) else stringResource(R.string.garage_edit_vehicle), nav,
         canSave = loaded && name.isNotBlank() && (year.isBlank() || yearValue != null),
         onSave = {
             scope.launch {
@@ -187,22 +189,22 @@ fun EditVehicleScreen(nav: Nav, id: Long) {
                 }
             }
         },
-        deleteText = "Its fill-ups and service history are deleted too. Your sessions stay in your history.",
+        deleteText = stringResource(R.string.garage_delete_vehicle_body),
     ) {
         Box(
             Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(22.dp)).background(DA.surface)
-                .clickable(onClickLabel = "Choose photo") { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                .clickable(onClickLabel = stringResource(R.string.garage_choose_photo)) { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                 .scaleUp("vehicle-photo"),
             contentAlignment = Alignment.Center,
         ) {
             val p = photo
-            if (p != null) AsyncImage(File(p), "Vehicle photo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (p != null) AsyncImage(File(p), stringResource(R.string.garage_vehicle_photo), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.AddPhotoAlternate, null, tint = DA.volt, modifier = Modifier.size(32.dp))
-                Text("Add a photo", style = MaterialTheme.typography.labelLarge, color = DA.text2)
+                Text(stringResource(R.string.garage_add_a_photo), style = MaterialTheme.typography.labelLarge, color = DA.text2)
             }
         }
-        Label("Kind")
+        Label(stringResource(R.string.garage_kind))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(VehicleKind.entries, key = { it.id }) { k ->
                 FilterChip(
@@ -212,12 +214,12 @@ fun EditVehicleScreen(nav: Nav, id: Long) {
                 )
             }
         }
-        OutlinedTextField(name, { name = it.take(40) }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(make, { make = it.take(40) }, label = { Text("Make") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(model, { model = it.take(40) }, label = { Text("Model") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        NumberField(year, { year = it.take(4) }, "Year", decimal = false)
-        NumberField(odometer, { odometer = it }, "Odometer today (${distanceUnit(miles)})")
-        if (id != 0L) SwitchRow("Archived", "Sold or stored: hidden from pickers and alerts.", archived) { archived = it }
+        OutlinedTextField(name, { name = it.take(40) }, label = { Text(stringResource(R.string.session_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(make, { make = it.take(40) }, label = { Text(stringResource(R.string.garage_make)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(model, { model = it.take(40) }, label = { Text(stringResource(R.string.garage_model)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        NumberField(year, { year = it.take(4) }, stringResource(R.string.garage_year), decimal = false)
+        NumberField(odometer, { odometer = it }, stringResource(R.string.garage_odometer_today, distanceUnit(miles)))
+        if (id != 0L) SwitchRow(stringResource(R.string.garage_archived), stringResource(R.string.garage_archived_body), archived) { archived = it }
         Spacer(Modifier.height(4.dp))
     }
 }
@@ -255,7 +257,7 @@ fun EditGearScreen(nav: Nav, id: Long) {
     LaunchedEffect(miles) { if (id == 0L && original == null && kind == GearKind.Shoes.id) retireDistance = typed(fromMeters(600_000.0, miles), 0) }
 
     FormPage(
-        if (id == 0L) "Add gear" else "Edit gear", nav,
+        if (id == 0L) stringResource(R.string.garage_add_gear) else stringResource(R.string.garage_edit_gear), nav,
         canSave = loaded && name.isNotBlank(),
         onSave = {
             scope.launch {
@@ -273,9 +275,9 @@ fun EditGearScreen(nav: Nav, id: Long) {
             }
         },
         onDelete = original?.let { g -> { scope.launch { graph.garage.deleteGear(g.id); nav.back() } } },
-        deleteText = "Its wear history is deleted. Your sessions stay in your history.",
+        deleteText = stringResource(R.string.garage_delete_gear_body),
     ) {
-        Label("Kind")
+        Label(stringResource(R.string.garage_kind))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(GearKind.entries, key = { it.id }) { k ->
                 FilterChip(
@@ -291,8 +293,8 @@ fun EditGearScreen(nav: Nav, id: Long) {
                 )
             }
         }
-        OutlinedTextField(name, { name = it.take(40) }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Label("Use by default for")
+        OutlinedTextField(name, { name = it.take(40) }, label = { Text(stringResource(R.string.session_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Label(stringResource(R.string.garage_use_by_default_for))
         val types = overview.types.filter { it.enabled || it.id in defaults }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(types, key = { it.id }) { t ->
@@ -303,14 +305,14 @@ fun EditGearScreen(nav: Nav, id: Long) {
                 )
             }
         }
-        Label("Retire at")
+        Label(stringResource(R.string.garage_retire_at))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             NumberField(retireDistance, { retireDistance = it }, distanceUnit(miles), Modifier.weight(1f), decimal = false)
             NumberField(retireHours, { retireHours = it }, "hours", Modifier.weight(1f))
         }
-        Text("Leave both blank for no retirement alert.", style = MaterialTheme.typography.bodySmall, color = DA.muted)
-        NumberField(start, { start = it }, "Already used (${distanceUnit(miles)})")
-        if (id != 0L) SwitchRow("Retired", "Kept for its history; no longer offered or counted in alerts.", retired) { retired = it }
+        Text(stringResource(R.string.garage_retire_blank_note), style = MaterialTheme.typography.bodySmall, color = DA.muted)
+        NumberField(start, { start = it }, stringResource(R.string.garage_already_used, distanceUnit(miles)))
+        if (id != 0L) SwitchRow(stringResource(R.string.garage_retired), stringResource(R.string.garage_retired_body), retired) { retired = it }
         Spacer(Modifier.height(4.dp))
     }
 }

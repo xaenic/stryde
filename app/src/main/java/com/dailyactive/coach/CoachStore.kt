@@ -1,5 +1,7 @@
 package com.dailyactive.coach
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -16,8 +18,8 @@ import java.util.UUID
 private val Context.coachingStore by preferencesDataStore("coaching")
 
 @Serializable
-enum class CoachStat(val label: String) {
-    DISTANCE("Distance"), TIME("Time"), CURRENT("Current pace"), AVERAGE("Average pace"), COMPARISON("Split comparison")
+enum class CoachStat(@androidx.annotation.StringRes val label: Int) {
+    DISTANCE(R.string.home_distance), TIME(R.string.coach_time), CURRENT(R.string.coach_current_pace), AVERAGE(R.string.coach_average_pace), COMPARISON(R.string.coach_split_comparison)
 }
 
 @Serializable

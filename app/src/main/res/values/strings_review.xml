@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_year_in_review">Year in review</string>
+    <string name="review_preview_story">Preview your %1$s story</string>
+    <string name="review_your_year_in_review">Your %1$s in review</string>
+    <string name="review_entry_empty">Your story appears as you log sessions.</string>
+    <string name="review_entry_partial">See the story so far. It keeps growing until 31 December.</string>
+    <string name="review_entry_body">Your year as a story: streaks, records, places and your one word.</string>
+    <string name="review_ready">Your %1$s in review is ready</string>
+    <string name="review_ready_body">Tap through your year: top activity, longest streak, records and more.</string>
+    <string name="review_next_slide">Next slide</string>
+    <string name="review_previous_slide">Previous slide</string>
+    <string name="review_header">STRYDE · %1$s IN REVIEW</string>
+    <string name="review_close_review">Close review</string>
+    <string name="review_couldnt_share">Couldn’t share this slide.</string>
+    <string name="review_share_my_year">Share my year</string>
+    <string name="review_share_your_year">Share your year</string>
+</resources>

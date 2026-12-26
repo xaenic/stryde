@@ -1,5 +1,7 @@
 package com.dailyactive.ui.garage
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +70,7 @@ fun DateField(day: Long, onChange: (Long) -> Unit) {
     Text(
         dayText(day), style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(DA.surface2)
-            .clickable(onClickLabel = "Change date") { open = true }.padding(horizontal = 14.dp, vertical = 12.dp),
+            .clickable(onClickLabel = stringResource(R.string.garage_change_date)) { open = true }.padding(horizontal = 14.dp, vertical = 12.dp),
     )
     if (open) {
         val state = rememberDatePickerState(LocalDate.ofEpochDay(day).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
@@ -80,7 +82,7 @@ fun DateField(day: Long, onChange: (Long) -> Unit) {
                     open = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton({ open = false }) { Text("Cancel") } },
+            dismissButton = { TextButton({ open = false }) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state) }
     }
 }
@@ -105,21 +107,21 @@ fun FillUpDialog(
     val c = parseAmount(cost)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Log fill-up" else "Edit fill-up") },
+        title = { Text(if (existing == null) stringResource(R.string.garage_log_fill_up) else stringResource(R.string.garage_edit_fill_up)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DateField(day) { day = it }
-                NumberField(odometer, { odometer = it }, "Odometer (${distanceUnit(miles)})")
-                NumberField(litres, { litres = it }, "Litres")
-                NumberField(cost, { cost = it }, "Total paid")
+                NumberField(odometer, { odometer = it }, stringResource(R.string.garage_odometer, distanceUnit(miles)))
+                NumberField(litres, { litres = it }, stringResource(R.string.garage_litres))
+                NumberField(cost, { cost = it }, stringResource(R.string.garage_total_paid))
                 if (l != null && c != null && l > 0) {
-                    Text("${money(c / l)} per litre", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                    Text(stringResource(R.string.garage_per_litre, money(c / l)), style = MaterialTheme.typography.labelMedium, color = DA.muted)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { full = !full }) {
                     Checkbox(full, { full = it }, colors = CheckboxDefaults.colors(checkedColor = DA.volt, checkmarkColor = DA.voltInk), modifier = Modifier.pop(full))
                     Column {
-                        Text("Filled to the top", style = MaterialTheme.typography.bodyLarge)
-                        Text("Consumption is measured between full tanks.", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                        Text(stringResource(R.string.garage_filled_to_the_top), style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.garage_full_tank_note), style = MaterialTheme.typography.bodySmall, color = DA.muted)
                     }
                 }
             }
@@ -130,12 +132,12 @@ fun FillUpDialog(
                     onSave(FuelFillEntity(existing?.id ?: 0, vehicleId, day, toMeters(odo!!, miles), l!!, c ?: 0.0, full))
                 },
                 enabled = odo != null && l != null,
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             Row {
-                if (onDelete != null) TextButton(onDelete) { Text("Delete", color = DA.bad) }
-                TextButton(onDismiss) { Text("Cancel") }
+                if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.action_delete), color = DA.bad) }
+                TextButton(onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },
     )
@@ -162,7 +164,7 @@ fun ServiceItemDialog(
     var months by rememberSaveable { mutableStateOf(existing?.intervalMonths?.toString() ?: firstPreset.everyMonths?.toString().orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Add service item" else "Edit service item") },
+        title = { Text(if (existing == null) stringResource(R.string.garage_add_service_item) else stringResource(R.string.garage_edit_service_item)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -182,10 +184,10 @@ fun ServiceItemDialog(
                         )
                     }
                 }
-                OutlinedTextField(name, { name = it.take(40) }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                NumberField(every, { every = it }, "Every (${distanceUnit(miles)})", decimal = false)
-                NumberField(months, { months = it }, "Every (months)", decimal = false)
-                Text("Leave one blank to go by distance or time only.", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                OutlinedTextField(name, { name = it.take(40) }, label = { Text(stringResource(R.string.session_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                NumberField(every, { every = it }, stringResource(R.string.garage_every, distanceUnit(miles)), decimal = false)
+                NumberField(months, { months = it }, stringResource(R.string.garage_every_months), decimal = false)
+                Text(stringResource(R.string.garage_interval_note), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
         },
         confirmButton = {
@@ -199,12 +201,12 @@ fun ServiceItemDialog(
                     )
                 },
                 enabled = name.isNotBlank(),
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             Row {
-                if (onDelete != null) TextButton(onDelete) { Text("Delete", color = DA.bad) }
-                TextButton(onDismiss) { Text("Cancel") }
+                if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.action_delete), color = DA.bad) }
+                TextButton(onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },
     )
@@ -219,21 +221,21 @@ fun LogServiceDialog(item: ServiceItem, odometerM: Double, miles: Boolean, onSav
     val odo = parseAmount(odometer)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Log ${item.name.lowercase()}") },
+        title = { Text(stringResource(R.string.garage_log_item, item.name.lowercase())) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DateField(day) { day = it }
-                NumberField(odometer, { odometer = it }, "Odometer (${distanceUnit(miles)})")
-                NumberField(cost, { cost = it }, "Cost (optional)")
-                OutlinedTextField(notes, { notes = it.take(200) }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth())
+                NumberField(odometer, { odometer = it }, stringResource(R.string.garage_odometer, distanceUnit(miles)))
+                NumberField(cost, { cost = it }, stringResource(R.string.garage_cost_optional))
+                OutlinedTextField(notes, { notes = it.take(200) }, label = { Text(stringResource(R.string.log_notes)) }, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
             TextButton(
                 { onSave(ServiceRecord(itemId = item.id, epochDay = day, odometerM = toMeters(odo!!, miles), cost = parseAmount(cost), notes = notes.trim())) },
                 enabled = odo != null,
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

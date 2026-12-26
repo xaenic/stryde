@@ -1,5 +1,8 @@
 package com.dailyactive.ui.wellness
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyListState
@@ -32,7 +35,7 @@ private val BarHeight = 52.dp
 
 /** "Good morning, Sam". */
 fun homeGreeting(name: String, hour: Int = LocalTime.now().hour): String {
-    val hello = when (hour) { in 4..11 -> "Good morning"; in 12..17 -> "Good afternoon"; else -> "Good evening" }
+    val hello = when (hour) { in 4..11 -> appString(R.string.home_good_morning); in 12..17 -> appString(R.string.home_good_afternoon); else -> appString(R.string.home_good_evening) }
     return hello + (name.trim().takeIf { it.isNotEmpty() }?.let { ", $it" } ?: "")
 }
 

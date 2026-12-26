@@ -1,5 +1,7 @@
 package com.dailyactive.ui.intervals
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -59,17 +61,17 @@ internal fun IntervalPlayer(nav: Nav, state: IntervalPlayback) {
         Text(state.plan.name, style = MaterialTheme.typography.headlineMedium)
         if (phase != null) {
             val (label, tint) = when (phase.kind) {
-                PhaseKind.WARMUP -> "Warm-up" to DA.sunrise
-                PhaseKind.WORK -> "Work" to DA.volt
-                PhaseKind.REST -> "Rest" to DA.sky
-                PhaseKind.COOLDOWN -> "Cool-down" to DA.good
+                PhaseKind.WARMUP -> stringResource(R.string.intv_warm_up) to DA.sunrise
+                PhaseKind.WORK -> stringResource(R.string.intv_work) to DA.volt
+                PhaseKind.REST -> stringResource(R.string.intv_rest) to DA.sky
+                PhaseKind.COOLDOWN -> stringResource(R.string.intv_cool_down) to DA.good
             }
             val speed = LocalSpeed.current
             val target = state.remainingMs.toFloat() / phase.millis
             val fill by animateFloatAsState(
                 target,
                 animationSpec = if (speed == 0f || state.paused) snap() else tween(speed.ms(135), easing = MoveEasing),
-                label = "Interval phase progress",
+                label = stringResource(R.string.intv_phase_progress),
             )
             Box(Modifier.size(252.dp).scaleUp("interval-ring"), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize().padding(9.dp)) {
@@ -80,29 +82,29 @@ internal fun IntervalPlayer(nav: Nav, state: IntervalPlayback) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(label, Modifier.pop(state.phaseIndex), style = Eyebrow, color = tint)
                     Text(trackingClock(state.secondsLeft * 1000), style = MaterialTheme.typography.displayMedium)
-                    if (phase.round > 0) Text("Round ${phase.round} of ${state.plan.rounds}", color = DA.text2)
-                    if (state.paused) Text("Paused", color = DA.sunrise)
+                    if (phase.round > 0) Text(stringResource(R.string.intv_round_of, phase.round, state.plan.rounds), color = DA.text2)
+                    if (state.paused) Text(stringResource(R.string.intv_paused), color = DA.sunrise)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button({ command(IntervalService.TOGGLE) }, Modifier.pop(state.paused)) {
-                    Text(if (state.paused) "Resume" else "Pause")
+                    Text(if (state.paused) stringResource(R.string.action_resume) else stringResource(R.string.action_pause))
                 }
-                OutlinedButton({ command(IntervalService.SKIP) }) { Text("Skip phase") }
+                OutlinedButton({ command(IntervalService.SKIP) }) { Text(stringResource(R.string.intv_skip_phase)) }
             }
-            TextButton({ confirmEnd = true }) { Text("End workout", color = DA.bad) }
+            TextButton({ confirmEnd = true }) { Text(stringResource(R.string.intv_end_workout), color = DA.bad) }
         } else {
             val id = state.savedId
             when {
                 id != null -> {
-                    Text("Workout saved", color = DA.good)
-                    Button({ IntervalPlaybackControl.publish(null); nav.sessionDetail(id) }) { Text("View session") }
-                    TextButton({ IntervalPlaybackControl.publish(null) }) { Text("New workout") }
+                    Text(stringResource(R.string.intv_workout_saved), color = DA.good)
+                    Button({ IntervalPlaybackControl.publish(null); nav.sessionDetail(id) }) { Text(stringResource(R.string.intv_view_session)) }
+                    TextButton({ IntervalPlaybackControl.publish(null) }) { Text(stringResource(R.string.intv_new_workout)) }
                 }
-                state.saving -> Text("Saving workout…", color = DA.text2)
+                state.saving -> Text(stringResource(R.string.intv_saving_workout), color = DA.text2)
                 else -> {
                     state.error?.let { Text(it, color = DA.bad) }
-                    Button({ command(IntervalService.RETRY) }) { Text("Retry save") }
+                    Button({ command(IntervalService.RETRY) }) { Text(stringResource(R.string.intv_retry_save)) }
                 }
             }
         }
@@ -110,9 +112,9 @@ internal fun IntervalPlayer(nav: Nav, state: IntervalPlayback) {
 
     if (confirmEnd && phase != null) AlertDialog(
         onDismissRequest = { confirmEnd = false },
-        title = { Text("End this workout?") },
-        text = { Text("Ending early discards this session.") },
-        confirmButton = { TextButton({ confirmEnd = false; command(IntervalService.END) }) { Text("End workout") } },
-        dismissButton = { TextButton({ confirmEnd = false }) { Text("Keep going") } },
+        title = { Text(stringResource(R.string.intv_end_this_workout)) },
+        text = { Text(stringResource(R.string.intv_end_body)) },
+        confirmButton = { TextButton({ confirmEnd = false; command(IntervalService.END) }) { Text(stringResource(R.string.intv_end_workout)) } },
+        dismissButton = { TextButton({ confirmEnd = false }) { Text(stringResource(R.string.timer_keep_going)) } },
     )
 }

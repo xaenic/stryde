@@ -1,5 +1,8 @@
 package com.dailyactive.cloud
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
@@ -147,7 +150,7 @@ class CloudService(private val app: Application, private val graph: AppGraph) {
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
-                    googleStatusState.value = "Google sign-in couldn't finish. Try again or request an email code."
+                    googleStatusState.value = appString(R.string.cloud_google_failed)
                 }
             }
         }
@@ -231,7 +234,7 @@ class CloudService(private val app: Application, private val graph: AppGraph) {
     }
 
     suspend fun deleteAccount() = syncLock.withLock {
-        val account = credentials.value?.account ?: error("Sign in first")
+        val account = credentials.value?.account ?: error(appString(R.string.cloud_sign_in_first))
         rpc("delete_stryde_account", JsonObject(emptyMap()))
         authLock.withLock { clearAuth() }
         captureLock.withLock { graph.db.cloudLedger().clear(account) }
@@ -310,7 +313,7 @@ class CloudService(private val app: Application, private val graph: AppGraph) {
 
     private suspend fun validAuth(config: CloudConfig, rejectedToken: String? = null) = authLock.withLock {
         val auth = credentials.value?.takeIf { it.project == config.supabaseUrl && configState.value == config }
-            ?: error("Sign in first")
+            ?: error(appString(R.string.cloud_sign_in_first))
         if (auth.expiresAt > System.currentTimeMillis() + 60_000 && auth.access != rejectedToken) return@withLock auth
         try {
             val response = cloudRequest(
@@ -366,7 +369,7 @@ class CloudService(private val app: Application, private val graph: AppGraph) {
         ?.takeIf { it.project == configState.value?.supabaseUrl }
         ?.let { CloudAccount(it.userId, it.email) }
 
-    private fun requireConfig() = checkNotNull(configState.value) { "Cloud is unavailable" }
+    private fun requireConfig() = checkNotNull(configState.value) { appString(R.string.cloud_cloud_is_unavailable) }
 
     private fun work() = runCatching { WorkManager.getInstance(app) }.getOrNull()
 

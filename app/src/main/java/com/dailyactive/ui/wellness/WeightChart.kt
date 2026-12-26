@@ -1,5 +1,7 @@
 package com.dailyactive.ui.wellness
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -71,7 +73,7 @@ fun WeightChart(
     val shown = points.filter { it.epochDay >= startDay }
     val shownAvg = average.filter { it.epochDay >= startDay }
     val values = (shown + shownAvg).map { fromKg(it.kg, lb) }
-    val description = shown.lastOrNull()?.let { "Weight chart, latest ${formatWeight(it.kg, lb)}" } ?: "Weight chart, no weigh-ins in range"
+    val description = shown.lastOrNull()?.let { stringResource(R.string.well_chart_latest, formatWeight(it.kg, lb)) } ?: stringResource(R.string.well_chart_empty)
 
     Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
         if (values.isEmpty()) return@Canvas

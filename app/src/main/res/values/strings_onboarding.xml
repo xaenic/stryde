@@ -9,7 +9,7 @@
     <string name="onb_name_title">What should we call you?</string>
     <string name="onb_name_body">It\'s only used to greet you. Everything stays on this phone.</string>
     <string name="onb_nice_to_meet_you">Nice to meet you, %1$s.</string>
-    <string name="onb_nice_to_meet_you_2">You can skip this.</string>
+    <string name="onb_can_skip">You can skip this.</string>
     <string name="onb_step2">2 of 3 · Your activities</string>
     <string name="onb_types_title">What do you do?</string>
     <string name="onb_types_body">Pick everything you want to log. You can change this any time in Settings.</string>

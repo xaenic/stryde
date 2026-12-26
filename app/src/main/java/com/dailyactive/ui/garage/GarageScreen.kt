@@ -1,5 +1,8 @@
 package com.dailyactive.ui.garage
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,13 +76,13 @@ fun GarageScreen(nav: Nav) {
     val overview by overviewViewModel().state.collectAsStateWithLifecycle()
     val miles = overview.settings.useMiles
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Vehicles", "Gear", "Rides")
+    val tabs = listOf(stringResource(R.string.garage_vehicles), stringResource(R.string.garage_gear), stringResource(R.string.garage_rides))
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        GarageTopBar("Garage", { nav.back() }) {
+        GarageTopBar(stringResource(R.string.garage_garage), { nav.back() }) {
             when (tab) {
-                0 -> TextButton({ nav.to(Routes.EditVehicle()) }) { Text("Add vehicle") }
-                1 -> TextButton({ nav.to(Routes.EditGear()) }) { Text("Add gear") }
+                0 -> TextButton({ nav.to(Routes.EditVehicle()) }) { Text(stringResource(R.string.garage_add_vehicle)) }
+                1 -> TextButton({ nav.to(Routes.EditGear()) }) { Text(stringResource(R.string.garage_add_gear)) }
             }
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp).slideUp("garage-tabs")) {
@@ -96,8 +99,8 @@ fun GarageScreen(nav: Nav) {
             when (tab) {
                 0 -> {
                     if (garage.vehicles.isEmpty()) item("no-vehicles") {
-                        EmptyState(Icons.Rounded.TwoWheeler, "Your garage is empty", "Add a motorcycle or bike to log fuel, service it on time and see where your rides add up.")
-                        AddButton("Add a vehicle") { nav.to(Routes.EditVehicle()) }
+                        EmptyState(Icons.Rounded.TwoWheeler, stringResource(R.string.garage_your_garage_is_empty), stringResource(R.string.garage_vehicles_empty_body))
+                        AddButton(stringResource(R.string.garage_add_a_vehicle)) { nav.to(Routes.EditVehicle()) }
                     }
                     items(garage.vehicles, key = { "v-${it.vehicle.id}" }) { v ->
                         VehicleCard(v, miles, Modifier.scaleUp("vehicle-${v.vehicle.id}")) { nav.to(Routes.Vehicle(v.vehicle.id)) }
@@ -105,8 +108,8 @@ fun GarageScreen(nav: Nav) {
                 }
                 1 -> {
                     if (garage.gear.isEmpty()) item("no-gear") {
-                        EmptyState(Icons.Rounded.Hiking, "No gear yet", "Add shoes, a helmet or a jacket. Stryde adds up the distance and hours from your sessions and tells you when to retire them.")
-                        AddButton("Add gear") { nav.to(Routes.EditGear()) }
+                        EmptyState(Icons.Rounded.Hiking, stringResource(R.string.garage_no_gear_yet), stringResource(R.string.garage_gear_empty_body))
+                        AddButton(stringResource(R.string.garage_add_gear)) { nav.to(Routes.EditGear()) }
                     }
                     items(garage.gear, key = { "g-${it.gear.id}" }) { g ->
                         GearCard(g, miles, overview.typesById.mapValues { it.value.name }, Modifier.scaleUp("gear-${g.gear.id}")) {
@@ -125,8 +128,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rides(garage: com.dai
     if (stats.perVehicle.isEmpty()) {
         item("no-rides") {
             EmptyState(
-                Icons.Rounded.TwoWheeler, "No rides assigned yet",
-                "Pick a vehicle when you log or track a motorcycle ride or cycling session, and its rides show up here.",
+                Icons.Rounded.TwoWheeler, stringResource(R.string.garage_no_rides_assigned_yet),
+                stringResource(R.string.garage_rides_empty_body),
             )
         }
         return
@@ -139,9 +142,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rides(garage: com.dai
     }
     stats.longest?.let { longest ->
         item("longest") {
-            val name = garage.vehicles.firstOrNull { it.vehicle.id == longest.vehicleId }?.vehicle?.name ?: "Vehicle"
+            val name = garage.vehicles.firstOrNull { it.vehicle.id == longest.vehicleId }?.vehicle?.name ?: stringResource(R.string.garage_vehicle)
             DACard(Modifier.fillMaxWidth().scaleUp("longest"), onClick = { nav.sessionDetail(longest.sessionId) }) {
-                Text("LONGEST RIDE", style = com.dailyactive.ui.theme.Eyebrow)
+                Text(stringResource(R.string.garage_longest_ride), style = com.dailyactive.ui.theme.Eyebrow)
                 Text(formatDistance(longest.meters, miles), style = MaterialTheme.typography.headlineMedium, color = DA.sunrise)
                 Text("$name · ${dayText(longest.epochDay)} · ${formatDuration(longest.durationSec)}", style = MaterialTheme.typography.bodySmall, color = DA.text2)
             }
@@ -149,16 +152,16 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rides(garage: com.dai
     }
     item("per-month") {
         DACard(Modifier.fillMaxWidth().scaleUp("per-month")) {
-            SectionHeader("Rides per month", "Last 12 months")
+            SectionHeader(stringResource(R.string.garage_rides_per_month), stringResource(R.string.garage_last_12_months))
             Spacer(Modifier.height(12.dp))
             GarageBarChart(
                 stats.perMonth.map { (m, n) -> m.month.getDisplayName(TextStyle.NARROW, Locale.getDefault()) to n.toDouble() },
                 DA.sunrise, { "${it.toInt()}" },
-                "Rides per month, ${stats.perMonth.sumOf { it.second }} in the last year",
+                stringResource(R.string.garage_rides_chart_a11y, stats.perMonth.sumOf { it.second }),
             )
         }
     }
-    item("per-vehicle-h") { SectionHeader("By vehicle", modifier = Modifier.slideUp("per-vehicle-h")) }
+    item("per-vehicle-h") { SectionHeader(stringResource(R.string.garage_by_vehicle), modifier = Modifier.slideUp("per-vehicle-h")) }
     items(garage.vehicles.filter { stats.perVehicle.containsKey(it.vehicle.id) }, key = { "rv-${it.vehicle.id}" }) { v ->
         val s = stats.perVehicle.getValue(v.vehicle.id)
         DACard(Modifier.fillMaxWidth().scaleUp("rv-${v.vehicle.id}"), onClick = { nav.to(Routes.Vehicle(v.vehicle.id)) }) {
@@ -167,7 +170,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rides(garage: com.dai
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(v.vehicle.name, style = MaterialTheme.typography.titleMedium)
-                    Text("${s.rides} rides · ${formatDuration(s.seconds.toInt())}", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                    Text(pluralStringResource(R.plurals.garage_rides_duration, s.rides, s.rides, formatDuration(s.seconds.toInt())), style = MaterialTheme.typography.bodySmall, color = DA.muted)
                 }
                 Text(formatDistance(s.meters, miles), style = MaterialTheme.typography.titleMedium, color = DA.volt)
             }
@@ -213,7 +216,7 @@ private fun VehicleCard(v: VehicleView, miles: Boolean, modifier: Modifier, onCl
                 Text(sub.ifBlank { v.kind.label }, style = MaterialTheme.typography.bodySmall, color = DA.text2)
                 Text(formatOdometer(v.odometerM, miles), style = MaterialTheme.typography.labelMedium, color = DA.muted)
             }
-            if (v.vehicle.archived) Text("Archived", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+            if (v.vehicle.archived) Text(stringResource(R.string.garage_archived), style = MaterialTheme.typography.labelMedium, color = DA.muted)
             else if (v.worst != DueState.Ok) StatusPill(v.worst)
         }
     }
@@ -238,26 +241,26 @@ private fun GearCard(g: GearView, miles: Boolean, typeNames: Map<String, String>
                 Text(gear.name, style = MaterialTheme.typography.titleMedium)
                 val defaults = gear.defaultTypeIds.mapNotNull { typeNames[it] }
                 Text(
-                    GearKind.of(gear.kind).label + if (defaults.isNotEmpty()) " · default for ${defaults.joinToString()}" else "",
+                    GearKind.of(gear.kind).label + if (defaults.isNotEmpty()) stringResource(R.string.garage_default_for, defaults.joinToString()) else "",
                     style = MaterialTheme.typography.bodySmall, color = DA.text2,
                 )
             }
             when {
-                gear.retired -> Text("Retired", style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                wear.state == DueState.Overdue -> StatusPill(DueState.Overdue, "Retire")
-                wear.state == DueState.DueSoon -> StatusPill(DueState.DueSoon, "Soon")
+                gear.retired -> Text(stringResource(R.string.garage_retired), style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                wear.state == DueState.Overdue -> StatusPill(DueState.Overdue, stringResource(R.string.garage_retire))
+                wear.state == DueState.DueSoon -> StatusPill(DueState.DueSoon, stringResource(R.string.garage_soon))
             }
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "${formatDistance(wear.meters, miles)} · ${String.format(Locale.getDefault(), "%.1f", wear.hours)} h · ${wear.sessions} sessions",
+            pluralStringResource(R.plurals.garage_wear_summary, wear.sessions, formatDistance(wear.meters, miles), String.format(Locale.getDefault(), "%.1f", wear.hours), wear.sessions),
             style = MaterialTheme.typography.labelLarge,
         )
         wear.used?.let { used ->
             Spacer(Modifier.height(8.dp))
             ProgressBar(used.toFloat(), color = if (gear.retired) DA.muted else dueColor(wear.state))
-            val limit = listOfNotNull(gear.retireAtM?.let { formatDistance(it, miles) }, gear.retireAtHours?.let { "${typed(it, 0)} h" }).joinToString(" or ")
-            Text("Retire at $limit", style = MaterialTheme.typography.labelSmall, color = DA.muted, modifier = Modifier.padding(top = 4.dp))
+            val limit = listOfNotNull(gear.retireAtM?.let { formatDistance(it, miles) }, gear.retireAtHours?.let { "${typed(it, 0)} h" }).joinToString(stringResource(R.string.garage_or))
+            Text(stringResource(R.string.garage_retire_at_limit, limit), style = MaterialTheme.typography.labelSmall, color = DA.muted, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }

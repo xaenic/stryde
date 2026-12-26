@@ -1,5 +1,8 @@
 package com.dailyactive.ui.garage
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,11 +82,11 @@ fun VehicleScreen(nav: Nav, id: Long) {
     val v = garage.vehicles.firstOrNull { it.vehicle.id == id }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        GarageTopBar(v?.vehicle?.name ?: "Vehicle", { nav.back() }) {
-            if (v != null) TextButton({ nav.to(Routes.EditVehicle(id)) }) { Text("Edit") }
+        GarageTopBar(v?.vehicle?.name ?: stringResource(R.string.garage_vehicle), { nav.back() }) {
+            if (v != null) TextButton({ nav.to(Routes.EditVehicle(id)) }) { Text(stringResource(R.string.action_edit)) }
         }
         if (garage.loaded && v == null) {
-            Text("This vehicle was removed.", color = DA.text2, modifier = Modifier.padding(20.dp))
+            Text(stringResource(R.string.garage_vehicle_removed), color = DA.text2, modifier = Modifier.padding(20.dp))
             return@Column
         }
         if (v == null) return@Column
@@ -94,13 +97,13 @@ fun VehicleScreen(nav: Nav, id: Long) {
         ) {
             item("hero") { Hero(v, miles, Modifier.slideUp("vehicle-hero-$id")) }
             item("maintenance-h") {
-                SectionHeader("Maintenance", modifier = Modifier.slideUp("maint-h")) {
-                    TextButton({ itemDialog = 0 }) { Text("Add item") }
+                SectionHeader(stringResource(R.string.garage_maintenance), modifier = Modifier.slideUp("maint-h")) {
+                    TextButton({ itemDialog = 0 }) { Text(stringResource(R.string.garage_add_item)) }
                 }
             }
             if (v.services.isEmpty()) item("no-services") {
                 Text(
-                    "Add oil changes, chain lube or tyres with an interval, and Stryde tells you when they're due.",
+                    stringResource(R.string.garage_maintenance_empty),
                     style = MaterialTheme.typography.bodyMedium, color = DA.text2,
                 )
             }
@@ -150,7 +153,7 @@ private fun Hero(v: VehicleView, miles: Boolean, modifier: Modifier) {
                 val sub = listOfNotNull(v.vehicle.year?.toString(), v.vehicle.make.ifBlank { null }, v.vehicle.model.ifBlank { null }).joinToString(" ")
                 Text(sub.ifBlank { v.kind.label }, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
                 Text(formatOdometer(v.odometerM, miles), style = MaterialTheme.typography.headlineMedium)
-                Text("Odometer, with rides since the last reading", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                Text(stringResource(R.string.garage_odometer_note), style = MaterialTheme.typography.labelSmall, color = DA.muted)
             }
         }
     }
@@ -164,10 +167,10 @@ private fun ServiceCard(s: ServiceView, miles: Boolean, modifier: Modifier, edit
             Column(Modifier.weight(1f)) {
                 Text(s.item.name, style = MaterialTheme.typography.titleMedium)
                 val parts = buildList {
-                    due.remainingM?.let { add(if (it >= 0) "${formatDistance(it, miles)} left" else "${formatDistance(abs(it), miles)} over") }
-                    due.dueDate?.let { add("due ${it.format(dayFormat)}") }
+                    due.remainingM?.let { add(if (it >= 0) stringResource(R.string.garage_left, formatDistance(it, miles)) else stringResource(R.string.garage_over, formatDistance(abs(it), miles))) }
+                    due.dueDate?.let { add(stringResource(R.string.garage_due, it.format(dayFormat))) }
                 }
-                Text(parts.joinToString(" · ").ifBlank { "No interval set" }, style = MaterialTheme.typography.bodySmall, color = DA.text2)
+                Text(parts.joinToString(" · ").ifBlank { stringResource(R.string.garage_no_interval_set) }, style = MaterialTheme.typography.bodySmall, color = DA.text2)
             }
             StatusPill(due.state)
         }
@@ -178,10 +181,10 @@ private fun ServiceCard(s: ServiceView, miles: Boolean, modifier: Modifier, edit
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                s.last?.let { "Last done ${dayText(it.epochDay)}" + (it.cost?.let { c -> " · ${money(c)}" } ?: "") } ?: "Not logged yet",
+                s.last?.let { stringResource(R.string.garage_last_done, dayText(it.epochDay)) + (it.cost?.let { c -> " · ${money(c)}" } ?: "") } ?: stringResource(R.string.garage_not_logged_yet),
                 style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f),
             )
-            TextButton(log) { Text(if (due.state == DueState.Ok) "Log service" else "Done it", color = DA.volt) }
+            TextButton(log) { Text(if (due.state == DueState.Ok) stringResource(R.string.garage_log_service) else stringResource(R.string.garage_done_it), color = DA.volt) }
         }
         if (s.history.size > 1) {
             Text("HISTORY", style = Eyebrow, modifier = Modifier.padding(top = 4.dp))
@@ -197,12 +200,12 @@ private fun ServiceCard(s: ServiceView, miles: Boolean, modifier: Modifier, edit
 
 private fun androidx.compose.foundation.lazy.LazyListScope.fuel(v: VehicleView, miles: Boolean, today: LocalDate, open: (Long) -> Unit) {
     item("fuel-h") {
-        SectionHeader("Fuel", modifier = Modifier.slideUp("fuel-h")) { TextButton({ open(0) }) { Text("Log fill-up") } }
+        SectionHeader(stringResource(R.string.garage_fuel), modifier = Modifier.slideUp("fuel-h")) { TextButton({ open(0) }) { Text(stringResource(R.string.garage_log_fill_up)) } }
     }
     val fuel = v.fuel
     if (v.fills.isEmpty()) {
         item("no-fuel") {
-            Text("Log fill-ups with the odometer and litres. Two full tanks in a row give your consumption.", color = DA.text2, style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.garage_fuel_empty), color = DA.text2, style = MaterialTheme.typography.bodyMedium)
         }
         return
     }
@@ -214,34 +217,34 @@ private fun androidx.compose.foundation.lazy.LazyListScope.fuel(v: VehicleView, 
     }
     item("fuel-tiles-2") {
         TileRow {
-            StatTile(fuel.costPerKm?.let { money(costPerUnit(it, miles)) } ?: "—", "per ${distanceUnit(miles)}", Modifier.weight(1f).scaleUp("fuel-cost"), accent = DA.sunrise)
-            StatTile(money(fuel.totalCost), "${typed(fuel.totalLitres, 1)} L in total", Modifier.weight(1f).scaleUp("fuel-total"))
+            StatTile(fuel.costPerKm?.let { money(costPerUnit(it, miles)) } ?: "—", stringResource(R.string.garage_per_unit, distanceUnit(miles)), Modifier.weight(1f).scaleUp("fuel-cost"), accent = DA.sunrise)
+            StatTile(money(fuel.totalCost), stringResource(R.string.garage_total_litres, typed(fuel.totalLitres, 1)), Modifier.weight(1f).scaleUp("fuel-total"))
         }
     }
     if (fuel.segments.size >= 2) item("consumption-chart") {
         DACard(Modifier.fillMaxWidth().scaleUp("consumption-chart")) {
-            SectionHeader("Consumption", "Tank by tank")
+            SectionHeader(stringResource(R.string.garage_consumption), stringResource(R.string.garage_tank_by_tank))
             Spacer(Modifier.height(12.dp))
             ConsumptionChart(
                 fuel.segments.map { it.kmPerLitre }, { formatEconomy(it, miles) },
-                "Consumption over ${fuel.segments.size} tanks, latest ${formatEconomy(fuel.segments.last().kmPerLitre, miles)}",
+                pluralStringResource(R.plurals.garage_consumption_a11y, fuel.segments.size, fuel.segments.size, formatEconomy(fuel.segments.last().kmPerLitre, miles)),
             )
         }
     }
     item("spend-chart") {
         val spend = monthlyFuelSpend(v.fills.map { FuelFill(it.id, it.epochDay, it.odometerM, it.litres, it.cost, it.fullTank) }, today)
         DACard(Modifier.fillMaxWidth().scaleUp("spend-chart")) {
-            SectionHeader("Fuel spend", "Per month")
+            SectionHeader(stringResource(R.string.garage_fuel_spend), stringResource(R.string.garage_per_month))
             Spacer(Modifier.height(12.dp))
             GarageBarChart(
                 spend.map { (m, c) -> m.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()) to c },
-                DA.sunrise, ::money, "Fuel spend per month, ${money(spend.sumOf { it.second })} in six months",
+                DA.sunrise, ::money, stringResource(R.string.garage_spend_a11y, money(spend.sumOf { it.second })),
             )
         }
     }
     items(v.fills.take(20), key = { "f-${it.id}" }) { f ->
         Row(
-            Modifier.fillMaxWidth().clickable(onClickLabel = "Edit fill-up") { open(f.id) }.padding(vertical = 6.dp).scaleUp("fill-${f.id}"),
+            Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.garage_edit_fill_up)) { open(f.id) }.padding(vertical = 6.dp).scaleUp("fill-${f.id}"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.LocalGasStation, null, tint = if (f.fullTank) DA.sky else DA.muted)
@@ -256,7 +259,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.fuel(v: VehicleView, 
 
 private fun androidx.compose.foundation.lazy.LazyListScope.rides(v: VehicleView, miles: Boolean, nav: Nav) {
     val stats = v.rideStats ?: return
-    item("rides-h") { SectionHeader("Rides", modifier = Modifier.slideUp("rides-h")) }
+    item("rides-h") { SectionHeader(stringResource(R.string.garage_rides), modifier = Modifier.slideUp("rides-h")) }
     item("ride-tiles") {
         TileRow {
             StatTile("${stats.rides}", "rides", Modifier.weight(1f).scaleUp("v-rides"))
@@ -266,7 +269,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rides(v: VehicleView,
     stats.longest?.let { longest ->
         item("v-longest") {
             DACard(Modifier.fillMaxWidth().scaleUp("v-longest"), onClick = { nav.sessionDetail(longest.sessionId) }) {
-                Text("LONGEST RIDE", style = Eyebrow)
+                Text(stringResource(R.string.garage_longest_ride), style = Eyebrow)
                 Text(formatDistance(longest.meters, miles), style = MaterialTheme.typography.titleLarge, color = DA.sunrise)
                 Text(dayText(longest.epochDay), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }

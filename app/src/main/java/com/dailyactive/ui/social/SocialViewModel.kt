@@ -1,5 +1,8 @@
 package com.dailyactive.ui.social
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailyactive.AppGraph
@@ -40,7 +43,7 @@ internal class SocialViewModel(graph: AppGraph) : ViewModel() {
 
     fun refresh() = action { loadSocial() }
 
-    fun sendCode(email: String) = action("Check your email for your sign-in code.") {
+    fun sendCode(email: String) = action(appString(R.string.social_check_email)) {
         cloud.requestCode(email)
         stateFlow.update { it.copy(codeSent = true) }
     }
@@ -56,7 +59,7 @@ internal class SocialViewModel(graph: AppGraph) : ViewModel() {
         stateFlow.value = SocialState()
     }
 
-    fun delete() = action("Your Stryde cloud account was deleted.") {
+    fun delete() = action(appString(R.string.social_account_deleted)) {
         cloud.deleteAccount()
         stateFlow.value = SocialState()
     }
@@ -85,10 +88,10 @@ internal class SocialViewModel(graph: AppGraph) : ViewModel() {
 }
 
 internal fun Exception.cloudMessage(): String = when {
-    this is CloudHttpError && code == "23505" -> "That handle is already taken."
-    this is CloudHttpError && code == "P0002" -> "No Stryde profile matches that handle."
-    this is CloudHttpError && code == "otp_expired" -> "That code is incorrect or expired. Try again or request a new code."
-    this is CloudHttpError && status == 429 -> "Too many requests. Wait a minute and try again."
-    this is CloudHttpError && status in listOf(401, 403) -> "Stryde couldn’t authorize this request. Check your account and try again."
-    else -> "Stryde couldn’t reach or update the cloud. Check your connection and try again."
+    this is CloudHttpError && code == "23505" -> appString(R.string.social_err_handle_taken)
+    this is CloudHttpError && code == "P0002" -> appString(R.string.social_err_no_profile)
+    this is CloudHttpError && code == "otp_expired" -> appString(R.string.social_err_bad_code)
+    this is CloudHttpError && status == 429 -> appString(R.string.social_err_rate_limit)
+    this is CloudHttpError && status in listOf(401, 403) -> appString(R.string.social_err_unauthorized)
+    else -> appString(R.string.social_err_network)
 }

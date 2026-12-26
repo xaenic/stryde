@@ -1,5 +1,7 @@
 package com.dailyactive.ui.wellness
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,15 +37,15 @@ fun WellnessSettings(settings: AppSettings, nav: Nav, modifier: Modifier = Modif
     fun update(f: (AppSettings) -> AppSettings) = scope.launch { graph.settings.update(f) }
     val goal = OnboardingGoals.stepGoal
 
-    Group("Wellness", modifier) {
+    Group(stringResource(R.string.well_wellness), modifier) {
         Stepper(
-            "Daily step goal", NumberFormat.getIntegerInstance().format(settings.stepGoal),
+            stringResource(R.string.well_daily_step_goal), NumberFormat.getIntegerInstance().format(settings.stepGoal),
             { update { it.copy(stepGoal = goal.minus(it.stepGoal)) } },
         ) { update { it.copy(stepGoal = goal.plus(it.stepGoal)) } }
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Haptics", style = MaterialTheme.typography.titleSmall)
-                Text("A light buzz on saves, toggles and steppers", style = MaterialTheme.typography.bodySmall, color = DA.muted)
+                Text(stringResource(R.string.well_haptics), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.well_haptics_body), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
             Switch(
                 settings.hapticsEnabled,
@@ -56,10 +58,10 @@ fun WellnessSettings(settings: AppSettings, nav: Nav, modifier: Modifier = Modif
                 modifier = Modifier.pop(settings.hapticsEnabled),
             )
         }
-        TextButton({ nav.to(Routes.Weight) }, modifier = Modifier.fillMaxWidth()) { Text("Body weight log", color = DA.volt) }
+        TextButton({ nav.to(Routes.Weight) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.well_body_weight_log), color = DA.volt) }
         TextButton(
             { update { it.copy(onboardingDone = false) } },
             modifier = Modifier.fillMaxWidth(),
-        ) { Text("Show the welcome tour again", color = DA.text2) }
+        ) { Text(stringResource(R.string.well_show_tour), color = DA.text2) }
     }
 }

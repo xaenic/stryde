@@ -77,7 +77,7 @@ internal fun TrackPermissions(enabled: Boolean, start: () -> Unit) {
                     Text(stringResource(R.string.track_precise_location), style = MaterialTheme.typography.titleLarge)
                     Text(
                         stringResource(R.string.track_location_why) +
-                            stringResource(R.string.track_location_why_2),
+                            stringResource(R.string.track_location_background),
                         color = DA.text2,
                     )
                     if (locationAsked && !canAskAgain(location)) {

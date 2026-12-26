@@ -1,5 +1,8 @@
 package com.dailyactive.ui.recovery
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,7 +99,7 @@ fun HydrationScreen(nav: Nav) {
     fun delete(entry: WaterEntry) = scope.launch {
         graph.hydration.delete(entry.id)
         haptics.press()
-        val result = snackbar.showSnackbar("Drink removed", actionLabel = "Undo", duration = SnackbarDuration.Short)
+        val result = snackbar.showSnackbar(appString(R.string.rec_drink_removed), actionLabel = appString(R.string.action_undo), duration = SnackbarDuration.Short)
         if (result == SnackbarResult.ActionPerformed) graph.hydration.restore(entry)
     }
 
@@ -104,7 +107,7 @@ fun HydrationScreen(nav: Nav) {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            BackTopBar("Water", onBack = { nav.back() })
+            BackTopBar(stringResource(R.string.rec_water), onBack = { nav.back() })
             if (data == null) return@Column
             LazyColumn(
                 Modifier.fillMaxSize(),
@@ -113,12 +116,12 @@ fun HydrationScreen(nav: Nav) {
             ) {
                 item("hero") { Hero(data, Modifier.scaleUp("water-hero"), onAdd = ::add, onCustom = { custom = true }) }
                 item("history") { History(data, Modifier.scaleUp("water-history")) }
-                item("today-h") { SectionHeader("Today's drinks", modifier = Modifier.slideUp("water-today-h")) }
+                item("today-h") { SectionHeader(stringResource(R.string.rec_todays_drinks), modifier = Modifier.slideUp("water-today-h")) }
                 if (data.todayEntries.isEmpty()) {
                     item("today-empty") {
                         EmptyState(
-                            Icons.Rounded.WaterDrop, "Nothing yet today",
-                            "Tap a glass or bottle above each time you drink. The bottle fills toward your goal.",
+                            Icons.Rounded.WaterDrop, stringResource(R.string.rec_nothing_yet_today),
+                            stringResource(R.string.rec_drinks_empty_body),
                             Modifier.scaleUp("water-empty"),
                         )
                     }
@@ -146,12 +149,12 @@ private fun Hero(data: HydrationData, modifier: Modifier, onAdd: (Int) -> Unit, 
         Row(verticalAlignment = Alignment.CenterVertically) {
             WaterBottle(
                 hydrationProgress(data.todayMl, data.goalMl), Modifier.size(width = 96.dp, height = 160.dp), reached,
-                description = "Water bottle, ${formatWater(data.todayMl)} of ${formatWater(data.goalMl)}",
+                description = stringResource(R.string.rec_bottle_a11y, formatWater(data.todayMl), formatWater(data.goalMl)),
             )
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f)) {
-                SectionHeader("Today", formatWater(data.todayMl))
-                Text("of ${formatWater(data.goalMl)} goal", style = MaterialTheme.typography.labelLarge, color = DA.text2)
+                SectionHeader(stringResource(R.string.tab_today), formatWater(data.todayMl))
+                Text(stringResource(R.string.well_of_goal, formatWater(data.goalMl)), style = MaterialTheme.typography.labelLarge, color = DA.text2)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "${(hydrationProgress(data.todayMl, data.goalMl) * 100).toInt()}%",
@@ -160,7 +163,7 @@ private fun Hero(data: HydrationData, modifier: Modifier, onAdd: (Int) -> Unit, 
                 )
                 if (data.activeBonus) {
                     Text(
-                        "+${formatWater(data.settings.activeExtraMl)} added for today's activity",
+                        stringResource(R.string.rec_extra_added, formatWater(data.settings.activeExtraMl)),
                         style = MaterialTheme.typography.labelMedium, color = DA.muted,
                     )
                 }
@@ -174,7 +177,7 @@ private fun Hero(data: HydrationData, modifier: Modifier, onAdd: (Int) -> Unit, 
                     leadingIcon = { Icon(Icons.Rounded.WaterDrop, null, Modifier.size(16.dp), tint = DA.sky) },
                 )
             }
-            FilterChip(false, onCustom, { Text("Custom") })
+            FilterChip(false, onCustom, { Text(stringResource(R.string.rec_custom)) })
         }
     }
 }
@@ -184,21 +187,21 @@ private fun History(data: HydrationData, modifier: Modifier) {
     val history = waterHistory(data.byDay, data.today, HISTORY_DAYS)
     val logged = history.filter { it.second > 0 }
     DACard(modifier.fillMaxWidth()) {
-        SectionHeader("Last two weeks", if (logged.isEmpty()) "No water logged yet" else null)
+        SectionHeader(stringResource(R.string.rec_last_two_weeks), if (logged.isEmpty()) stringResource(R.string.rec_no_water_yet) else null)
         Spacer(Modifier.height(12.dp))
         DayBars(
             history.map { it.first }, history.map { it.second.toFloat() },
-            description = "Water per day for the last $HISTORY_DAYS days",
+            description = stringResource(R.string.rec_water_chart_a11y, HISTORY_DAYS),
             goal = { i -> data.goalOn(history[i].first).toFloat() },
         )
         Spacer(Modifier.height(12.dp))
         TileRow {
             StatTile(
-                "${daysOnTarget(history) { data.goalOn(it) }}/$HISTORY_DAYS", "days on target",
+                "${daysOnTarget(history) { data.goalOn(it) }}/$HISTORY_DAYS", stringResource(R.string.rec_days_on_target),
                 Modifier.weight(1f), accent = DA.volt,
             )
             StatTile(
-                if (logged.isEmpty()) "–" else formatWater(logged.sumOf { it.second } / logged.size), "average logged day",
+                if (logged.isEmpty()) "–" else formatWater(logged.sumOf { it.second } / logged.size), stringResource(R.string.rec_average_logged_day),
                 Modifier.weight(1f), accent = DA.sky,
             )
         }
@@ -218,7 +221,7 @@ private fun DrinkRow(entry: WaterEntry, modifier: Modifier, onDelete: () -> Unit
                 Instant.ofEpochMilli(entry.at).atZone(ZoneId.systemDefault()).format(TimeFormat),
                 style = MaterialTheme.typography.bodySmall, color = DA.muted,
             )
-            IconButton(onDelete) { Icon(Icons.Rounded.DeleteOutline, "Remove drink", tint = DA.muted) }
+            IconButton(onDelete) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.rec_remove_drink), tint = DA.muted) }
         }
     }
 }
@@ -228,30 +231,30 @@ private fun GoalSettings(data: HydrationData, update: (((HydrationSettings) -> H
     val s = data.settings
     val base = if (s.goalOverrideMl > 0) clampWaterGoal(s.goalOverrideMl) else data.suggestedMl
     DACard(modifier.fillMaxWidth()) {
-        SectionHeader("Goal")
+        SectionHeader(stringResource(R.string.rec_goal))
         Text(
             when {
-                s.goalOverrideMl > 0 -> "Your own goal. Suggested from your weight: ${formatWater(data.suggestedMl)}."
-                data.usesWeight -> "Suggested from your latest weigh-in (about 33 ml per kg)."
-                else -> "A standard 2 L. Log your weight for a personal suggestion."
+                s.goalOverrideMl > 0 -> stringResource(R.string.rec_goal_custom_note, formatWater(data.suggestedMl))
+                data.usesWeight -> stringResource(R.string.rec_goal_weight_note)
+                else -> stringResource(R.string.rec_goal_default_note)
             },
             style = MaterialTheme.typography.bodySmall, color = DA.muted,
         )
         Spacer(Modifier.height(6.dp))
-        Stepper("Daily goal", formatWater(base), { update { it.copy(goalOverrideMl = clampWaterGoal(base - 250)) } }) {
+        Stepper(stringResource(R.string.rec_daily_goal), formatWater(base), { update { it.copy(goalOverrideMl = clampWaterGoal(base - 250)) } }) {
             update { it.copy(goalOverrideMl = clampWaterGoal(base + 250)) }
         }
         if (s.goalOverrideMl > 0) {
-            TextButton({ update { it.copy(goalOverrideMl = 0) } }) { Text("Use the suggested goal", color = DA.volt) }
+            TextButton({ update { it.copy(goalOverrideMl = 0) } }) { Text(stringResource(R.string.rec_use_the_suggested_goal), color = DA.volt) }
         }
         Stepper(
-            "Extra on active days", if (s.activeExtraMl == 0) "Off" else "+${formatWater(s.activeExtraMl)}",
+            stringResource(R.string.rec_extra_on_active_days), if (s.activeExtraMl == 0) stringResource(R.string.settings_off) else "+${formatWater(s.activeExtraMl)}",
             { update { it.copy(activeExtraMl = (it.activeExtraMl - 250).coerceAtLeast(0)) } },
         ) { update { it.copy(activeExtraMl = (it.activeExtraMl + 250).coerceAtMost(1500)) } }
-        Stepper("Glass", formatWater(s.glassMl), { update { it.copy(glassMl = (it.glassMl - 50).coerceAtLeast(100)) } }) {
+        Stepper(stringResource(R.string.rec_glass), formatWater(s.glassMl), { update { it.copy(glassMl = (it.glassMl - 50).coerceAtLeast(100)) } }) {
             update { it.copy(glassMl = (it.glassMl + 50).coerceAtMost(600)) }
         }
-        Stepper("Bottle", formatWater(s.bottleMl), { update { it.copy(bottleMl = (it.bottleMl - 50).coerceAtLeast(250)) } }) {
+        Stepper(stringResource(R.string.rec_bottle), formatWater(s.bottleMl), { update { it.copy(bottleMl = (it.bottleMl - 50).coerceAtLeast(250)) } }) {
             update { it.copy(bottleMl = (it.bottleMl + 50).coerceAtMost(HydrationDefaults.MAX_GOAL_ML / 2)) }
         }
     }
@@ -268,9 +271,9 @@ private fun ReminderSettings(s: HydrationSettings, update: (((HydrationSettings)
     DACard(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                SectionHeader("Reminders")
+                SectionHeader(stringResource(R.string.rec_reminders))
                 Text(
-                    "A nudge during waking hours, only when you're behind pace for your goal.",
+                    stringResource(R.string.rec_reminders_body),
                     style = MaterialTheme.typography.bodySmall, color = DA.muted,
                 )
             }
@@ -286,17 +289,17 @@ private fun ReminderSettings(s: HydrationSettings, update: (((HydrationSettings)
             )
         }
         if (s.remindersEnabled && !gate.allowed) {
-            Text("Notifications are off for Stryde, so reminders can't show.", style = MaterialTheme.typography.bodySmall, color = DA.bad)
-            TextButton(gate.openSettings) { Text("Open notification settings", color = DA.volt) }
+            Text(stringResource(R.string.rec_notifications_off), style = MaterialTheme.typography.bodySmall, color = DA.bad)
+            TextButton(gate.openSettings) { Text(stringResource(R.string.rec_open_notification_settings), color = DA.volt) }
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Waking hours", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.rec_waking_hours), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             TextButton({ picking = "start" }) { Text(clockLabel(start), color = DA.volt) }
             Text("–", color = DA.muted)
             TextButton({ picking = "end" }) { Text(clockLabel(end), color = DA.volt) }
         }
-        Text("Every", style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.rec_every), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Intervals.forEach { (minutes, label) ->
@@ -309,12 +312,12 @@ private fun ReminderSettings(s: HydrationSettings, update: (((HydrationSettings)
     }
 
     when (picking) {
-        "start" -> TimePickDialog("Reminders start", start, { picking = null }) { t ->
+        "start" -> TimePickDialog(stringResource(R.string.rec_reminders_start), start, { picking = null }) { t ->
             picking = null
             val m = t.hour * 60 + t.minute
             update { it.copy(startMinute = m, endMinute = if (it.endMinute <= m) (m + 60).coerceAtMost(23 * 60 + 59) else it.endMinute) }
         }
-        "end" -> TimePickDialog("Reminders end", end, { picking = null }) { t ->
+        "end" -> TimePickDialog(stringResource(R.string.rec_reminders_end), end, { picking = null }) { t ->
             picking = null
             val m = t.hour * 60 + t.minute
             update { it.copy(endMinute = m, startMinute = if (it.startMinute >= m) (m - 60).coerceAtLeast(0) else it.startMinute) }

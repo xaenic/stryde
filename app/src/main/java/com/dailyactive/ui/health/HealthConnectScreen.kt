@@ -1,5 +1,7 @@
 package com.dailyactive.ui.health
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
@@ -101,8 +103,8 @@ fun HealthConnectScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text("Health Connect", style = MaterialTheme.typography.titleLarge)
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
+            Text(stringResource(R.string.health_health_connect), style = MaterialTheme.typography.titleLarge)
         }
         LazyColumn(
             Modifier.fillMaxSize().navigationBarsPadding(),
@@ -136,18 +138,18 @@ fun HealthConnectScreen(nav: Nav) {
                     )
                 }
                 item("sharing") {
-                    Group("Sharing", Modifier.scaleUp("hc-sharing")) {
+                    Group(stringResource(R.string.health_sharing), Modifier.scaleUp("hc-sharing")) {
                         val p = ui.prefs
-                        ToggleRow("Write Stryde sessions to Health Connect", "Manual and GPS sessions, so other apps see them", p.exportEnabled) { on ->
+                        ToggleRow(stringResource(R.string.health_write_sessions), stringResource(R.string.health_write_sessions_body), p.exportEnabled) { on ->
                             haptics.toggle(on); vm.update { it.copy(exportEnabled = on) }
                         }
-                        ToggleRow("Include distance", null, p.exportDistance, enabled = p.exportEnabled) { on ->
+                        ToggleRow(stringResource(R.string.health_include_distance), null, p.exportDistance, enabled = p.exportEnabled) { on ->
                             haptics.toggle(on); vm.update { it.copy(exportDistance = on) }
                         }
-                        ToggleRow("Include calories", null, p.exportCalories, enabled = p.exportEnabled) { on ->
+                        ToggleRow(stringResource(R.string.health_include_calories), null, p.exportCalories, enabled = p.exportEnabled) { on ->
                             haptics.toggle(on); vm.update { it.copy(exportCalories = on) }
                         }
-                        ToggleRow("Steps from Health Connect", "Today's steps from your watch and phone, instead of the phone sensor", p.stepsEnabled) { on ->
+                        ToggleRow(stringResource(R.string.health_steps_from_health_connect), stringResource(R.string.health_hc_steps_body), p.stepsEnabled) { on ->
                             haptics.toggle(on); vm.update { it.copy(stepsEnabled = on) }
                         }
                     }
@@ -158,7 +160,7 @@ fun HealthConnectScreen(nav: Nav) {
                         { confirmDisconnect = true },
                         modifier = Modifier.fillMaxWidth().scaleUp("hc-disconnect"),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = DA.bad),
-                    ) { Text("Disconnect") }
+                    ) { Text(stringResource(R.string.health_disconnect)) }
                 }
             }
         }
@@ -167,17 +169,17 @@ fun HealthConnectScreen(nav: Nav) {
     if (confirmDisconnect) {
         AlertDialog(
             onDismissRequest = { confirmDisconnect = false },
-            title = { Text("Disconnect Health Connect?") },
+            title = { Text(stringResource(R.string.health_disconnect_title)) },
             text = {
                 Text(
-                    "Stryde stops syncing and gives back its Health Connect permissions. Workouts already synced stay in Stryde, and what Stryde wrote stays in Health Connect.",
+                    stringResource(R.string.health_disconnect_body),
                     color = DA.text2,
                 )
             },
             confirmButton = {
-                TextButton({ confirmDisconnect = false; haptics.toggle(false); vm.disconnect() }) { Text("Disconnect", color = DA.bad) }
+                TextButton({ confirmDisconnect = false; haptics.toggle(false); vm.disconnect() }) { Text(stringResource(R.string.health_disconnect), color = DA.bad) }
             },
-            dismissButton = { TextButton({ confirmDisconnect = false }) { Text("Cancel") } },
+            dismissButton = { TextButton({ confirmDisconnect = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -188,9 +190,9 @@ private fun Intro(modifier: Modifier) {
         Badge(Icons.Rounded.Watch, DA.sky, 52)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text("Your watch, in Stryde", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.health_intro_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                "Health Connect is Android's shared place for health data. Workouts from Zepp (Amazfit), Samsung Health, Fit and other apps come into Stryde, and what you log here can go back out.",
+                stringResource(R.string.health_intro_body),
                 style = MaterialTheme.typography.bodyMedium, color = DA.text2,
             )
         }
@@ -202,18 +204,18 @@ private fun AvailabilityCard(availability: HcAvailability, modifier: Modifier) {
     val context = LocalContext.current
     val (title, body, action) = when (availability) {
         HcAvailability.NotInstalled -> Triple(
-            "Get Health Connect first",
-            "Health Connect isn't installed on this phone. Install it from Google Play, then come back here to connect.",
-            "Get Health Connect",
+            stringResource(R.string.health_install_title),
+            stringResource(R.string.health_install_body),
+            stringResource(R.string.health_get_health_connect),
         )
         HcAvailability.NeedsUpdate -> Triple(
-            "Health Connect needs an update",
-            "The Health Connect on this phone is too old for Stryde. Update it from Google Play, then come back here.",
-            "Update on Google Play",
+            stringResource(R.string.health_update_title),
+            stringResource(R.string.health_update_body),
+            stringResource(R.string.health_update_button),
         )
         else -> Triple(
-            "Not available on this phone",
-            "Health Connect needs Android 9 or newer, and isn't offered in work profiles or on some devices. Stryde keeps working without it.",
+            stringResource(R.string.health_unavailable_title),
+            stringResource(R.string.health_unavailable_body),
             null,
         )
     }
@@ -234,18 +236,18 @@ private fun AvailabilityCard(availability: HcAvailability, modifier: Modifier) {
 @Composable
 private fun WhatSyncs(modifier: Modifier) {
     DACard(modifier.fillMaxWidth()) {
-        Text("STRYDE READS", style = Eyebrow)
+        Text(stringResource(R.string.health_reads_eyebrow), style = Eyebrow)
         Spacer(Modifier.height(6.dp))
-        Bullet("Workouts, with their distance, active calories, climb and route")
-        Bullet("Heart rate during workouts, and your resting heart rate")
-        Bullet("Today's steps")
+        Bullet(stringResource(R.string.health_reads_workouts))
+        Bullet(stringResource(R.string.health_reads_heart_rate))
+        Bullet(stringResource(R.string.health_todays_steps))
         Spacer(Modifier.height(12.dp))
-        Text("STRYDE WRITES", style = Eyebrow)
+        Text(stringResource(R.string.health_writes_eyebrow), style = Eyebrow)
         Spacer(Modifier.height(6.dp))
-        Bullet("Sessions you log or track here, with distance and calories (you can turn these off)")
+        Bullet(stringResource(R.string.health_writes_sessions))
         Spacer(Modifier.height(12.dp))
         Text(
-            "Everything stays on this phone. Stryde has no account and no server, and you choose each permission in the next step.",
+            stringResource(R.string.health_stays_on_phone),
             style = MaterialTheme.typography.bodySmall, color = DA.muted,
         )
     }
@@ -271,12 +273,12 @@ private fun ConnectCard(
     Column(modifier.fillMaxWidth()) {
         if (deniedAll) {
             DACard(Modifier.fillMaxWidth().pop(deniedAll)) {
-                Text("Nothing was allowed", style = MaterialTheme.typography.titleSmall, color = DA.sunrise)
+                Text(stringResource(R.string.health_nothing_allowed), style = MaterialTheme.typography.titleSmall, color = DA.sunrise)
                 Text(
-                    "After two refusals Health Connect stops asking. Open Health Connect → App permissions → Stryde to allow it there.",
+                    stringResource(R.string.health_refused_twice),
                     style = MaterialTheme.typography.bodyMedium, color = DA.text2,
                 )
-                TextButton(onOpenHealthConnect) { Text("Open Health Connect", color = DA.volt) }
+                TextButton(onOpenHealthConnect) { Text(stringResource(R.string.health_open_health_connect), color = DA.volt) }
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -284,8 +286,8 @@ private fun ConnectCard(
             onConnect,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
-        ) { Text("Connect Health Connect", style = MaterialTheme.typography.titleSmall) }
-        TextButton(onPrivacy, modifier = Modifier.fillMaxWidth()) { Text("How Stryde uses health data", color = DA.text2) }
+        ) { Text(stringResource(R.string.health_connect_health_connect), style = MaterialTheme.typography.titleSmall) }
+        TextButton(onPrivacy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.health_how_data_used), color = DA.text2) }
     }
 }
 
@@ -296,7 +298,7 @@ private fun StatusCard(ui: HealthUi, onSync: () -> Unit, modifier: Modifier) {
         DACard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("LAST SYNC", style = Eyebrow)
+                    Text(stringResource(R.string.health_last_sync_eyebrow), style = Eyebrow)
                     Text(
                         syncedAgo(p.lastSyncAt, System.currentTimeMillis()),
                         style = MaterialTheme.typography.headlineSmall,
@@ -305,7 +307,7 @@ private fun StatusCard(ui: HealthUi, onSync: () -> Unit, modifier: Modifier) {
                     )
                     if (p.lastSyncAt > 0 && p.lastError == null) {
                         Text(
-                            if (p.lastImported == 0) "Nothing new" else "${p.lastImported} new or updated",
+                            if (p.lastImported == 0) stringResource(R.string.health_nothing_new) else stringResource(R.string.health_new_or_updated, p.lastImported),
                             style = MaterialTheme.typography.labelMedium, color = DA.muted,
                         )
                     }
@@ -317,7 +319,7 @@ private fun StatusCard(ui: HealthUi, onSync: () -> Unit, modifier: Modifier) {
                     if (ui.running) CircularProgressIndicator(Modifier.size(18.dp), color = DA.voltInk, strokeWidth = 2.dp)
                     else Icon(Icons.Rounded.Sync, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (ui.running) "Syncing" else "Sync now")
+                    Text(if (ui.running) stringResource(R.string.health_syncing) else stringResource(R.string.health_sync_now))
                 }
             }
             p.lastError?.let {
@@ -326,18 +328,18 @@ private fun StatusCard(ui: HealthUi, onSync: () -> Unit, modifier: Modifier) {
             }
         }
         TileRow {
-            StatTile("${ui.imported}", "Workouts imported", Modifier.weight(1f).pop(ui.imported), DA.sky)
-            StatTile("${ui.exported}", "Sessions shared", Modifier.weight(1f).pop(ui.exported), DA.volt)
+            StatTile("${ui.imported}", stringResource(R.string.health_workouts_imported), Modifier.weight(1f).pop(ui.imported), DA.sky)
+            StatTile("${ui.exported}", stringResource(R.string.health_sessions_shared), Modifier.weight(1f).pop(ui.exported), DA.volt)
         }
     }
 }
 
 @Composable
 private fun PermissionsCard(ui: HealthUi, onAllowMissing: () -> Unit, onOpenHealthConnect: () -> Unit, modifier: Modifier) {
-    Group("Permissions", modifier) {
+    Group(stringResource(R.string.health_permissions), modifier) {
         if (!ui.canImport) {
             Text(
-                "Workouts aren't allowed, so nothing can be imported. Allow \"Exercise\" to bring in your watch's workouts.",
+                stringResource(R.string.health_workouts_not_allowed),
                 style = MaterialTheme.typography.bodyMedium, color = DA.sunrise,
             )
             Spacer(Modifier.height(8.dp))
@@ -353,9 +355,9 @@ private fun PermissionsCard(ui: HealthUi, onAllowMissing: () -> Unit, onOpenHeal
             Button(
                 onAllowMissing, modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = DA.surface3, contentColor = DA.text),
-            ) { Text("Allow the rest") }
+            ) { Text(stringResource(R.string.health_allow_the_rest)) }
         }
-        TextButton(onOpenHealthConnect, modifier = Modifier.fillMaxWidth()) { Text("Manage in Health Connect", color = DA.volt) }
+        TextButton(onOpenHealthConnect, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.health_manage_in_health_connect), color = DA.volt) }
     }
 }
 
@@ -368,7 +370,7 @@ private fun PermissionRow(permission: HcPermission, granted: Boolean) {
         )
         Spacer(Modifier.width(10.dp))
         Text(permission.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), color = if (granted) DA.text else DA.text2)
-        if (!granted) Text(if (permission.required) "Needed" else "Off", style = MaterialTheme.typography.labelMedium, color = if (permission.required) DA.sunrise else DA.muted)
+        if (!granted) Text(if (permission.required) stringResource(R.string.health_needed) else stringResource(R.string.settings_off), style = MaterialTheme.typography.labelMedium, color = if (permission.required) DA.sunrise else DA.muted)
     }
 }
 
@@ -380,7 +382,7 @@ private fun SourcesCard(
     modifier: Modifier,
 ) {
     val haptics = rememberHaptics()
-    Group("Sources", modifier) {
+    Group(stringResource(R.string.health_sources), modifier) {
         // Sources the user switched off stay listed even with nothing imported, so they can be switched back on.
         val packages = (ui.sources.map { it.sourcePackage } + ui.prefs.disabledSources).distinct()
         if (packages.isEmpty()) {
@@ -388,7 +390,7 @@ private fun SourcesCard(
                 Badge(Icons.Rounded.FavoriteBorder, DA.muted, 40)
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "No workouts yet. Once your watch's app shares workouts with Health Connect, they show up here after a sync.",
+                    stringResource(R.string.health_sources_empty),
                     style = MaterialTheme.typography.bodyMedium, color = DA.text2,
                 )
             }
@@ -402,7 +404,7 @@ private fun SourcesCard(
                 Column(Modifier.weight(1f)) {
                     Text(nameOf(pkg), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        if (on) "$count ${if (count == 1) "workout" else "workouts"}" else "Paused · new workouts aren't imported",
+                        if (on) "$count ${if (count == 1) "workout" else "workouts"}" else stringResource(R.string.health_source_paused),
                         style = MaterialTheme.typography.bodySmall, color = DA.muted,
                     )
                 }
@@ -414,7 +416,7 @@ private fun SourcesCard(
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "Amazfit (Bip 6 and others): in Zepp, open Profile → Add accounts → Health Connect and turn sync on. Samsung Health and Fit have the same switch in their settings.",
+            stringResource(R.string.health_sources_help),
             style = MaterialTheme.typography.bodySmall, color = DA.muted,
         )
     }

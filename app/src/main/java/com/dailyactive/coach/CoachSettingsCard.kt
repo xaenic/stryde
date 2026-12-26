@@ -1,5 +1,7 @@
 package com.dailyactive.coach
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,16 +50,16 @@ internal fun CoachSettingsCard(miles: Boolean) {
 
     DACard(Modifier.fillMaxWidth().scaleUp("voice-coach")) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Workout coaching", style = MaterialTheme.typography.titleLarge)
-            CoachSwitch("GPS voice coaching", settings.voice) { enabled -> update { it.copy(voice = enabled) } }
-            CoachSwitch("3-2-1 start countdown", settings.countdown) { enabled -> update { it.copy(countdown = enabled) } }
+            Text(stringResource(R.string.coach_workout_coaching), style = MaterialTheme.typography.titleLarge)
+            CoachSwitch(stringResource(R.string.coach_gps_voice_coaching), settings.voice) { enabled -> update { it.copy(voice = enabled) } }
+            CoachSwitch(stringResource(R.string.coach_start_countdown), settings.countdown) { enabled -> update { it.copy(countdown = enabled) } }
             if (settings.voice) {
-                Text("Split interval", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.coach_split_interval), style = MaterialTheme.typography.titleMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(settings.byDistance, { update { it.copy(byDistance = true) } }, {
-                        Text(if (miles) "Every mile" else "Every kilometer")
+                        Text(if (miles) stringResource(R.string.coach_every_mile) else stringResource(R.string.coach_every_kilometer))
                     })
-                    FilterChip(!settings.byDistance, { update { it.copy(byDistance = false) } }, { Text("By time") })
+                    FilterChip(!settings.byDistance, { update { it.copy(byDistance = false) } }, { Text(stringResource(R.string.coach_by_time)) })
                 }
                 if (!settings.byDistance) {
                     var minutes by remember { mutableStateOf(settings.minutes.toString()) }
@@ -70,28 +72,28 @@ internal fun CoachSettingsCard(miles: Boolean) {
                                 update { it.copy(minutes = time) }
                             }
                         },
-                        label = { Text("Minutes between splits") },
-                        supportingText = { Text("1–120 minutes") },
+                        label = { Text(stringResource(R.string.coach_minutes_between_splits)) },
+                        supportingText = { Text(stringResource(R.string.coach_minutes_range)) },
                         isError = !valid,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
                 }
-                Text("Split announcements", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.coach_split_announcements), style = MaterialTheme.typography.titleMedium)
                 for (stat in CoachStat.entries) {
-                    CoachSwitch(stat.label, stat in settings.stats) { enabled ->
+                    CoachSwitch(stringResource(stat.label), stat in settings.stats) { enabled ->
                         update { it.copy(stats = if (enabled) it.stats + stat else it.stats - stat) }
                     }
                 }
             }
-            Text("Voice language", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.coach_voice_language), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (language in CoachLanguage.entries) {
                     FilterChip(settings.language == language, { update { it.copy(language = language) } }, { Text(language.label) })
                 }
             }
-            Text("Uses downloaded Android text-to-speech voices.", color = DA.text2, style = MaterialTheme.typography.bodySmall)
-            CoachSwitch("Lower music during cues", settings.duck) { enabled -> update { it.copy(duck = enabled) } }
+            Text(stringResource(R.string.coach_tts_note), color = DA.text2, style = MaterialTheme.typography.bodySmall)
+            CoachSwitch(stringResource(R.string.coach_lower_music_during_cues), settings.duck) { enabled -> update { it.copy(duck = enabled) } }
         }
     }
 }

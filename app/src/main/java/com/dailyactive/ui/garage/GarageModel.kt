@@ -1,5 +1,8 @@
 package com.dailyactive.ui.garage
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -75,15 +78,15 @@ fun dueColor(state: DueState): Color = when (state) {
 
 fun dueLabel(state: DueState): String = when (state) {
     DueState.Ok -> "OK"
-    DueState.DueSoon -> "Due soon"
-    DueState.Overdue -> "Overdue"
+    DueState.DueSoon -> appString(R.string.garage_due_soon)
+    DueState.Overdue -> appString(R.string.garage_overdue)
 }
 
 /** Back arrow, title and optional actions: the header every garage sub-screen shares. */
 @Composable
 fun GarageTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+        IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
         actions()
     }

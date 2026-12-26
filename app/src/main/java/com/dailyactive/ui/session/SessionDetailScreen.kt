@@ -288,7 +288,7 @@ private fun StatsGrid(item: SessionWithPhotos, miles: Boolean, tint: Color, modi
         formatPace(s.durationSec, s.distanceM, miles)?.let { Triple(it, stringResource(R.string.session_pace), DA.sky) },
         s.effort?.let { Triple("$it/10", stringResource(R.string.session_effort), DA.sunrise) },
         s.mood?.let { Triple(MoodFaces.getOrElse(it - 1) { "🙂" }, stringResource(R.string.session_mood), DA.text) },
-        s.calories?.let { Triple(stringResource(R.string.session_kcal, it), stringResource(R.string.session_kcal_2), DA.ember) },
+        s.calories?.let { Triple(stringResource(R.string.session_kcal, it), stringResource(R.string.session_calories), DA.ember) },
         s.elevationGainM?.let { Triple(formatElevation(it, miles), stringResource(R.string.session_elevation), DA.good) },
     )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {

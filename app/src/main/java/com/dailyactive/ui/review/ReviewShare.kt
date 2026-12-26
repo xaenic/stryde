@@ -1,5 +1,8 @@
 package com.dailyactive.ui.review
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -46,5 +49,5 @@ suspend fun shareSlideImage(context: Context, image: ImageBitmap, name: String) 
             if (source !== captured) source.recycle()
         }
     }
-    withContext(Dispatchers.Main) { shareFile(context, file, "image/png", "Share your year") }
+    withContext(Dispatchers.Main) { shareFile(context, file, "image/png", appString(R.string.review_share_your_year)) }
 }

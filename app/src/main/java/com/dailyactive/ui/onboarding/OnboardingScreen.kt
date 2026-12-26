@@ -343,7 +343,7 @@ private fun ColumnScope.NamePage(draft: OnboardingDraft, active: Boolean, onDone
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
     )
     Spacer(Modifier.height(12.dp))
-    val hello = draft.name.trim().takeIf { it.isNotEmpty() }?.let { stringResource(R.string.onb_nice_to_meet_you, it) } ?: stringResource(R.string.onb_nice_to_meet_you_2)
+    val hello = draft.name.trim().takeIf { it.isNotEmpty() }?.let { stringResource(R.string.onb_nice_to_meet_you, it) } ?: stringResource(R.string.onb_can_skip)
     Text(hello, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
     Spacer(Modifier.weight(1f))
 }

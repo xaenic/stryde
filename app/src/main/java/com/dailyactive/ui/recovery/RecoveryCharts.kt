@@ -1,5 +1,8 @@
 package com.dailyactive.ui.recovery
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -115,7 +118,7 @@ fun DayBars(
             }
         }
         val first = measurer.measure(days.first().format(dayFmt), axisStyle)
-        val last = measurer.measure(if (days.last() == LocalDate.now()) "Today" else days.last().format(dayFmt), axisStyle)
+        val last = measurer.measure(if (days.last() == LocalDate.now()) appString(R.string.tab_today) else days.last().format(dayFmt), axisStyle)
         drawText(first, topLeft = Offset(0f, size.height - first.size.height))
         drawText(last, topLeft = Offset(size.width - last.size.width, size.height - last.size.height))
     }
@@ -131,8 +134,8 @@ fun TrainingLoadChart(points: List<LoadPoint>, modifier: Modifier = Modifier, he
     val measurer = rememberTextMeasurer()
     val latest = points.lastOrNull()
     val description = latest?.let {
-        "Training load chart. Last 7 days ${it.acute.toInt()}, usual week ${it.chronic.toInt()}."
-    } ?: "Training load chart, no data"
+        stringResource(R.string.rec_load_chart_a11y, it.acute.toInt(), it.chronic.toInt())
+    } ?: stringResource(R.string.rec_load_chart_empty)
     Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
         if (points.isEmpty()) return@Canvas
         val bottomPad = 18.dp.toPx()
@@ -180,7 +183,7 @@ fun TrainingLoadChart(points: List<LoadPoint>, modifier: Modifier = Modifier, he
             drawCircle(DA.sunrise, 4.dp.toPx(), Offset(x(points.lastIndex), y(p.acute)))
         }
         val first = measurer.measure(points.first().day.format(dayFmt), axisStyle)
-        val last = measurer.measure("Today", axisStyle)
+        val last = measurer.measure(appString(R.string.tab_today), axisStyle)
         drawText(first, topLeft = Offset(0f, size.height - first.size.height))
         drawText(last, topLeft = Offset(size.width - last.size.width, size.height - last.size.height))
     }

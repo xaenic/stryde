@@ -1,5 +1,7 @@
 package com.dailyactive.ui.recovery
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -79,7 +81,7 @@ fun WaterAmountSheet(start: Int, onDismiss: () -> Unit, onAdd: (Int) -> Unit) {
     ModalBottomSheet(onDismiss, sheetState = sheet, containerColor = DA.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding().imePadding()) {
             Text("WATER", style = Eyebrow)
-            Text("Add a drink", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.rec_add_a_drink), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Presets.forEach { p ->
@@ -91,7 +93,7 @@ fun WaterAmountSheet(start: Int, onDismiss: () -> Unit, onAdd: (Int) -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                FilledTonalIconButton({ set((ml ?: start) - 50) }, Modifier.size(52.dp)) { Icon(Icons.Rounded.Remove, "Less") }
+                FilledTonalIconButton({ set((ml ?: start) - 50) }, Modifier.size(52.dp)) { Icon(Icons.Rounded.Remove, stringResource(R.string.action_less)) }
                 Spacer(Modifier.width(16.dp))
                 OutlinedTextField(
                     text, { text = it.filter(Char::isDigit).take(4) },
@@ -105,11 +107,11 @@ fun WaterAmountSheet(start: Int, onDismiss: () -> Unit, onAdd: (Int) -> Unit) {
                     modifier = Modifier.width(170.dp).pop(nudges),
                 )
                 Spacer(Modifier.width(16.dp))
-                FilledTonalIconButton({ set((ml ?: start) + 50) }, Modifier.size(52.dp)) { Icon(Icons.Rounded.Add, "More") }
+                FilledTonalIconButton({ set((ml ?: start) + 50) }, Modifier.size(52.dp)) { Icon(Icons.Rounded.Add, stringResource(R.string.action_more)) }
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                if (ml == null) "Enter between 10 and 3000 ml." else "Logged at the current time.",
+                if (ml == null) stringResource(R.string.rec_water_range) else stringResource(R.string.rec_logged_now),
                 style = MaterialTheme.typography.bodySmall, color = if (ml == null) DA.bad else DA.muted,
                 modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
             )
@@ -118,7 +120,7 @@ fun WaterAmountSheet(start: Int, onDismiss: () -> Unit, onAdd: (Int) -> Unit) {
                 ::save, enabled = ml != null,
                 colors = ButtonDefaults.buttonColors(containerColor = DA.sky, contentColor = DA.bg),
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) { Text(ml?.let { "Add ${formatWater(it)}" } ?: "Add water", style = MaterialTheme.typography.titleMedium) }
+            ) { Text(ml?.let { stringResource(R.string.rec_add_amount, formatWater(it)) } ?: stringResource(R.string.rec_add_amount_2), style = MaterialTheme.typography.titleMedium) }
             Spacer(Modifier.height(16.dp))
         }
     }

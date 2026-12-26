@@ -1,5 +1,7 @@
 package com.dailyactive.ui.wellness
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -69,8 +71,8 @@ fun StepsCard(goal: Int, modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f)) {
                     Text("STEPS", style = Eyebrow)
                     Text(
-                        if (denied) "Allow physical activity in system settings to count steps."
-                        else "Count today's steps with your phone's step sensor.",
+                        if (denied) stringResource(R.string.well_steps_denied)
+                        else stringResource(R.string.well_steps_intro),
                         style = MaterialTheme.typography.bodyMedium, color = DA.text2,
                     )
                     Spacer(Modifier.height(10.dp))
@@ -83,7 +85,7 @@ fun StepsCard(goal: Int, modifier: Modifier = Modifier) {
                             } else launcher.launch(stepPermission)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
-                    ) { Text(if (denied) "Open settings" else "Count my steps") }
+                    ) { Text(if (denied) stringResource(R.string.well_open_settings) else stringResource(R.string.well_count_my_steps)) }
                 }
             }
             StepsState.Unsupported -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -91,7 +93,7 @@ fun StepsCard(goal: Int, modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("STEPS", style = Eyebrow)
-                    Text("This phone has no step counter, so steps can't be counted here.", style = MaterialTheme.typography.bodyMedium, color = DA.muted)
+                    Text(stringResource(R.string.well_no_step_sensor), style = MaterialTheme.typography.bodyMedium, color = DA.muted)
                 }
             }
         }
@@ -108,13 +110,13 @@ private fun Counting(steps: Int, goal: Int, loaded: Boolean) {
     HapticOnIncrease(if (reached) 1 else 0, armed = loaded)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("STEPS TODAY", style = Eyebrow)
+            Text(stringResource(R.string.well_steps_today), style = Eyebrow)
             Text(format.format(shown), style = MaterialTheme.typography.displaySmall, color = if (reached) DA.volt else DA.text)
-            Text("of ${format.format(goal)} goal", style = MaterialTheme.typography.labelLarge, color = DA.text2)
+            Text(stringResource(R.string.well_of_goal, format.format(goal)), style = MaterialTheme.typography.labelLarge, color = DA.text2)
             Spacer(Modifier.height(4.dp))
             Text(
-                if (reached) "Goal reached. Every step from here is a bonus."
-                else "${format.format(goal - steps)} to go",
+                if (reached) stringResource(R.string.well_steps_goal_reached)
+                else stringResource(R.string.well_to_go, format.format(goal - steps)),
                 style = MaterialTheme.typography.labelMedium, color = DA.muted,
             )
         }

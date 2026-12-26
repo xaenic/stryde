@@ -1,5 +1,8 @@
 package com.dailyactive.ui.wellness
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
@@ -84,7 +87,7 @@ fun TipCard(today: LocalDate, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .onSizeChanged { width = it.width.coerceAtLeast(1) }
-            .semantics { customActions = listOf(CustomAccessibilityAction("Next tip") { advance(1); true }) }
+            .semantics { customActions = listOf(CustomAccessibilityAction(appString(R.string.well_next_tip)) { advance(1); true }) }
             .draggable(
                 dragState, Orientation.Horizontal,
                 onDragStopped = { velocity ->
@@ -112,15 +115,15 @@ private fun TipContent(tip: Tip, onNext: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(tip.kind.icon, null, tint = accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(tip.kind.label.uppercase() + " · TIP OF THE DAY", style = Eyebrow, color = accent, modifier = Modifier.weight(1f))
+        Text(tip.kind.label.uppercase() + stringResource(R.string.well_tip_of_the_day), style = Eyebrow, color = accent, modifier = Modifier.weight(1f))
         IconButton(onNext, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowForward, "Next tip", tint = DA.muted, modifier = Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.well_next_tip), tint = DA.muted, modifier = Modifier.size(18.dp))
         }
     }
     Spacer(Modifier.height(6.dp))
     Text(tip.text, style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(6.dp))
-    Text("Swipe for another", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+    Text(stringResource(R.string.well_swipe_for_another), style = MaterialTheme.typography.labelSmall, color = DA.muted)
 }
 
 private val TipKind.accent: Color

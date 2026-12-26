@@ -18,9 +18,8 @@
     <string name="celebrate_level">Level %1$s</string>
     <string name="celebrate_level_title">You\'re now a %1$s. Every active minute counts.</string>
     <string name="celebrate_tap_more">Tap to continue · %1$s more</string>
-    <string name="celebrate_tap_more_2">Tap to continue</string>
+    <string name="celebrate_tap_to_continue">Tap to continue</string>
     <string name="celebrate_next_more">Next (%1$s more)</string>
-    <string name="celebrate_next_more_2">Continue</string>
     <plurals name="ach_of_badges">
         <item quantity="one">%1$s of %2$s badge</item>
         <item quantity="other">%1$s of %2$s badges</item>

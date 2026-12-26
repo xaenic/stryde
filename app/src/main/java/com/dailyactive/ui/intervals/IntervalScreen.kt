@@ -1,5 +1,8 @@
 package com.dailyactive.ui.intervals
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -63,7 +66,7 @@ import kotlinx.coroutines.launch
 internal fun IntervalEntry(nav: Nav) {
     val playing by IntervalPlaybackControl.state.collectAsStateWithLifecycle()
     DACard(Modifier.fillMaxWidth().scaleUp("interval-entry"), onClick = { nav.intervals() }) {
-        Text(if (playing?.phase != null) "View intervals" else "Interval training", style = MaterialTheme.typography.titleMedium)
+        Text(if (playing?.phase != null) stringResource(R.string.intv_view_intervals) else stringResource(R.string.intv_interval_training), style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -119,8 +122,8 @@ internal fun IntervalScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Text("Interval training", style = MaterialTheme.typography.titleLarge)
+            IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
+            Text(stringResource(R.string.intv_interval_training), style = MaterialTheme.typography.titleLarge)
         }
         val active = playing
         if (active != null) {
@@ -143,8 +146,8 @@ internal fun IntervalScreen(nav: Nav) {
                 }
                 item("workouts") {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("SAVED WORKOUTS", style = Eyebrow)
-                        if (workouts.isEmpty()) Text("Save a workout to use it again.", color = DA.text2)
+                        Text(stringResource(R.string.intv_saved_workouts), style = Eyebrow)
+                        if (workouts.isEmpty()) Text(stringResource(R.string.intv_saved_empty), color = DA.text2)
                         else LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(workouts, key = { it.id }) { saved ->
                                 FilterChip(selected == saved.id, { load(saved.plan, saved.id) }, { Text(saved.plan.name) })
@@ -155,21 +158,21 @@ internal fun IntervalScreen(nav: Nav) {
                 item("editor") {
                     DACard(Modifier.fillMaxWidth().scaleUp("interval-editor")) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Workout setup", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.intv_workout_setup), style = MaterialTheme.typography.titleMedium)
                             OutlinedTextField(
-                                values[0], { edit(0, it.take(80)) }, label = { Text("Workout name") },
+                                values[0], { edit(0, it.take(80)) }, label = { Text(stringResource(R.string.intv_workout_name)) },
                                 singleLine = true, modifier = Modifier.fillMaxWidth(),
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                DurationField(values[1], "Warm-up (sec)", { edit(1, it) }, Modifier.weight(1f))
-                                DurationField(values[5], "Cool-down (sec)", { edit(5, it) }, Modifier.weight(1f))
+                                DurationField(values[1], stringResource(R.string.intv_warm_up_sec), { edit(1, it) }, Modifier.weight(1f))
+                                DurationField(values[5], stringResource(R.string.intv_cool_down_sec), { edit(5, it) }, Modifier.weight(1f))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                DurationField(values[2], "Work (sec)", { edit(2, it) }, Modifier.weight(1f), min = 1)
-                                DurationField(values[3], "Rest (sec)", { edit(3, it) }, Modifier.weight(1f))
+                                DurationField(values[2], stringResource(R.string.intv_work_sec), { edit(2, it) }, Modifier.weight(1f), min = 1)
+                                DurationField(values[3], stringResource(R.string.intv_rest_sec), { edit(3, it) }, Modifier.weight(1f))
                             }
-                            DurationField(values[4], "Rounds", { edit(4, it) }, Modifier.fillMaxWidth(), min = 1, max = 99)
-                            CoachSwitch("Rest after the final round", finalRest) { finalRest = it }
+                            DurationField(values[4], stringResource(R.string.intv_rounds), { edit(4, it) }, Modifier.fillMaxWidth(), min = 1, max = 99)
+                            CoachSwitch(stringResource(R.string.intv_rest_after_final), finalRest) { finalRest = it }
                             Row {
                                 TextButton(
                                     {
@@ -183,15 +186,15 @@ internal fun IntervalScreen(nav: Nav) {
                                                 storageError = null
                                             } catch (exception: Exception) {
                                                 if (exception is CancellationException) throw exception
-                                                storageError = "Couldn’t save the workout."
+                                                storageError = appString(R.string.intv_couldnt_save)
                                             } finally {
                                                 writing = false
                                             }
                                         }
                                     },
                                     enabled = plan != null && !writing,
-                                ) { Text(if (selected == null) "Save workout" else "Update workout") }
-                                selected?.let { id -> TextButton({ deleting = id }, enabled = !writing) { Text("Delete") } }
+                                ) { Text(if (selected == null) stringResource(R.string.intv_save_workout) else stringResource(R.string.intv_update_workout)) }
+                                selected?.let { id -> TextButton({ deleting = id }, enabled = !writing) { Text(stringResource(R.string.action_delete)) } }
                             }
                             storageError?.let { Text(it, color = DA.bad) }
                         }
@@ -199,8 +202,8 @@ internal fun IntervalScreen(nav: Nav) {
                 }
                 item("activity") {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("LOG AS", style = Eyebrow)
-                        if (types.isEmpty()) Text("Enable an activity type to log interval workouts.", color = DA.text2)
+                        Text(stringResource(R.string.intv_log_as), style = Eyebrow)
+                        if (types.isEmpty()) Text(stringResource(R.string.intv_no_types), color = DA.text2)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(types, key = { it.id }) { option ->
                                 FilterChip(type?.id == option.id, { typeId = option.id }, { Text(option.name) })
@@ -211,15 +214,15 @@ internal fun IntervalScreen(nav: Nav) {
                 item("start") {
                     Column(Modifier.padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (!notified && !notificationAsked && Build.VERSION.SDK_INT >= 33) {
-                            Text("Allow notifications to use timer controls from the lock screen.", color = DA.text2)
-                            TextButton({ permission.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text("Allow notifications") }
+                            Text(stringResource(R.string.intv_notifications_why), color = DA.text2)
+                            TextButton({ permission.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text(stringResource(R.string.track_allow_notifications)) }
                         }
                         startError?.let { Text(it, color = DA.bad) }
                         Button(
                             { if (prefs?.countdown == true) countdown = true else start() },
                             enabled = plan != null && type != null && prefs != null,
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Start intervals") }
+                        ) { Text(stringResource(R.string.intv_start_intervals)) }
                     }
                 }
             }
@@ -232,7 +235,7 @@ internal fun IntervalScreen(nav: Nav) {
     if (remove != null) {
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete ${remove.plan.name}?") },
+            title = { Text(stringResource(R.string.intv_delete_named, remove.plan.name)) },
             confirmButton = {
                 TextButton({
                     deleting = null
@@ -242,12 +245,12 @@ internal fun IntervalScreen(nav: Nav) {
                             if (selected == remove.id) selected = null
                         } catch (exception: Exception) {
                             if (exception is CancellationException) throw exception
-                            storageError = "Couldn’t delete the workout."
+                            storageError = appString(R.string.intv_couldnt_delete)
                         }
                     }
-                }) { Text("Delete workout") }
+                }) { Text(stringResource(R.string.intv_delete_workout)) }
             },
-            dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } },
+            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

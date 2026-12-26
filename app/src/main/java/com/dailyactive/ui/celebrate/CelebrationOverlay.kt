@@ -171,7 +171,7 @@ private fun CelebrationFull(m: Moment, more: Int, seed: Int, speed: Float, onDon
             ) { MomentText(m) }
         }
         Text(
-            if (more > 0) stringResource(R.string.celebrate_tap_more, more) else stringResource(R.string.celebrate_tap_more_2),
+            if (more > 0) stringResource(R.string.celebrate_tap_more, more) else stringResource(R.string.celebrate_tap_to_continue),
             style = MaterialTheme.typography.labelLarge, color = DA.text2,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 40.dp)
                 .graphicsLayer { alpha = text.value },
@@ -196,7 +196,7 @@ private fun CelebrationCard(m: Moment, more: Int, onDone: () -> Unit) {
                 Button(
                     onDone, colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (more > 0) stringResource(R.string.celebrate_next_more, more) else stringResource(R.string.celebrate_next_more_2), style = MaterialTheme.typography.titleSmall) }
+                ) { Text(if (more > 0) stringResource(R.string.celebrate_next_more, more) else stringResource(R.string.action_continue), style = MaterialTheme.typography.titleSmall) }
             }
         }
     }

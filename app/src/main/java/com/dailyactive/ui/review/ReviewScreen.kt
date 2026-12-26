@@ -1,5 +1,8 @@
 package com.dailyactive.ui.review
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -151,10 +154,10 @@ private fun StoryPlayer(slides: List<ReviewSlide>, year: Int, onClose: () -> Uni
         Box(
             Modifier.fillMaxSize()
                 .semantics {
-                    onClick("Next slide") { next(); true }
+                    onClick(appString(R.string.review_next_slide)) { next(); true }
                     customActions = listOf(
-                        CustomAccessibilityAction("Previous slide") { previous(); true },
-                        CustomAccessibilityAction("Close") { onClose(); true },
+                        CustomAccessibilityAction(appString(R.string.review_previous_slide)) { previous(); true },
+                        CustomAccessibilityAction(appString(R.string.action_close)) { onClose(); true },
                     )
                 }
                 .pointerInput(slides.size) {
@@ -202,9 +205,9 @@ private fun StoryPlayer(slides: List<ReviewSlide>, year: Int, onClose: () -> Uni
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             StoryProgress(slides.size, index, (elapsed.toFloat() / SLIDE_MS).coerceIn(0f, 1f), Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("STRYDE · $year IN REVIEW", style = Eyebrow, modifier = Modifier.weight(1f))
-                if (held) Text("Paused", style = MaterialTheme.typography.labelMedium, color = DA.text2, modifier = Modifier.padding(end = 8.dp))
-                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, "Close review", tint = DA.text) }
+                Text(stringResource(R.string.review_header, year), style = Eyebrow, modifier = Modifier.weight(1f))
+                if (held) Text(stringResource(R.string.intv_paused), style = MaterialTheme.typography.labelMedium, color = DA.text2, modifier = Modifier.padding(end = 8.dp))
+                IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.review_close_review), tint = DA.text) }
             }
             Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
                 // A 9:16 frame: exactly what the shared 1080×1920 image shows.
@@ -243,7 +246,7 @@ private fun StoryPlayer(slides: List<ReviewSlide>, year: Int, onClose: () -> Uni
                                 } catch (error: CancellationException) {
                                     throw error
                                 } catch (_: Exception) {
-                                    Toast.makeText(context, "Couldn’t share this slide.", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, appString(R.string.review_couldnt_share), Toast.LENGTH_SHORT).show()
                                 } finally {
                                     capturing = false
                                     sharing = false
@@ -255,7 +258,7 @@ private fun StoryPlayer(slides: List<ReviewSlide>, year: Int, onClose: () -> Uni
                     ) {
                         Icon(Icons.Rounded.Share, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(if (last) "Share my year" else "Share")
+                        Text(if (last) stringResource(R.string.review_share_my_year) else stringResource(R.string.action_share))
                     }
                 }
             }

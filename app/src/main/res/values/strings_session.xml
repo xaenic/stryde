@@ -10,7 +10,7 @@
     <string name="session_effort">Effort</string>
     <string name="session_mood">Mood</string>
     <string name="session_kcal">%1$s kcal</string>
-    <string name="session_kcal_2">Calories</string>
+    <string name="session_calories">Calories</string>
     <string name="session_elevation">Elevation</string>
     <string name="session_actions">Actions</string>
     <string name="session_log_again">Log again</string>

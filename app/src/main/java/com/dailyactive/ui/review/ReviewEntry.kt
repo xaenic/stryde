@@ -1,5 +1,7 @@
 package com.dailyactive.ui.review
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,12 +35,12 @@ import java.time.LocalDate
 fun YearReviewEntryCard(year: Int, sessions: Int, today: LocalDate, nav: Nav, modifier: Modifier = Modifier) {
     val running = today.year == year && today.monthValue < 12 || today.year < year
     ReviewCard(
-        eyebrow = "Year in review",
-        title = if (running) "Preview your $year story" else "Your $year in review",
+        eyebrow = stringResource(R.string.review_year_in_review),
+        title = if (running) stringResource(R.string.review_preview_story, year) else stringResource(R.string.review_your_year_in_review, year),
         body = when {
-            sessions == 0 -> "Your story appears as you log sessions."
-            running -> "See the story so far. It keeps growing until 31 December."
-            else -> "Your year as a story: streaks, records, places and your one word."
+            sessions == 0 -> stringResource(R.string.review_entry_empty)
+            running -> stringResource(R.string.review_entry_partial)
+            else -> stringResource(R.string.review_entry_body)
         },
         modifier = modifier,
     ) { nav.to(Routes.YearReview(year)) }
@@ -48,9 +50,9 @@ fun YearReviewEntryCard(year: Int, sessions: Int, today: LocalDate, nav: Nav, mo
 @Composable
 fun YearReviewHomeCard(year: Int, nav: Nav, modifier: Modifier = Modifier) {
     ReviewCard(
-        eyebrow = "Year in review",
-        title = "Your $year in review is ready",
-        body = "Tap through your year: top activity, longest streak, records and more.",
+        eyebrow = stringResource(R.string.review_year_in_review),
+        title = stringResource(R.string.review_ready, year),
+        body = stringResource(R.string.review_ready_body),
         modifier = modifier,
     ) { nav.to(Routes.YearReview(year)) }
 }

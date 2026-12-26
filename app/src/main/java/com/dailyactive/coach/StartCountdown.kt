@@ -1,5 +1,7 @@
 package com.dailyactive.coach
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -60,7 +62,7 @@ internal fun StartCountdown(cancel: () -> Unit, start: () -> Unit) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Get ready", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.coach_get_ready), style = MaterialTheme.typography.titleLarge)
             Text(
                 number.toString(),
                 Modifier.graphicsLayer {
@@ -70,7 +72,7 @@ internal fun StartCountdown(cancel: () -> Unit, start: () -> Unit) {
                 color = DA.volt,
                 style = MaterialTheme.typography.displayLarge,
             )
-            TextButton(cancel) { Text("Cancel") }
+            TextButton(cancel) { Text(stringResource(R.string.action_cancel)) }
         }
     }
 }

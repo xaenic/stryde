@@ -1,5 +1,8 @@
 package com.dailyactive.ui.health
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,12 +30,12 @@ import com.dailyactive.ui.theme.Eyebrow
 import com.dailyactive.ui.theme.scaleUp
 import com.dailyactive.ui.theme.slideUp
 
-private val sections = listOf(
-    "What Stryde reads" to "Workouts (exercise sessions) with their distance, active calories, elevation gained, heart rate and route; your resting heart rate; and today's steps. Only the kinds you allow are read.",
-    "Why" to "To log workouts recorded by your watch or another app as Stryde sessions, so they count toward your streaks and goals, to show heart rate on a session, and to show today's steps.",
-    "What Stryde writes" to "Sessions you log or track in Stryde, as exercise sessions with distance and active calories, so other health apps can see them. You can turn writing, distance and calories off.",
-    "Where it goes" to "Nowhere else. Stryde has no account and no server: what it reads is stored only in the app on this phone. It isn't sold, shared, or used for ads.",
-    "Your control" to "Change or remove Stryde's access at any time in Health Connect, or tap Disconnect in Stryde's settings. Disconnecting keeps the sessions already in Stryde; delete them there if you want them gone.",
+private val sections get() = listOf(
+    appString(R.string.health_what_stryde_reads) to appString(R.string.health_privacy_reads),
+    appString(R.string.health_why) to appString(R.string.health_privacy_why),
+    appString(R.string.health_what_stryde_writes) to appString(R.string.health_privacy_writes),
+    appString(R.string.health_where_it_goes) to appString(R.string.health_privacy_where),
+    appString(R.string.health_your_control) to appString(R.string.health_privacy_control),
 )
 
 /** The privacy policy Health Connect links to from Stryde's permission screen. */
@@ -46,13 +49,13 @@ fun HealthPrivacyScreen(onClose: () -> Unit) {
         ) {
             item("bar") {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Close") }
+                    IconButton(onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_close)) }
                 }
             }
             item("title") {
                 androidx.compose.foundation.layout.Column(Modifier.slideUp("privacy-title")) {
-                    Text("HEALTH CONNECT", style = Eyebrow)
-                    Text("How Stryde uses your health data", style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.rec_health_connect_eyebrow), style = Eyebrow)
+                    Text(stringResource(R.string.health_privacy_title), style = MaterialTheme.typography.headlineMedium)
                 }
             }
             sections.forEachIndexed { i, (title, body) ->

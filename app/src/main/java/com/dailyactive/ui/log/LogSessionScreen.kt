@@ -251,7 +251,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton({ nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
                 Column(Modifier.weight(1f)) {
-                    Text(if (form.id == 0L) stringResource(R.string.log_title) else stringResource(R.string.log_title_2), style = MaterialTheme.typography.titleLarge)
+                    Text(if (form.id == 0L) stringResource(R.string.log_title) else stringResource(R.string.log_edit_activity), style = MaterialTheme.typography.titleLarge)
                     form.prefilledFrom?.let {
                         Text(if (it == "timer") stringResource(R.string.log_from_timer) else stringResource(R.string.log_from_template, it), style = MaterialTheme.typography.labelMedium, color = DA.muted)
                     }
@@ -462,7 +462,7 @@ private fun StartTimerCard(onClick: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (watch.active) stringResource(R.string.log_timer_running, formatClock(watch.elapsedMs(now))) else stringResource(R.string.log_timer_running_2), style = MaterialTheme.typography.titleMedium)
+                Text(if (watch.active) stringResource(R.string.log_timer_running, formatClock(watch.elapsedMs(now))) else stringResource(R.string.log_start_timer), style = MaterialTheme.typography.titleMedium)
                 Text(
                     if (watch.active) stringResource(R.string.log_timer_running_hint) else stringResource(R.string.log_timer_hint),
                     style = MaterialTheme.typography.bodySmall, color = DA.muted,

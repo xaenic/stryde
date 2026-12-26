@@ -1,5 +1,8 @@
 package com.dailyactive.ui.recovery
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,7 +60,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-val QualityLabels = listOf("Poor", "Fair", "OK", "Good", "Great")
+val QualityLabels get() = listOf(appString(R.string.rec_poor), appString(R.string.rec_fair), "OK", appString(R.string.rec_good), appString(R.string.rec_great))
 
 /**
  * Log (or edit, with [editing]) one night: which morning, bedtime, wake time and how it felt.
@@ -104,9 +107,9 @@ fun SleepSheet(onDismiss: () -> Unit, editing: SleepEntry? = null, lastBed: Loca
     ModalBottomSheet(onDismiss, sheetState = sheet, containerColor = DA.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding()) {
             Text("SLEEP", style = Eyebrow)
-            Text(if (editing == null) "Log a night" else "Edit night", style = MaterialTheme.typography.headlineSmall)
+            Text(if (editing == null) stringResource(R.string.rec_log_a_night) else stringResource(R.string.rec_edit_night), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(14.dp))
-            Text("Woke up on", style = MaterialTheme.typography.labelLarge, color = DA.text2)
+            Text(stringResource(R.string.rec_woke_up_on), style = MaterialTheme.typography.labelLarge, color = DA.text2)
             Spacer(Modifier.height(6.dp))
             val days = (0L..6L).map { today.minusDays(it) }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -120,14 +123,14 @@ fun SleepSheet(onDismiss: () -> Unit, editing: SleepEntry? = null, lastBed: Loca
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TimeTile("Bedtime", clockLabel(bed), Icons.Rounded.Bedtime, DA.sky, Modifier.weight(1f)) { picking = "bed" }
-                TimeTile("Woke up", clockLabel(wake), Icons.Rounded.WbSunny, DA.sunrise, Modifier.weight(1f)) { picking = "wake" }
+                TimeTile(stringResource(R.string.rec_bedtime), clockLabel(bed), Icons.Rounded.Bedtime, DA.sky, Modifier.weight(1f)) { picking = "bed" }
+                TimeTile(stringResource(R.string.rec_woke_up), clockLabel(wake), Icons.Rounded.WbSunny, DA.sunrise, Modifier.weight(1f)) { picking = "wake" }
             }
             Spacer(Modifier.height(10.dp))
             Text(
                 when {
-                    future -> "That wake-up time hasn't happened yet."
-                    !validSleepSpan(bedAt, wakeAt) -> "A night is between 15 minutes and 16 hours."
+                    future -> stringResource(R.string.rec_wake_in_future)
+                    !validSleepSpan(bedAt, wakeAt) -> stringResource(R.string.rec_night_length)
                     else -> formatSleep(minutes)
                 },
                 style = if (valid) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.bodyMedium,
@@ -136,7 +139,7 @@ fun SleepSheet(onDismiss: () -> Unit, editing: SleepEntry? = null, lastBed: Loca
                 modifier = Modifier.fillMaxWidth().pop(minutes),
             )
             Spacer(Modifier.height(14.dp))
-            Text("How did you sleep?", style = MaterialTheme.typography.labelLarge, color = DA.text2)
+            Text(stringResource(R.string.rec_how_did_you_sleep), style = MaterialTheme.typography.labelLarge, color = DA.text2)
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 QualityLabels.forEachIndexed { i, label ->
@@ -154,22 +157,22 @@ fun SleepSheet(onDismiss: () -> Unit, editing: SleepEntry? = null, lastBed: Loca
                 ::save, enabled = valid,
                 colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) { Text("Save sleep", style = MaterialTheme.typography.titleMedium) }
+            ) { Text(stringResource(R.string.rec_save_sleep), style = MaterialTheme.typography.titleMedium) }
             Spacer(Modifier.height(16.dp))
         }
     }
 
     when (picking) {
-        "bed" -> TimePickDialog("Bedtime", bed, { picking = null }) { picking = null; bedMinute = it.hour * 60 + it.minute }
-        "wake" -> TimePickDialog("Wake-up time", wake, { picking = null }) { picking = null; wakeMinute = it.hour * 60 + it.minute }
+        "bed" -> TimePickDialog(stringResource(R.string.rec_bedtime), bed, { picking = null }) { picking = null; bedMinute = it.hour * 60 + it.minute }
+        "wake" -> TimePickDialog(stringResource(R.string.rec_wake_up_time), wake, { picking = null }) { picking = null; wakeMinute = it.hour * 60 + it.minute }
     }
 }
 
 private val DayFormat: DateTimeFormatter get() = com.dailyactive.ui.i18n.localDate("EEE d")
 
 fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-    today -> "Today"
-    today.minusDays(1) -> "Yesterday"
+    today -> appString(R.string.tab_today)
+    today.minusDays(1) -> appString(R.string.rec_yesterday)
     else -> day.format(DayFormat)
 }
 

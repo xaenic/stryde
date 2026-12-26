@@ -1,5 +1,8 @@
 package com.dailyactive.ui.health
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -60,21 +63,21 @@ fun HealthConnectSettings(nav: Nav, modifier: Modifier = Modifier) {
     val prefs by graph.health.store.prefs.collectAsStateWithLifecycle(null)
     val imported by remember(graph) { graph.db.healthLinks().observeImportedCount() }.collectAsStateWithLifecycle(0)
     val p = prefs ?: return
-    Group("Health Connect", modifier) {
+    Group(stringResource(R.string.health_health_connect), modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Badge(Icons.Rounded.Watch, if (p.connected) DA.sky else DA.muted, 40)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (p.connected) "Connected" else "Not connected", style = MaterialTheme.typography.titleSmall)
+                Text(if (p.connected) stringResource(R.string.health_connected) else stringResource(R.string.health_not_connected), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (p.connected) "Synced ${syncedAgo(p.lastSyncAt, System.currentTimeMillis()).lowercase()} · $imported imported"
-                    else "Bring in workouts from Zepp, Samsung Health, Fit and more",
+                    if (p.connected) stringResource(R.string.health_synced_imported, syncedAgo(p.lastSyncAt, System.currentTimeMillis()).lowercase(), imported)
+                    else stringResource(R.string.health_card_body),
                     style = MaterialTheme.typography.bodySmall, color = DA.muted,
                 )
             }
         }
         TextButton({ nav.to(Routes.HealthConnect) }, modifier = Modifier.fillMaxWidth()) {
-            Text(if (p.connected) "Health Connect sync" else "Set up Health Connect", color = DA.volt)
+            Text(if (p.connected) stringResource(R.string.health_health_connect_sync) else stringResource(R.string.health_set_up_health_connect), color = DA.volt)
         }
     }
 }
@@ -128,7 +131,7 @@ fun SessionHealthCard(sessionId: Long) {
 
     val scope = rememberCoroutineScope()
     val routeLauncher = rememberLauncherForActivityResult(ExerciseRouteRequestContract()) { route ->
-        if (route == null || route.route.size < 2) SessionSnacks.message("No route was shared for this workout")
+        if (route == null || route.route.size < 2) SessionSnacks.message(appString(R.string.health_no_route))
         else scope.launch { health.saveRoute(sessionId, route) }
     }
     // Only workouts that cover ground have a route worth asking for.
@@ -137,8 +140,8 @@ fun SessionHealthCard(sessionId: Long) {
     if (origin == null && !shared && heart.isEmpty) return
     DACard(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp).fillMaxWidth().scaleUp("detail-health-$sessionId")) {
         when {
-            origin != null -> SourceLine(Icons.Rounded.Watch, "From ${health.sourceName(origin.sourcePackage)}", "via Health Connect")
-            shared -> SourceLine(Icons.Rounded.Sync, "Shared to Health Connect", "Other health apps can see this session")
+            origin != null -> SourceLine(Icons.Rounded.Watch, stringResource(R.string.health_from, health.sourceName(origin.sourcePackage)), stringResource(R.string.health_via_hc))
+            shared -> SourceLine(Icons.Rounded.Sync, stringResource(R.string.health_shared_to_hc), stringResource(R.string.health_shared_to_hc_body))
         }
         if (!heart.isEmpty) {
             if (origin != null || shared) Spacer(Modifier.height(14.dp))
@@ -149,9 +152,9 @@ fun SessionHealthCard(sessionId: Long) {
                 try {
                     routeLauncher.launch(origin!!.recordId)
                 } catch (_: Exception) {
-                    SessionSnacks.message("Health Connect can't share routes on this phone")
+                    SessionSnacks.message(appString(R.string.health_cant_share_routes))
                 }
-            }) { Text("Load route from Health Connect", color = DA.volt) }
+            }) { Text(stringResource(R.string.health_load_route), color = DA.volt) }
         }
     }
 }
@@ -177,13 +180,13 @@ private fun HeartRate(heart: HeartSummary) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Badge(Icons.Rounded.Favorite, DA.ember, 36)
         Spacer(Modifier.width(12.dp))
-        Text("HEART RATE", style = Eyebrow, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.health_heart_rate_eyebrow), style = Eyebrow, modifier = Modifier.weight(1f))
     }
     Spacer(Modifier.height(10.dp))
     Row(Modifier.fillMaxWidth()) {
-        HrValue(heart.avg, "Average", Modifier.weight(1f))
-        HrValue(heart.max, "Max", Modifier.weight(1f))
-        HrValue(heart.resting, "Resting", Modifier.weight(1f))
+        HrValue(heart.avg, stringResource(R.string.health_average), Modifier.weight(1f))
+        HrValue(heart.max, stringResource(R.string.health_max), Modifier.weight(1f))
+        HrValue(heart.resting, stringResource(R.string.health_resting), Modifier.weight(1f))
     }
     val min = heart.min
     val max = heart.max
@@ -208,7 +211,7 @@ private fun HeartRate(heart: HeartSummary) {
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
             Text("$min", style = MaterialTheme.typography.labelSmall, color = DA.muted, modifier = Modifier.weight(1f))
-            Text("$max bpm", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+            Text(stringResource(R.string.health_bpm, max), style = MaterialTheme.typography.labelSmall, color = DA.muted)
         }
     }
 }
@@ -217,6 +220,6 @@ private fun HeartRate(heart: HeartSummary) {
 private fun HrValue(bpm: Int?, label: String, modifier: Modifier) {
     Column(modifier) {
         Text(bpm?.let { "$it" } ?: "–", style = MaterialTheme.typography.headlineSmall, color = if (bpm != null) DA.text else DA.muted)
-        Text(if (bpm != null) "$label · bpm" else label, style = MaterialTheme.typography.labelMedium, color = DA.muted)
+        Text(if (bpm != null) stringResource(R.string.health_bpm_label, label) else label, style = MaterialTheme.typography.labelMedium, color = DA.muted)
     }
 }

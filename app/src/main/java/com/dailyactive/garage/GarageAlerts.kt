@@ -1,5 +1,7 @@
 package com.dailyactive.garage
 
+import com.dailyactive.ui.i18n.appPlural
+import androidx.compose.ui.res.pluralStringResource
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -73,7 +75,7 @@ object GarageAlerts {
     @SuppressLint("MissingPermission")
     private fun post(context: Context, alerts: List<GarageAlert>) {
         val first = alerts.first()
-        val title = if (alerts.size == 1) first.title else "${alerts.size} things need attention"
+        val title = if (alerts.size == 1) first.title else appPlural(R.plurals.garage_alerts_count, alerts.size, alerts.size)
         val body = alerts.joinToString("\n") { "${it.title} · ${it.body}" }
         val open = PendingIntent.getActivity(
             context, 400,

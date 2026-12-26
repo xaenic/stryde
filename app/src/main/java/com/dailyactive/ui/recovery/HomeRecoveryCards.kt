@@ -1,5 +1,7 @@
 package com.dailyactive.ui.recovery
 
+import androidx.compose.ui.res.stringResource
+import com.dailyactive.R
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
@@ -51,7 +53,7 @@ fun ReadinessCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
             ReadinessGauge(readiness.score, size = 104.dp, stroke = 10.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("$shown", style = MaterialTheme.typography.headlineMedium, color = readinessColor(readiness.score))
-                    Text("of 100", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                    Text(stringResource(R.string.rec_of_100), style = MaterialTheme.typography.labelSmall, color = DA.muted)
                 }
             }
             Spacer(Modifier.width(16.dp))
@@ -65,7 +67,7 @@ fun ReadinessCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
                 Text(readiness.recommendation.body, style = MaterialTheme.typography.bodySmall, color = DA.text2, maxLines = 3)
                 if (readiness.lowConfidence) {
                     Spacer(Modifier.height(4.dp))
-                    Text("Log sleep and rate effort to sharpen this.", style = MaterialTheme.typography.labelSmall, color = DA.muted)
+                    Text(stringResource(R.string.rec_sharpen_hint), style = MaterialTheme.typography.labelSmall, color = DA.muted)
                 }
             }
         }
@@ -86,16 +88,16 @@ fun SleepCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Text("SLEEP", style = Eyebrow)
                 if (last == null) {
-                    Text("How did you sleep?", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.rec_how_did_you_sleep), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        average?.let { "7-night average ${formatSleep(it)}" } ?: "Log last night to include sleep in your readiness.",
+                        average?.let { stringResource(R.string.rec_week_average, formatSleep(it)) } ?: stringResource(R.string.rec_log_last_night_hint),
                         style = MaterialTheme.typography.bodySmall, color = DA.text2,
                     )
                 } else {
                     Text(formatSleep(last.minutes), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.pop(last.minutes))
                     val quality = last.quality?.let { " · ${QualityLabels[(it.toInt() - 1).coerceIn(0, 4)]}" } ?: ""
                     Text(
-                        "Last night$quality" + (average?.let { " · avg ${formatSleep(it)}" } ?: ""),
+                        stringResource(R.string.rec_last_night_quality, quality) + (average?.let { stringResource(R.string.rec_avg_suffix, formatSleep(it)) } ?: ""),
                         style = MaterialTheme.typography.labelMedium, color = DA.muted,
                     )
                 }
@@ -104,7 +106,7 @@ fun SleepCard(overview: Overview, nav: Nav, modifier: Modifier = Modifier) {
                 { adding = true },
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                 modifier = Modifier.size(44.dp),
-            ) { Icon(Icons.Rounded.Add, "Log sleep") }
+            ) { Icon(Icons.Rounded.Add, stringResource(R.string.rec_log_sleep)) }
         }
     }
     val previous = data.nights.firstOrNull()

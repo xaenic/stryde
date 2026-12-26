@@ -1,5 +1,7 @@
 package com.dailyactive.coach
 
+import com.dailyactive.ui.i18n.appString
+import androidx.compose.ui.res.stringResource
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -74,7 +76,7 @@ internal object IntervalPlaybackControl {
             )
         } catch (exception: RuntimeException) {
             Log.w("IntervalService", "Could not launch interval timer", exception)
-            report("Open Stryde to start the interval timer.")
+            report(appString(R.string.coach_open_to_start))
         }
     }
 
@@ -149,7 +151,7 @@ class IntervalService : Service() {
             ServiceCompat.startForeground(this, NOTIFICATION, notification(opening), fgType)
         } catch (exception: RuntimeException) {
             Log.w(TAG, "Could not start foreground timer", exception)
-            IntervalPlaybackControl.report("Couldn’t start the interval timer. Try again from Stryde.")
+            IntervalPlaybackControl.report(appString(R.string.coach_couldnt_start))
             return
         }
         timer = schedule
@@ -235,7 +237,7 @@ class IntervalService : Service() {
             } catch (exception: Exception) {
                 if (exception is CancellationException) throw exception
                 Log.e(TAG, "Could not save interval session", exception)
-                show(IntervalPlayback(plan, null, error = "Couldn’t save the workout. Try again."))
+                show(IntervalPlayback(plan, null, error = appString(R.string.coach_couldnt_save)))
             } finally {
                 isSaving = false
             }
@@ -273,14 +275,14 @@ class IntervalService : Service() {
     private fun notification(state: IntervalPlayback): Notification {
         val phase = state.phase
         val label = when (phase?.kind) {
-            PhaseKind.WARMUP -> "Warm-up"
-            PhaseKind.WORK -> "Work · ${phase.round}/${state.plan.rounds}"
-            PhaseKind.REST -> "Rest · ${phase.round}/${state.plan.rounds}"
-            PhaseKind.COOLDOWN -> "Cool-down"
-            null -> if (state.savedId != null) "Workout saved" else state.error ?: "Saving workout"
+            PhaseKind.WARMUP -> appString(R.string.intv_warm_up)
+            PhaseKind.WORK -> appString(R.string.coach_work_round, phase.round, state.plan.rounds)
+            PhaseKind.REST -> appString(R.string.coach_rest_round, phase.round, state.plan.rounds)
+            PhaseKind.COOLDOWN -> appString(R.string.intv_cool_down)
+            null -> if (state.savedId != null) appString(R.string.intv_workout_saved) else state.error ?: appString(R.string.coach_saving_workout)
         }
         val detail = if (phase == null) label else "${trackingClock(state.secondsLeft * 1000)} · $label" +
-            if (state.paused) " · Paused" else ""
+            if (state.paused) appString(R.string.coach_paused_suffix) else ""
         val open = PendingIntent.getActivity(
             this, 320,
             Intent(Intent.ACTION_VIEW, INTERVAL_URI.toUri(), this, MainActivity::class.java)
@@ -299,10 +301,10 @@ class IntervalService : Service() {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .apply {
                 if (phase != null) {
-                    addAction(0, if (state.paused) "Resume" else "Pause", control(TOGGLE, 321))
-                    addAction(0, "Skip", control(SKIP, 322))
+                    addAction(0, if (state.paused) appString(R.string.action_resume) else appString(R.string.action_pause), control(TOGGLE, 321))
+                    addAction(0, appString(R.string.action_skip), control(SKIP, 322))
                 }
-                if (state.error != null) addAction(0, "Retry save", control(RETRY, 323))
+                if (state.error != null) addAction(0, appString(R.string.intv_retry_save), control(RETRY, 323))
             }
             .build()
     }
