@@ -250,6 +250,9 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmDiscard by remember { mutableStateOf(false) }
+    val justFinished by com.dailyactive.platform.tracking.Tracking.justFinished.collectAsStateWithLifecycle()
+    val freshRecording = form.id != 0L && form.id == justFinished && form.existing?.source == "gps"
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { vm.addPhotos(it) }
     val viewer = rememberPhotoViewer()
     val haptics = rememberHaptics()
@@ -404,6 +407,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                 modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),
             ) { Text(if (form.id == 0L) stringResource(R.string.log_save_activity) else stringResource(R.string.log_save_changes), style = MaterialTheme.typography.titleMedium) }
+            if (freshRecording) com.dailyactive.ui.track.DiscardFinishedButton(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp)) { confirmDiscard = true }
         }
         PhotoViewer(viewer)
     }
@@ -432,6 +436,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
             text = { TimePicker(state) },
         )
     }
+    if (confirmDiscard) com.dailyactive.ui.track.DiscardFinishedSheet(form.id, { confirmDiscard = false }) { nav.back() }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },

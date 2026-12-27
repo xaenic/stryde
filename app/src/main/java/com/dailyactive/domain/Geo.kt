@@ -51,8 +51,12 @@ data class TrackStats(
 fun shouldAutoPause(nowMs: Long, lastMovementMs: Long, enabled: Boolean): Boolean =
     enabled && nowMs - lastMovementMs >= IDLE_MS
 
-/** Uses monotonic time so changing the device clock can't add time or distance. */
-class TrackRecorder(startMs: Long, autoPause: Boolean) {
+/**
+ * Uses monotonic time so changing the device clock can't add time or distance. With [smoothed]
+ * fixes (see PositionSmoother) a fix without a reported speed is treated as possibly standing
+ * still, so the slow drift of a filtered position can't add up to distance.
+ */
+class TrackRecorder(startMs: Long, autoPause: Boolean, private val smoothed: Boolean = false) {
     var autoPause = autoPause
         private set
     var paused = false
@@ -82,7 +86,12 @@ class TrackRecorder(startMs: Long, autoPause: Boolean) {
             meters / (sinceAnchor / 1000.0) > 100 -> return null
             else -> {
                 val jitter = hypot(previous.accuracy, fix.accuracy)
-                val noiseFloor = if (fix.speed != null && fix.speed < 0.45) jitter else jitter * 0.65
+                val noiseFloor = when {
+                    // A filtered position drifts slowly while standing, so it needs a wider margin.
+                    smoothed && (fix.speed == null || fix.speed < 0.45) -> jitter * 1.25
+                    fix.speed != null && fix.speed < 0.45 -> jitter
+                    else -> jitter * 0.65
+                }
                 lastUsableFix = fix.elapsedMs
                 if (meters < maxOf(3.0, noiseFloor)) return null
                 val seconds = if (sinceAnchor < IDLE_MS) {

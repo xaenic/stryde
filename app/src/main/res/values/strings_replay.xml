@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Discard a recording -->
+    <string name="trk_discard">Discard</string>
+    <string name="trk_discard_title">Discard this recording?</string>
+    <string name="trk_discard_body">Your route and time won’t be saved.</string>
+    <string name="trk_keep_recording">Keep recording</string>
+    <string name="trk_discarded">Recording discarded</string>
+    <string name="trk_discard_recording">Discard recording</string>
+    <string name="trk_discard_saved_body">This removes the session you just recorded, with its route and time.</string>
+    <string name="trk_keep_session">Keep it</string>
+
+    <!-- GPS signal -->
+    <string name="gps_signal_none">No GPS</string>
+    <string name="gps_signal_weak">GPS weak</string>
+    <string name="gps_signal_ok">GPS ok</string>
+    <string name="gps_signal_strong">GPS strong</string>
+
+    <!-- Route replay -->
+    <string name="replay_title">Replay</string>
+    <string name="replay_route">Replay route</string>
+    <string name="replay_play">Play</string>
+    <string name="replay_pause">Pause</string>
+    <string name="replay_restart">Restart</string>
+    <string name="replay_speed">Playback speed %1$s</string>
+    <string name="replay_position">Replay position</string>
+    <string name="replay_elevation">Elevation</string>
+    <string name="replay_split">Split %1$s · %2$s</string>
+    <string name="replay_motion_off">Motion is off, so drag the bar to move along the route.</string>
+</resources>

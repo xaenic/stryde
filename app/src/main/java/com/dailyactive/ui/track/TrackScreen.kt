@@ -144,6 +144,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
         type?.let { Tracking.start(context, it.id, it.name, autoPause, miles, trailId = trail?.id, target = target) }
     }
 
+    DiscardRecordingHost(nav, track)
     if (track != null && showMap) {
         LiveRecordingScreen(nav, track, guide, miles, onShowStats = { showMap = false })
         return
@@ -220,6 +221,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                         HoldStopButton(Modifier.weight(1f), !track.saving) { Tracking.stop(context) }
                     }
                 }
+                item("discard") { DiscardRecordingButton(track) }
             }
             item("bottom") { Spacer(Modifier.height(12.dp)) }
         }

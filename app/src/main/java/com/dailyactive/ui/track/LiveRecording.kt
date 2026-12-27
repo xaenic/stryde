@@ -165,6 +165,7 @@ private fun TopBar(nav: Nav, track: LiveTrack, onShowStats: () -> Unit) {
             MapStyleButton()
             IconButton(onShowStats, colors = glass) { Icon(Icons.Rounded.QueryStats, stringResource(R.string.maps_show_stats)) }
         }
+        GpsSignalBadge(track, Modifier.padding(top = 6.dp, start = 4.dp).slideUp("gps-signal"))
         if (track.position == null) {
             Text(
                 stringResource(R.string.map_waiting_for_gps),
@@ -354,6 +355,7 @@ private fun MoreStats(track: LiveTrack, guide: TrailGuide?, miles: Boolean, hear
     if (track.targetPace != null) LivePaceBand(track)
     AutoPauseCard(track.autoPause, !track.saving) { Tracking.toggleAutoPause(context) }
     track.error?.let { Text(it, color = DA.bad) }
+    DiscardRecordingButton(track)
 }
 
 @Composable

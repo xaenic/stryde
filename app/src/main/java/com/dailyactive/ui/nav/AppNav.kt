@@ -157,6 +157,10 @@ object Routes {
     @Serializable data class LogOnDate(val epochDay: Long)
     /** All-time personal records by activity type (ui/records/). */
     @Serializable data object Records
+    @Serializable data class RouteReplay(val sessionId: Long)
+
+    /** The tracking notification's Discard action: the recording screen with the confirmation open. */
+    @Serializable data object TrackDiscard
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -214,6 +218,7 @@ class Nav(private val controller: NavHostController) {
         ) return
         if (entry?.destination?.hasRoute(Routes.Track::class) == true) controller.popBackStack()
         if (entry?.destination?.hasRoute(Routes.TrailTrack::class) == true) controller.popBackStack()
+        if (entry?.destination?.hasRoute(Routes.TrackDiscard::class) == true) controller.popBackStack()
         editSession(id)
     }
 }
@@ -316,6 +321,10 @@ fun AppNav() {
             composable<Routes.Sleep> { com.dailyactive.ui.recovery.SleepScreen(nav) }
             composable<Routes.Recovery> { com.dailyactive.ui.recovery.RecoveryScreen(nav) }
             composable<Routes.Records> { com.dailyactive.ui.records.RecordsScreen(nav) }
+            composable<Routes.RouteReplay> { com.dailyactive.ui.replay.RouteReplayScreen(nav, it.toRoute<Routes.RouteReplay>().sessionId) }
+            composable<Routes.TrackDiscard>(
+                deepLinks = listOf(navDeepLink { uriPattern = com.dailyactive.platform.tracking.TRACK_DISCARD_URI }),
+            ) { com.dailyactive.ui.track.TrackDiscardEntry(nav) }
         }
 
         com.dailyactive.ui.theme.StatusBarScrim(Modifier.align(Alignment.TopCenter))

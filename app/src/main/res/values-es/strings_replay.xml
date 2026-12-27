@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Discard a recording -->
+    <string name="trk_discard">Descartar</string>
+    <string name="trk_discard_title">¿Descartar esta grabación?</string>
+    <string name="trk_discard_body">No se guardarán tu ruta ni tu tiempo.</string>
+    <string name="trk_keep_recording">Seguir grabando</string>
+    <string name="trk_discarded">Grabación descartada</string>
+    <string name="trk_discard_recording">Descartar grabación</string>
+    <string name="trk_discard_saved_body">Se eliminará la sesión que acabas de grabar, con su ruta y su tiempo.</string>
+    <string name="trk_keep_session">Conservarla</string>
+
+    <!-- GPS signal -->
+    <string name="gps_signal_none">Sin GPS</string>
+    <string name="gps_signal_weak">GPS débil</string>
+    <string name="gps_signal_ok">GPS bien</string>
+    <string name="gps_signal_strong">GPS fuerte</string>
+
+    <!-- Route replay -->
+    <string name="replay_title">Repetición</string>
+    <string name="replay_route">Repetir ruta</string>
+    <string name="replay_play">Reproducir</string>
+    <string name="replay_pause">Pausa</string>
+    <string name="replay_restart">Reiniciar</string>
+    <string name="replay_speed">Velocidad de reproducción %1$s</string>
+    <string name="replay_position">Posición de la repetición</string>
+    <string name="replay_elevation">Altitud</string>
+    <string name="replay_split">Parcial %1$s · %2$s</string>
+    <string name="replay_motion_off">El movimiento está desactivado: arrastra la barra para recorrer la ruta.</string>
+</resources>

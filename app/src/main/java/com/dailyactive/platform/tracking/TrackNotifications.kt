@@ -48,6 +48,8 @@ internal object TrackNotifications {
                     val action = if (track.paused || stats.autoPaused) appString(R.string.action_resume) else appString(R.string.action_pause)
                     addAction(0, action, control(context, TrackingService.TOGGLE, 311))
                     addAction(0, appString(R.string.action_stop), control(context, TrackingService.STOP, 312))
+                    // Opens Stryde to confirm: a stray tap in the shade must never lose a recording.
+                    addAction(0, appString(R.string.trk_discard), open(context, TRACK_DISCARD_URI, 315))
                 }
             }
             .build()
