@@ -33,7 +33,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
-        enableEdgeToEdge()
+        // Light icons from the first frame: the default style follows the phone's light/dark
+        // setting, which gave dark icons on Stryde's dark screen when the phone was in light mode.
+        // SystemBarsFollowTheme switches to dark icons once a light theme is chosen.
+        val transparent = android.graphics.Color.TRANSPARENT
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(transparent),
+            navigationBarStyle = androidx.activity.SystemBarStyle.dark(transparent),
+        )
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null || savedInstanceState.getBoolean("pendingLogRequest")) handleLogIntent(intent)
         val graph = (application as DailyActiveApp).graph

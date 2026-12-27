@@ -323,6 +323,8 @@ fun AppNav() {
             composable<Routes.Recovery> { com.dailyactive.ui.recovery.RecoveryScreen(nav) }
         }
 
+        com.dailyactive.ui.theme.StatusBarScrim(Modifier.align(Alignment.TopCenter))
+
         AnimatedVisibility(
             visible = onTab,
             modifier = Modifier.align(Alignment.BottomCenter),
