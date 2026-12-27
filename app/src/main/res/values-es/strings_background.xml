@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bg_title">Segundo plano</string>
+    <string name="bg_intro">Mantén las grabaciones, el temporizador de intervalos y la sincronización activos con la pantalla apagada o Stryde cerrado.</string>
+    <string name="bg_battery_title">Optimización de batería</string>
+    <string name="bg_battery_on">Sin restricciones: Stryde sigue funcionando con la pantalla apagada.</string>
+    <string name="bg_battery_off">Restringido: Android puede pausar Stryde para ahorrar batería y cortar una grabación.</string>
+    <string name="bg_battery_allow">Permitir</string>
+    <string name="bg_oem_title">Consejo para teléfonos %1$s</string>
+    <string name="bg_oem_xiaomi">Abre los ajustes de la app Stryde, activa el Inicio automático y pon el Ahorro de batería en \"Sin restricciones\".</string>
+    <string name="bg_oem_oppo">En los ajustes de la app Stryde, permite el Inicio automático y la Actividad en segundo plano; luego, en Batería, elige \"Permitir actividad en segundo plano\".</string>
+    <string name="bg_oem_oneplus">En los ajustes de la app Stryde, abre Batería y elige \"Sin restricciones\" (o \"No optimizar\"), y permite el Inicio automático si aparece.</string>
+    <string name="bg_oem_samsung">En los ajustes de la app Stryde, abre Batería y elige \"Sin restricciones\". Asegúrate de que Stryde no esté en Aplicaciones en suspensión ni en suspensión profunda.</string>
+    <string name="bg_oem_vivo">En los ajustes de la app Stryde, permite el Inicio automático y el Alto consumo en segundo plano (Actividad en segundo plano).</string>
+    <string name="bg_open_app_settings">Abrir ajustes de la app</string>
+    <string name="bg_watch_link">Mantener el enlace del reloj</string>
+    <string name="bg_watch_link_body">Tu reloj Zepp puede sincronizar con Stryde cerrado. Muestra una notificación discreta.</string>
+    <string name="bg_watch_link_needs_bridge">Primero activa el reloj Zepp en Relojes.</string>
+    <string name="bg_watch_channel">Enlace del reloj</string>
+    <string name="bg_watch_notif_title">El enlace del reloj está activo</string>
+    <string name="bg_watch_notif_body">Tu reloj Zepp puede sincronizar con Stryde.</string>
+    <string name="bg_watch_turn_off">Desactivar</string>
+    <string name="bg_sync_body">La sincronización con Health Connect, las alertas del garaje, los recordatorios de agua y la búsqueda de actualizaciones siguen su propio horario, incluso después de reiniciar el teléfono.</string>
+    <string name="bg_prompt_title">¿Seguir grabando con la pantalla apagada?</string>
+    <string name="bg_prompt_body">El ahorro de batería de Android puede detener Stryde en pleno entrenamiento. Deja que Stryde funcione sin restricciones para que tu ruta y tu temporizador sigan con la pantalla apagada. Puedes cambiarlo luego en Ajustes → Segundo plano.</string>
+    <string name="bg_prompt_allow">Permitir</string>
+    <string name="bg_prompt_later">Ahora no</string>
+    <string name="bg_interrupted_title">Grabación interrumpida</string>
+    <string name="bg_interrupted_body">Android detuvo Stryde mientras grababa %1$s. Toca para seguir donde lo dejaste.</string>
+    <string name="bg_gps_off">La ubicación está desactivada. Actívala y Stryde retomará la ruta.</string>
+    <string name="bg_resumed_paused">Stryde estuvo detenido un rato, así que esta grabación está en pausa. Reanúdala cuando te muevas.</string>
+    <string name="bg_update_channel">Actualizaciones de la app</string>
+    <string name="bg_update_title">Stryde %1$s está listo</string>
+    <string name="bg_update_body">Abre Stryde para descargarlo e instalarlo.</string>
+</resources>

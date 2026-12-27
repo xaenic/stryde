@@ -65,5 +65,6 @@ class DailyActiveApp : Application() {
         graph.zepp.install()
         com.dailyactive.garage.installGarage(this)
         graph.wear.install()
+        com.dailyactive.platform.background.installBackground(this)
     }
 }

@@ -31,7 +31,11 @@ data class ZeppPrefs(
     val code: String = "",
     val lastSyncAt: Long = 0,
     val lastImported: Int = 0,
-)
+    /** Off by default: runs the bridge in a quiet foreground service so the watch syncs while Stryde is closed. */
+    val keepRunning: Boolean = false,
+) {
+    val runsInBackground get() = enabled && keepRunning
+}
 
 enum class BridgeStatus { Off, Listening, PortBusy }
 
@@ -48,6 +52,7 @@ class ZeppBridge(private val context: Context, private val graph: AppGraph) {
         val code = stringPreferencesKey("pairing_code")
         val lastSyncAt = longPreferencesKey("last_sync_at")
         val lastImported = intPreferencesKey("last_imported")
+        val keepRunning = booleanPreferencesKey("keep_running")
     }
 
     val prefs: Flow<ZeppPrefs> = context.zeppStore.data.map { p ->
@@ -56,6 +61,7 @@ class ZeppBridge(private val context: Context, private val graph: AppGraph) {
             code = p[Keys.code].orEmpty(),
             lastSyncAt = p[Keys.lastSyncAt] ?: 0L,
             lastImported = p[Keys.lastImported] ?: 0,
+            keepRunning = p[Keys.keepRunning] ?: false,
         )
     }
 
@@ -97,6 +103,10 @@ class ZeppBridge(private val context: Context, private val graph: AppGraph) {
 
     suspend fun setEnabled(on: Boolean) {
         context.zeppStore.edit { it[Keys.enabled] = on }
+    }
+
+    suspend fun setKeepRunning(on: Boolean) {
+        context.zeppStore.edit { it[Keys.keepRunning] = on }
     }
 
     /** A fresh code: the watch's old one stops working at once. */

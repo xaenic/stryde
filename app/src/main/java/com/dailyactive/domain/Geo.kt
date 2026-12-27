@@ -164,6 +164,24 @@ class TrackRecorder(startMs: Long, autoPause: Boolean) {
     private fun closeClock(atMs: Long) {
         elapsedBeforePause += (atMs - runningSince).coerceAtLeast(0)
     }
+
+    /**
+     * Carries totals over from a saved checkpoint (see TrackResume.kt) after the process restarted.
+     * The clock base is new, so the next fix starts a fresh leg instead of jumping from an old anchor.
+     */
+    fun restore(elapsedMs: Long, meters: Double, movingSeconds: Double, elevationGain: Double?, paused: Boolean, nowMs: Long) {
+        elapsedBeforePause = elapsedMs.coerceAtLeast(0)
+        distance = meters.coerceAtLeast(0.0)
+        this.movingSeconds = movingSeconds.coerceAtLeast(0.0)
+        elevation.seed(elevationGain)
+        this.paused = paused
+        autoPaused = false
+        runningSince = nowMs
+        lastMovement = nowMs
+        lastUsableFix = nowMs
+        anchor = null
+        speed = 0.0
+    }
 }
 
 /** Median filter rejects altitude spikes. A reversal must clear the deadband before it adds gain. */
@@ -200,6 +218,10 @@ class Elevation {
         }
         if (gain == null) gain = 0.0
         return smoothed
+    }
+
+    fun seed(previousGain: Double?) {
+        gain = previousGain?.takeIf { it.isFinite() && it >= 0 }
     }
 
     fun breakSegment() {
