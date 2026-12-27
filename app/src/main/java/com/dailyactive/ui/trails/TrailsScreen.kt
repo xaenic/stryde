@@ -90,7 +90,7 @@ private class TrailsModel(private val dao: TrailDao, private val context: Contex
             val simplified = routeSections(route).flatMap { section ->
                 simplifyRoute(section, 4.0).mapIndexed { index, point -> RouteVertex(point, index > 0) }
             }
-            TrailCardData(trail, MapTrace(simplified, TraceStyle.GUIDE), routeBounds(route.map { it.coordinate }))
+            TrailCardData(trail, MapTrace(simplified, TraceStyle.LINE), routeBounds(route.map { it.coordinate }))
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val url = tileUrls(context).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")

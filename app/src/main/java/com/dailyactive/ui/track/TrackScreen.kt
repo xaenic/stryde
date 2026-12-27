@@ -131,7 +131,8 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
     val miles = overview.settings.useMiles
     val trail = observeTrail(track?.trailId ?: trailId)
     val guide = trailGuide(trail, track)
-    var showMap by rememberSaveable(trailId) { mutableStateOf(trailId != null || track?.trailId != null) }
+    // The map is the main recording view, as in Strava; "Stats" is the full-screen numbers view.
+    var showMap by rememberSaveable { mutableStateOf(true) }
     val coachStore = rememberCoachStore()
     val coachSettings by coachStore.preferences.collectAsStateWithLifecycle(initialValue = null)
     var countdown by rememberSaveable { mutableStateOf(false) }
@@ -143,6 +144,10 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
         type?.let { Tracking.start(context, it.id, it.name, autoPause, miles, trailId = trail?.id, target = target) }
     }
 
+    if (track != null && showMap) {
+        LiveRecordingScreen(nav, track, guide, miles, onShowStats = { showMap = false })
+        return
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
@@ -199,12 +204,9 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                         FilterChip(showMap, { showMap = true }, { Text(stringResource(R.string.track_live_map)) }, Modifier.pop(showMap))
                     }
                 }
-                if (showMap) item("live-map") { LiveRouteMap(track, guide, miles) }
-                if (!showMap) {
-                    item("timer") { ActivityDial(track, miles) }
-                    item("stats") { TrackTiles(track, miles) }
-                    if (track.targetPace != null) item("pace-band") { LivePaceBand(track) }
-                }
+                item("timer") { ActivityDial(track, miles) }
+                item("stats") { TrackTiles(track, miles) }
+                if (track.targetPace != null) item("pace-band") { LivePaceBand(track) }
                 item("auto-pause") {
                     AutoPauseCard(track.autoPause, !track.saving) { Tracking.toggleAutoPause(context) }
                 }
@@ -228,7 +230,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
 }
 
 @Composable
-private fun AutoPauseCard(checked: Boolean, enabled: Boolean, toggle: () -> Unit) {
+internal fun AutoPauseCard(checked: Boolean, enabled: Boolean, toggle: () -> Unit) {
     DACard(Modifier.fillMaxWidth().scaleUp("track-auto-pause")) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
@@ -280,7 +282,7 @@ private fun ActivityDial(track: LiveTrack, miles: Boolean) {
 }
 
 @Composable
-private fun GpsAccuracy(track: LiveTrack) {
+internal fun GpsAccuracy(track: LiveTrack) {
     val accuracy = track.accuracy
     val speed = LocalSpeed.current
     val tint = if (accuracy != null && accuracy <= MAX_TRACK_ACCURACY_METERS) DA.good else DA.sunrise
@@ -322,7 +324,7 @@ private fun TrackTiles(track: LiveTrack, miles: Boolean) {
 private const val STOP_HOLD_MS = 1200
 
 @Composable
-private fun HoldStopButton(modifier: Modifier, enabled: Boolean, stop: () -> Unit) {
+internal fun HoldStopButton(modifier: Modifier, enabled: Boolean, label: String? = null, stop: () -> Unit) {
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val progress = remember { Animatable(0f) }
@@ -358,7 +360,7 @@ private fun HoldStopButton(modifier: Modifier, enabled: Boolean, stop: () -> Uni
                 drawArc(DA.muted, 0f, 360f, false, style = stroke)
                 drawArc(DA.bad, -90f, 360f * progress.value, false, style = stroke)
             }
-            Text(if (enabled) stringResource(R.string.track_hold_to_stop) else stringResource(R.string.track_saving))
+            Text(if (enabled) label ?: stringResource(R.string.track_hold_to_stop) else stringResource(R.string.track_saving))
         }
     }
     if (enabled && confirm) {

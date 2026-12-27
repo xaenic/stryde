@@ -94,6 +94,7 @@ fun SettingsScreen(nav: Nav) {
         }
 
         item("appearance") { com.dailyactive.ui.appearance.AppearanceSettings(s, Modifier.scaleUp("g-appearance")) }
+        item("map-style") { com.dailyactive.ui.map.MapStyleSettings(Modifier.scaleUp("g-map-style")) }
 
         item {
             Group(stringResource(R.string.settings_goals), Modifier.scaleUp("g-goals")) {

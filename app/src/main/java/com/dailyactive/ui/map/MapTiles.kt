@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.dailyactive.BuildConfig
+import com.dailyactive.domain.MapStyle
 import com.dailyactive.domain.RouteTile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -51,6 +52,19 @@ private const val WEEK_MS = 7 * 24 * 60 * 60 * 1000L
 private val userAgent = "Stryde/${BuildConfig.VERSION_NAME} (+https://github.com/xaenic/stryde)"
 private val Context.mapSettings by preferencesDataStore("route_maps")
 private val sourceKey = stringPreferencesKey("offline_tile_url")
+private val styleKey = stringPreferencesKey("map_style")
+private const val TOPO_URL = "https://tile.opentopomap.org/{z}/{x}/{y}.png"
+internal const val OSM_ATTRIBUTION = "© OpenStreetMap contributors"
+internal const val TOPO_ATTRIBUTION = "© OpenStreetMap contributors, SRTM · © OpenTopoMap (CC-BY-SA)"
+
+/** The saved map look; a missing key (every existing install) means the dark default. */
+internal fun mapStyles(context: Context) = context.mapSettings.data.catch {
+    if (it is IOException) emit(emptyPreferences()) else throw it
+}.map { MapStyle.fromId(it[styleKey]) }
+
+internal suspend fun saveMapStyle(context: Context, style: MapStyle) {
+    context.mapSettings.edit { it[styleKey] = style.id }
+}
 
 internal fun tileUrls(context: Context) = context.mapSettings.data.catch {
     if (it is IOException) emit(emptyPreferences()) else throw it
@@ -66,17 +80,37 @@ internal fun validOfflineTileUrl(template: String): Boolean {
     val host = url.host.trimEnd('.')
     return url.isHttps && url.username.isEmpty() && url.password.isEmpty() &&
         !host.endsWith(".openstreetmap.org") && host != "openstreetmap.org" &&
-        !host.endsWith(".osm.org") && host != "osm.org"
+        !host.endsWith(".osm.org") && host != "osm.org" &&
+        // OpenTopoMap's volunteer servers don't allow bulk downloads either.
+        !host.endsWith(".opentopomap.org") && host != "opentopomap.org"
 }
 
-internal class RasterSource(context: Context, template: String) : OnlineTileSourceBase(
-    if (template.isBlank()) "stryde-osm" else UUID.nameUUIDFromBytes(template.toByteArray()).toString(),
-    0, if (template.isBlank()) 19 else OFFLINE_ZOOM, 256, ".png", emptyArray(),
-    "© OpenStreetMap contributors",
+/**
+ * One raster source. Topo always reads OpenTopoMap; Dark and Standard read the user's offline tile
+ * server when one is set, otherwise openstreetmap.org (Dark tints those tiles, see RouteMapView).
+ */
+internal class RasterSource(context: Context, template: String, val style: MapStyle = MapStyle.STANDARD) : OnlineTileSourceBase(
+    when {
+        style == MapStyle.TOPO -> "stryde-topo"
+        template.isBlank() -> "stryde-osm"
+        else -> UUID.nameUUIDFromBytes(template.toByteArray()).toString()
+    },
+    0, when {
+        style == MapStyle.TOPO -> 17
+        template.isBlank() -> 19
+        else -> OFFLINE_ZOOM
+    }, 256, ".png", emptyArray(),
+    if (style == MapStyle.TOPO) TOPO_ATTRIBUTION else OSM_ATTRIBUTION,
     TileSourcePolicy(2, TileSourcePolicy.FLAG_NO_PREVENTIVE or TileSourcePolicy.FLAG_NO_BULK),
 ) {
-    val canDownload = validOfflineTileUrl(template)
-    private val url = if (canDownload) template else OSM_URL
+    val canDownload = style != MapStyle.TOPO && validOfflineTileUrl(template)
+    private val url = when {
+        style == MapStyle.TOPO -> TOPO_URL
+        canDownload -> template
+        else -> OSM_URL
+    }
+    val attribution get() = copyrightNotice
+    val copyrightUrl get() = if (style == MapStyle.TOPO) "https://opentopomap.org/about" else "https://www.openstreetmap.org/copyright"
     private val offlineRoot = File(context.noBackupFilesDir, "offline-route-tiles")
     private val offline = File(offlineRoot, name())
     private val http = TileNetwork.client(context)

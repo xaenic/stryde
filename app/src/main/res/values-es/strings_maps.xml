@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps_style">Estilo del mapa</string>
+    <string name="maps_style_dark">Oscuro</string>
+    <string name="maps_style_standard">Estándar</string>
+    <string name="maps_style_topo">Topo</string>
+    <string name="maps_style_body">Oscuro combina con los colores de Stryde. Topo muestra curvas de nivel de OpenTopoMap. Datos del mapa © colaboradores de OpenStreetMap.</string>
+    <string name="maps_recenter">Centrar</string>
+    <string name="maps_show_stats">Ver solo estadísticas</string>
+    <string name="maps_recording">GRABANDO</string>
+    <string name="maps_paused">EN PAUSA</string>
+    <string name="maps_expand_stats">Ver más estadísticas</string>
+    <string name="maps_collapse_stats">Ver menos estadísticas</string>
+    <string name="maps_time">Tiempo</string>
+    <string name="maps_speed">Velocidad</string>
+    <string name="maps_avg_pace">Ritmo medio</string>
+    <string name="maps_avg_speed">Velocidad media</string>
+    <string name="maps_heart_rate">Frecuencia cardíaca</string>
+    <string name="maps_bpm">%1$s lpm</string>
+    <string name="maps_hold_to_finish">Mantén para terminar</string>
+    <string name="maps_scrub_hint">Desliza sobre un gráfico para ver ese punto en el mapa.</string>
+    <string name="maps_average">Media %1$s</string>
+    <string name="maps_clear_marker">Quitar marcador del mapa</string>
+    <string name="maps_speed_eyebrow">VELOCIDAD</string>
+    <string name="maps_elev_eyebrow">ELEV.</string>
+    <string name="maps_expand_map">Ampliar mapa</string>
+</resources>

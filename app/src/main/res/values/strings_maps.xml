@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps_style">Map style</string>
+    <string name="maps_style_dark">Dark</string>
+    <string name="maps_style_standard">Standard</string>
+    <string name="maps_style_topo">Topo</string>
+    <string name="maps_style_body">Dark matches Stryde’s colours. Topo shows contour lines from OpenTopoMap. Map data © OpenStreetMap contributors.</string>
+    <string name="maps_recenter">Re-center</string>
+    <string name="maps_show_stats">Show stats only</string>
+    <string name="maps_recording">RECORDING</string>
+    <string name="maps_paused">PAUSED</string>
+    <string name="maps_expand_stats">Show more stats</string>
+    <string name="maps_collapse_stats">Show fewer stats</string>
+    <string name="maps_time">Time</string>
+    <string name="maps_speed">Speed</string>
+    <string name="maps_avg_pace">Avg pace</string>
+    <string name="maps_avg_speed">Avg speed</string>
+    <string name="maps_heart_rate">Heart rate</string>
+    <string name="maps_bpm">%1$s bpm</string>
+    <string name="maps_hold_to_finish">Hold to finish</string>
+    <string name="maps_scrub_hint">Drag across a chart to find that point on the map.</string>
+    <string name="maps_average">Avg %1$s</string>
+    <string name="maps_clear_marker">Clear map marker</string>
+    <string name="maps_speed_eyebrow">SPEED</string>
+    <string name="maps_elev_eyebrow">ELEV</string>
+    <string name="maps_expand_map">Expand map</string>
+</resources>
