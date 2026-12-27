@@ -36,7 +36,7 @@ enum class HomeCard(val id: String, val group: HomeGroup) {
 }
 
 /** [order] holds every card exactly once; [hidden] the ones switched off. */
-data class HomeLayout(val order: List<HomeCard> = HomeCard.entries, val hidden: Set<HomeCard> = emptySet()) {
+data class HomeLayout(val order: List<HomeCard> = HomeCard.entries, val hidden: Set<HomeCard> = MinimalHidden) {
     /** Visible cards of [group], in the user's order. */
     fun visible(group: HomeGroup): List<HomeCard> = order.filter { it.group == group && it !in hidden }
 
@@ -68,6 +68,9 @@ data class HomeLayout(val order: List<HomeCard> = HomeCard.entries, val hidden: 
     fun encodeHidden(): String = hidden.joinToString(",") { it.id }
 
     companion object {
+        /** Today starts calm: quick log and the year goal. Everything else is one switch away in Customize. */
+        val MinimalShown = setOf(HomeCard.Quick, HomeCard.Year)
+        val MinimalHidden: Set<HomeCard> = HomeCard.entries.toSet() - MinimalShown
         val Default = HomeLayout()
 
         /**
@@ -83,7 +86,8 @@ data class HomeLayout(val order: List<HomeCard> = HomeCard.entries, val hidden: 
                 val before = HomeCard.entries.take(index).lastOrNull { it in merged }
                 merged.add(if (before == null) 0 else merged.indexOf(before) + 1, card)
             }
-            val off = hidden.orEmpty().split(',').mapNotNull { HomeCard.of(it.trim()) }.toSet()
+            // Nothing stored yet means the minimal default, not "show everything".
+            val off = hidden?.split(',')?.mapNotNull { HomeCard.of(it.trim()) }?.toSet() ?: MinimalHidden
             return HomeLayout(merged, off)
         }
     }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_options">Mga opsyon</string>
+    <string name="track_options_auto_pause_on">Naka-on ang auto-pause</string>
+    <string name="track_options_auto_pause_off">Naka-off ang auto-pause</string>
+    <string name="track_options_pace">Target %1$s</string>
+    <string name="log_add_details">Magdagdag ng detalye</string>
+    <string name="home_start_activity">Simulan ang aktibidad</string>
+</resources>

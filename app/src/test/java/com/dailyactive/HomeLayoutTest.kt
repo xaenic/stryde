@@ -11,16 +11,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeLayoutTest {
-    @Test fun nothingStoredShowsEveryCardInTheDefaultOrder() {
+    @Test fun nothingStoredStartsMinimalInTheDefaultOrder() {
         val layout = HomeLayout.decode(null, null)
         assertEquals(HomeCard.entries, layout.order)
-        assertTrue(layout.hidden.isEmpty())
-        assertEquals(listOf(HomeCard.Timeline, HomeCard.Steps, HomeCard.Readiness, HomeCard.Water, HomeCard.Sleep), layout.visible(HomeGroup.Today))
-        assertEquals(HomeLayout.Default, HomeLayout.decode("", ""))
+        // Only quick log and the year goal; every other card is switched off but keeps its place.
+        assertEquals(HomeCard.entries.filter { it !in setOf(HomeCard.Quick, HomeCard.Year) }.toSet(), layout.hidden)
+        assertEquals(listOf(HomeCard.Quick), layout.visible(HomeGroup.Shortcuts))
+        assertEquals(listOf(HomeCard.Year), layout.visible(HomeGroup.Goals))
+        assertTrue(layout.visible(HomeGroup.Today).isEmpty())
+        assertEquals(HomeLayout.Default, HomeLayout.decode("", null))
+        // Saved with nothing hidden means everything shows.
+        assertTrue(HomeLayout.decode("", "").hidden.isEmpty())
     }
 
     @Test fun encodeAndDecodeRoundTrip() {
-        val layout = HomeLayout.Default.move(HomeCard.Sleep, -1).toggle(HomeCard.Tip, shown = false).toggle(HomeCard.Garage, shown = false)
+        val layout = HomeLayout(hidden = emptySet()).move(HomeCard.Sleep, -1).toggle(HomeCard.Tip, shown = false).toggle(HomeCard.Garage, shown = false)
         val back = HomeLayout.decode(layout.encodeOrder(), layout.encodeHidden())
         assertEquals(layout, back)
         assertEquals(setOf(HomeCard.Tip, HomeCard.Garage), back.hidden)
@@ -42,12 +47,13 @@ class HomeLayoutTest {
     }
 
     @Test fun hiddenCardsLeaveTheGroupAndComeBack() {
-        val hidden = HomeLayout.Default.toggle(HomeCard.Water, shown = false)
+        val all = HomeLayout(hidden = emptySet())
+        val hidden = all.toggle(HomeCard.Water, shown = false)
         assertFalse(HomeCard.Water in hidden.visible(HomeGroup.Today))
         assertFalse(hidden.isShown(HomeCard.Water))
         // Hidden cards still keep their place in the sheet.
         assertTrue(HomeCard.Water in hidden.inGroup(HomeGroup.Today))
-        assertEquals(HomeLayout.Default, hidden.toggle(HomeCard.Water, shown = true))
+        assertEquals(all, hidden.toggle(HomeCard.Water, shown = true))
     }
 
     @Test fun unknownIdsAreDroppedAndNewCardsTakeTheirDefaultPlace() {

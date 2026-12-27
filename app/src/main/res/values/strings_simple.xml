@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_options">Options</string>
+    <string name="track_options_auto_pause_on">Auto-pause on</string>
+    <string name="track_options_auto_pause_off">Auto-pause off</string>
+    <string name="track_options_pace">Target %1$s</string>
+    <string name="log_add_details">Add details</string>
+    <string name="home_start_activity">Start activity</string>
+</resources>

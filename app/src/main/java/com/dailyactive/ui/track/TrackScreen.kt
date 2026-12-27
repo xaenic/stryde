@@ -61,6 +61,13 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.border
+import com.dailyactive.ui.theme.pressClickable
+import com.dailyactive.ui.components.tint
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailyactive.coach.LivePaceBand
 import com.dailyactive.coach.PaceTargetCard
@@ -173,29 +180,33 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                         if (types.isEmpty()) {
                             Text(stringResource(R.string.track_no_distance_types), color = DA.text2)
                         } else {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Spacer(Modifier.height(8.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 items(types, key = { it.id }) { option ->
-                                    FilterChip(
-                                        selected = option.id == type?.id,
-                                        onClick = { chosen = option.id },
-                                        label = { Text(option.name) },
-                                        modifier = Modifier.slideIn(option.id).pop(option.id == type?.id),
-                                    )
+                                    TypeOption(option, option.id == type?.id, Modifier.slideIn(option.id)) { chosen = option.id }
                                 }
                             }
                         }
                     }
                 }
-                item("auto-pause") { AutoPauseCard(autoPause, true) { autoPause = !autoPause } }
-                item("garage-picker") { com.dailyactive.ui.garage.TrackGaragePicker(type?.id) }
-                if (offersPace) item("pace-target") {
-                    PaceTargetCard(targetEnabled, targetText, miles, { targetEnabled = it }, { targetText = it.take(5) })
-                }
+                // Start sits right under the activity; everything optional folds away below it.
                 item("permissions") {
                     TrackPermissions(
                         enabled = type != null && coachSettings != null && (!offersPace || !targetEnabled || target != null),
                     ) {
                         if (coachSettings?.countdown == true) countdown = true else start()
+                    }
+                }
+                item("options") {
+                    StartOptions(
+                        summary = listOfNotNull(
+                            stringResource(if (autoPause) R.string.track_options_auto_pause_on else R.string.track_options_auto_pause_off),
+                            if (offersPace && targetEnabled) stringResource(R.string.track_options_pace, targetText) else null,
+                        ).joinToString(" · "),
+                    ) {
+                        AutoPauseCard(autoPause, true) { autoPause = !autoPause }
+                        com.dailyactive.ui.garage.TrackGaragePicker(type?.id)
+                        if (offersPace) PaceTargetCard(targetEnabled, targetText, miles, { targetEnabled = it }, { targetText = it.take(5) })
                     }
                 }
                 error?.let { item("startup-error") { Text(it, color = DA.bad) } }
@@ -374,5 +385,51 @@ internal fun HoldStopButton(modifier: Modifier, enabled: Boolean, label: String?
             confirmButton = { TextButton({ confirm = false; stop() }) { Text(stringResource(R.string.track_stop_and_save)) } },
             dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.track_keep_tracking)) } },
         )
+    }
+}
+
+/** One big, tappable activity: its badge and name, outlined in its colour when chosen. */
+@Composable
+private fun TypeOption(type: com.dailyactive.data.ActivityType, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val tint = type.tint
+    Column(
+        modifier.pop(selected).width(88.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .background(if (selected) tint.copy(alpha = 0.14f) else DA.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) tint else DA.line, androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .pressClickable(onClickLabel = type.name, onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        com.dailyactive.ui.components.ActivityBadge(type, size = 44.dp)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            type.name, style = MaterialTheme.typography.labelLarge, maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            color = if (selected) DA.text else DA.text2,
+        )
+    }
+}
+
+/** The settings most people never change, folded into one quiet row that says what they're set to. */
+@Composable
+private fun StartOptions(summary: String, content: @Composable () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .pressClickable(onClickLabel = stringResource(R.string.track_options), onClick = { open = !open }),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.track_options), style = MaterialTheme.typography.titleSmall)
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = DA.muted)
+            }
+            Icon(
+                Icons.Rounded.ExpandMore, null, tint = DA.text2,
+                modifier = Modifier.graphicsLayer { rotationZ = if (open) 180f else 0f },
+            )
+        }
+        if (open) Column(Modifier.slideUp("track-options"), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
     }
 }

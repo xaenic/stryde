@@ -43,6 +43,15 @@ class AppLaunchTest {
     /** Robolectric doesn't run androidx.startup, which initializes WorkManager on real devices. */
     @org.junit.Before fun initWorkManager() {
         androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(ApplicationProvider.getApplicationContext())
+        // These tests walk every Today card, so they turn all of them on (Today starts minimal).
+        kotlinx.coroutines.runBlocking {
+            com.dailyactive.data.HomeLayoutStore(ApplicationProvider.getApplicationContext())
+                .save(com.dailyactive.domain.HomeLayout(hidden = emptySet()))
+        }
+    }
+
+    @org.junit.After fun resetHomeLayout() = kotlinx.coroutines.runBlocking {
+        com.dailyactive.data.HomeLayoutStore(ApplicationProvider.getApplicationContext()).reset()
     }
 
     private val graph get() = ApplicationProvider.getApplicationContext<DailyActiveApp>().graph

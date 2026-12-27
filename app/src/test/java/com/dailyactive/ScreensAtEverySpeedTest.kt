@@ -43,6 +43,8 @@ class ScreensAtEverySpeedTest {
 
     @Before fun initWorkManager() {
         androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        // The tour visits every Today card, so all of them are on (Today starts minimal).
+        runBlocking { layoutStore.save(com.dailyactive.domain.HomeLayout(hidden = emptySet())) }
     }
 
     /** DataStore outlives a test in this process: put everything back for the tests after us. */
@@ -112,7 +114,7 @@ class ScreensAtEverySpeedTest {
         runBlocking {
             graph.types.ensureBuiltIns()
             graph.settings.update { it.copy(onboardingDone = true, name = "Tester", animationSpeed = speed) }
-            layoutStore.reset()
+            layoutStore.save(com.dailyactive.domain.HomeLayout(hidden = emptySet()))
             val zone = ZoneId.systemDefault()
             listOf("hiking" to 4, "jogging" to 2, "jogging" to 0).forEach { (type, daysAgo) ->
                 val start = LocalDate.now().minusDays(daysAgo.toLong()).atTime(7, 30).atZone(zone).toInstant().toEpochMilli()

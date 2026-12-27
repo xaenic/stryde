@@ -68,6 +68,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Tune
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -142,6 +146,9 @@ data class LogForm(
         ?.let { it.durationSec % 60 } ?: 0
     val valid get() = typeId != null && durationSec > 0
 }
+
+/** One-tap durations, in minutes. */
+private val DurationPresets = listOf(15, 30, 45, 60, 90)
 
 class LogViewModel(
     private val graph: AppGraph,
@@ -269,6 +276,9 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                     }
                 }
                 if (form.id != 0L) ShareSessionButton(form.id)
+                if (form.id == 0L && form.prefilledFrom == null) {
+                    IconButton({ nav.timer() }) { Icon(Icons.Rounded.Timer, stringResource(R.string.log_start_timer), tint = DA.text2) }
+                }
                 if (form.loaded && form.id == 0L) StartTrackingButton(nav, form.typeId, inHeader = true)
                 if (form.id != 0L) IconButton({ confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.action_delete), tint = DA.bad) }
             }
@@ -278,8 +288,8 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                // A running timer is worth showing; the way to start one is the header's timer icon.
                 if (form.id == 0L && form.prefilledFrom == null) StartTimerCard(onClick = { nav.timer() })
-
                 Label(stringResource(R.string.home_activity))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideUp("log-types")) {
                     items(types, key = { it.id }) { t ->
@@ -317,16 +327,33 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                         },
                         style = MaterialTheme.typography.headlineMedium,
                     )
-                    Text(stringResource(R.string.log_hours), style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                    Slider(
-                        form.hours.toFloat(), { v -> vm.edit { it.copy(hours = v.toInt()) } }, valueRange = 0f..12f, steps = 11,
-                        colors = sliderColors(),
-                    )
-                    Text(stringResource(R.string.log_minutes), style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                    Slider(
-                        form.minutes.toFloat(), { v -> vm.edit { it.copy(minutes = (v.toInt() / 5) * 5) } }, valueRange = 0f..55f, steps = 10,
-                        colors = sliderColors(),
-                    )
+                    // Most sessions are a round number: one tap. The sliders are there for anything else.
+                    val total = form.hours * 60 + form.minutes
+                    var custom by rememberSaveable { mutableStateOf(total !in DurationPresets) }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        DurationPresets.forEach { m ->
+                            val on = !custom && total == m
+                            FilterChip(
+                                on, { custom = false; vm.edit { it.copy(hours = m / 60, minutes = m % 60) } },
+                                { Text(if (m < 60) "$m" else "${m / 60}h" + if (m % 60 > 0) "${m % 60}" else "") },
+                                Modifier.pop(on, on),
+                            )
+                        }
+                        FilterChip(custom, { custom = !custom }, { Icon(Icons.Rounded.Tune, stringResource(R.string.log_duration), Modifier.size(18.dp)) })
+                    }
+                    if (custom) Column(Modifier.slideUp("log-custom-duration")) {
+                        Text(stringResource(R.string.log_hours), style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                        Slider(
+                            form.hours.toFloat(), { v -> vm.edit { it.copy(hours = v.toInt()) } }, valueRange = 0f..12f, steps = 11,
+                            colors = sliderColors(),
+                        )
+                        Text(stringResource(R.string.log_minutes), style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                        Slider(
+                            form.minutes.toFloat(), { v -> vm.edit { it.copy(minutes = (v.toInt() / 5) * 5) } }, valueRange = 0f..55f, steps = 10,
+                            colors = sliderColors(),
+                        )
+                    }
                 }
 
                 if (type?.tracksDistance != false) {
@@ -337,65 +364,82 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                OutlinedTextField(
-                    form.place, { v -> vm.edit { it.copy(place = v) } }, label = { Text(stringResource(R.string.log_place_hint)) },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
-                )
+                // Only shows for types with a vehicle (rides), where picking one matters.
                 com.dailyactive.ui.garage.SessionGaragePicker(form.id, form.typeId, form.existing)
-
-                DACard(Modifier.fillMaxWidth().scaleUp("log-feel")) {
-                    Label(stringResource(R.string.log_effort, form.effort?.let { " · $it/10" } ?: ""))
-                    Slider(
-                        (form.effort ?: 5).toFloat(), { v -> vm.edit { it.copy(effort = v.toInt()) } }, valueRange = 1f..10f, steps = 8,
-                        colors = sliderColors(DA.sunrise),
+                // Place, effort, mood, notes, tags and photos are optional: folded until wanted,
+                // and open already when editing a session that has any of them.
+                var details by rememberSaveable(form.id) {
+                    mutableStateOf(
+                        form.place.isNotBlank() || form.notes.isNotBlank() || form.effort != null || form.mood != null ||
+                            form.tags.isNotEmpty() || form.photos.isNotEmpty(),
                     )
-                    Label(stringResource(R.string.log_mood_after))
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        MoodFaces.forEachIndexed { i, face ->
-                            val value = i + 1
-                            val selected = form.mood == value
-                            Box(
-                                Modifier.size(48.dp).clip(CircleShape)
-                                    .background(if (selected) DA.volt.copy(alpha = 0.2f) else Color.Transparent)
-                                    .clickable { vm.edit { it.copy(mood = if (selected) null else value) } }
-                                    .pop(selected, selected),
-                                contentAlignment = Alignment.Center,
-                            ) { Text(face, style = MaterialTheme.typography.headlineSmall) }
-                        }
-                    }
                 }
+                if (!details) {
+                    TextButton({ details = true }, Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.Add, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.log_add_details))
+                    }
+                } else Column(Modifier.slideUp("log-details"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    OutlinedTextField(
+                        form.place, { v -> vm.edit { it.copy(place = v) } }, label = { Text(stringResource(R.string.log_place_hint)) },
+                        singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    )
 
-                OutlinedTextField(
-                    form.notes, { v -> vm.edit { it.copy(notes = v) } }, label = { Text(stringResource(R.string.log_notes)) },
-                    minLines = 3, modifier = Modifier.fillMaxWidth(),
-                )
-
-                Label(stringResource(R.string.log_tags))
-                TagInput(form.tags, knownTags, onChange = { tags -> vm.edit { it.copy(tags = tags) } })
-
-                Label(stringResource(R.string.log_photos))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(form.photos, key = { it }) { path ->
-                        Box(Modifier.size(96.dp).scaleUp(path)) {
-                            AsyncImage(
-                                File(path), stringResource(R.string.log_photo), contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize().photoOrigin(viewer, path).clip(RoundedCornerShape(16.dp))
-                                    .clickable { viewer.show(form.photos, form.photos.indexOf(path)) },
-                            )
-                            Box(
-                                Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color(0xAA000000))
-                                    .clickable { vm.edit { it.copy(photos = it.photos - path) } },
-                                contentAlignment = Alignment.Center,
-                            ) { Icon(Icons.Rounded.Close, stringResource(R.string.log_remove_photo), Modifier.size(16.dp)) }
+                    DACard(Modifier.fillMaxWidth().scaleUp("log-feel")) {
+                        Label(stringResource(R.string.log_effort, form.effort?.let { " · $it/10" } ?: ""))
+                        Slider(
+                            (form.effort ?: 5).toFloat(), { v -> vm.edit { it.copy(effort = v.toInt()) } }, valueRange = 1f..10f, steps = 8,
+                            colors = sliderColors(DA.sunrise),
+                        )
+                        Label(stringResource(R.string.log_mood_after))
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                            MoodFaces.forEachIndexed { i, face ->
+                                val value = i + 1
+                                val selected = form.mood == value
+                                Box(
+                                    Modifier.size(48.dp).clip(CircleShape)
+                                        .background(if (selected) DA.volt.copy(alpha = 0.2f) else Color.Transparent)
+                                        .clickable { vm.edit { it.copy(mood = if (selected) null else value) } }
+                                        .pop(selected, selected),
+                                    contentAlignment = Alignment.Center,
+                                ) { Text(face, style = MaterialTheme.typography.headlineSmall) }
+                            }
                         }
                     }
-                    item {
-                        Box(
-                            Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(DA.surface)
-                                .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                            contentAlignment = Alignment.Center,
-                        ) { Icon(Icons.Rounded.AddPhotoAlternate, stringResource(R.string.log_add_photos), tint = DA.volt) }
+
+                    OutlinedTextField(
+                        form.notes, { v -> vm.edit { it.copy(notes = v) } }, label = { Text(stringResource(R.string.log_notes)) },
+                        minLines = 3, modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    Label(stringResource(R.string.log_tags))
+                    TagInput(form.tags, knownTags, onChange = { tags -> vm.edit { it.copy(tags = tags) } })
+
+                    Label(stringResource(R.string.log_photos))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(form.photos, key = { it }) { path ->
+                            Box(Modifier.size(96.dp).scaleUp(path)) {
+                                AsyncImage(
+                                    File(path), stringResource(R.string.log_photo), contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize().photoOrigin(viewer, path).clip(RoundedCornerShape(16.dp))
+                                        .clickable { viewer.show(form.photos, form.photos.indexOf(path)) },
+                                )
+                                Box(
+                                    Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape).background(Color(0xAA000000))
+                                        .clickable { vm.edit { it.copy(photos = it.photos - path) } },
+                                    contentAlignment = Alignment.Center,
+                                ) { Icon(Icons.Rounded.Close, stringResource(R.string.log_remove_photo), Modifier.size(16.dp)) }
+                            }
+                        }
+                        item {
+                            Box(
+                                Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(DA.surface)
+                                    .clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(Icons.Rounded.AddPhotoAlternate, stringResource(R.string.log_add_photos), tint = DA.volt) }
+                        }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -464,11 +508,12 @@ private fun sliderColors(color: Color = DA.volt) = SliderDefaults.colors(
     activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent,
 )
 
-/** "Start timer": record the session live instead of typing it in. Shows the clock if one is running. */
+/** The running stopwatch, so a timed session can be picked up from here. Nothing when no timer runs. */
 @Composable
 private fun StartTimerCard(onClick: () -> Unit) {
     val watch = rememberStopwatch()
     val now = rememberNow(watch.running, smooth = false)
+    if (!watch.active) return
     DACard(Modifier.fillMaxWidth().scaleUp("log-timer"), onClick = onClick, padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(DA.volt.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {

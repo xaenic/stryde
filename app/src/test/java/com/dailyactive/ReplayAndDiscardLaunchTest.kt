@@ -197,7 +197,7 @@ class ReplayAndDiscardLaunchTest {
             }
             awaitText("Recording discarded")
             // Back where it started.
-            awaitText("Start tracking")
+            awaitText("Start activity")
         }
         assertNull(Tracking.live.value)
         assertNull(LiveSessionStore.loadTrack(context))

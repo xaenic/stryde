@@ -21,15 +21,19 @@ class HomeLayoutStore(context: Context) {
     private val store = context.applicationContext.homeLayoutStore
     private val orderKey = stringPreferencesKey("order")
     private val hiddenKey = stringPreferencesKey("hidden")
+    // Set once a layout is saved after the minimal redesign (1.2.1). Layouts saved before it, when
+    // Today showed every card, start over from the minimal default once.
+    private val minimalKey = androidx.datastore.preferences.core.booleanPreferencesKey("minimal_v1")
 
     val layout: Flow<HomeLayout> = store.data
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { HomeLayout.decode(it[orderKey], it[hiddenKey]) }
+        .map { HomeLayout.decode(it[orderKey], if (it[minimalKey] == true) it[hiddenKey] else null) }
 
     suspend fun save(layout: HomeLayout) {
         store.edit {
             it[orderKey] = layout.encodeOrder()
             it[hiddenKey] = layout.encodeHidden()
+            it[minimalKey] = true
         }
     }
 

@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailyactive.data.ActivityType
 import com.dailyactive.data.SessionWithPhotos
@@ -130,17 +132,12 @@ fun HomeScreen(nav: Nav) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item("greeting") {
-            Row(verticalAlignment = Alignment.Top) {
-                Greeting(state, Modifier.weight(1f).slideUp("greeting").collapsingTitle(listState))
-                IconButton({ haptics.press(); customizing = true }, Modifier.slideUp("greeting-tune")) {
-                    Icon(Icons.Rounded.Tune, stringResource(R.string.home_layout_customize), tint = DA.text2)
-                }
-            }
+            Greeting(state, Modifier.fillMaxWidth().slideUp("greeting").collapsingTitle(listState))
         }
         if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
         // The one hero card: streak and this week.
         item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
-        item("start-tracking") { StartTrackingButton(nav) }
+        item("start-tracking") { StartActivityButton(nav) }
 
         HomeGroup.entries.forEach { group ->
             val cards = homeLayout.layout.visible(group).filter(::available)
@@ -176,7 +173,7 @@ fun HomeScreen(nav: Nav) {
 
         item("recent-h") { SectionHeader(stringResource(R.string.home_recent), modifier = Modifier.padding(top = 12.dp).slideUp("recent-h")) }
         if (state.sessions.isNotEmpty()) {
-            items(state.sessions.take(5), key = { it.session.id }) {
+            items(state.sessions.take(3), key = { it.session.id }) {
                 SessionRow(it, state.typesById[it.session.typeId], state.settings.useMiles, Modifier.scaleUp(it.session.id)) {
                     nav.sessionDetail(it.session.id)
                 }
@@ -237,8 +234,6 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
                 Text(stringResource(R.string.home_day_streak), style = MaterialTheme.typography.labelLarge, color = DA.text2)
                 Spacer(Modifier.height(4.dp))
                 Text(pluralStringResource(R.plurals.home_best_days, state.bestStreak, state.bestStreak), style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                Spacer(Modifier.height(6.dp))
-                FreezeBank(state.freezes.banked)
             }
             ProgressRing(state.week.dayFraction, size = 112.dp, stroke = 11.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -249,13 +244,6 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
         }
         Spacer(Modifier.height(16.dp))
         WeekDots(state)
-        Spacer(Modifier.height(16.dp))
-        Row {
-            Text(stringResource(R.string.home_this_week), style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.home_min, state.week.minutes, state.week.goalMinutes), style = MaterialTheme.typography.labelMedium.tabular())
-        }
-        Spacer(Modifier.height(8.dp))
-        ProgressBar(state.week.minuteFraction, color = DA.sky)
     }
 }
 
@@ -363,5 +351,24 @@ fun SessionRow(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, mod
             }
             com.dailyactive.ui.map.RouteThumbnail(s.id, s.startAt, Modifier.padding(start = 12.dp))
         }
+    }
+}
+
+/** Today's one big action: start recording, or go back to the recording in progress. */
+@Composable
+private fun StartActivityButton(nav: Nav) {
+    val live by com.dailyactive.platform.tracking.Tracking.live.collectAsStateWithLifecycle()
+    val haptics = rememberHaptics()
+    Button(
+        { haptics.press(); nav.track(null) },
+        colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
+        modifier = Modifier.fillMaxWidth().height(60.dp).scaleUp("start-tracking"),
+    ) {
+        Icon(if (live != null) Icons.Rounded.MyLocation else Icons.Rounded.PlayArrow, null)
+        Spacer(Modifier.width(10.dp))
+        Text(
+            if (live != null) stringResource(R.string.track_view_tracking) else stringResource(R.string.home_start_activity),
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
