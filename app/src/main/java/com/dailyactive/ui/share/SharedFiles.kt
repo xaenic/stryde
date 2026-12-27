@@ -38,12 +38,22 @@ internal fun shareFile(context: Context, file: File, mime: String, title: String
     })
 }
 
-suspend fun shareSessionsCsv(context: Context) {
+/** Shares [only] (a filtered list) or, when null, every session as an Excel-safe CSV. */
+suspend fun shareSessionsCsv(context: Context, only: List<com.dailyactive.data.Session>? = null) {
     val graph = (context.applicationContext as DailyActiveApp).graph
     val file = withContext(Dispatchers.IO) {
-        val sessions = graph.sessions.all.first().map { it.session }
+        val sessions = only ?: graph.sessions.all.first().map { it.session }
         val types = graph.types.all.first().associateBy { it.id }
-        sharedFile(context, "stryde-sessions.csv").apply { writeText(sessionsCsv(sessions, types)) }
+        val miles = graph.settings.settings.first().useMiles
+        val headers = com.dailyactive.domain.CsvHeaders(
+            date = appString(R.string.gpx_csv_date), type = appString(R.string.gpx_csv_type),
+            duration = appString(R.string.gpx_csv_duration), distance = appString(R.string.gpx_csv_distance),
+            elevation = appString(R.string.gpx_csv_elevation), calories = appString(R.string.gpx_csv_calories),
+            effort = appString(R.string.gpx_csv_effort), mood = appString(R.string.gpx_csv_mood),
+            tags = appString(R.string.gpx_csv_tags), notes = appString(R.string.gpx_csv_notes),
+            place = appString(R.string.gpx_csv_place), source = appString(R.string.gpx_csv_source),
+        )
+        sharedFile(context, "stryde-sessions.csv").apply { writeText(sessionsCsv(sessions, types, miles, headers), Charsets.UTF_8) }
     }
     withContext(Dispatchers.Main) { shareFile(context, file, "text/csv", appString(R.string.share_share_sessions)) }
 }

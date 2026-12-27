@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.dailyactive.data.Session
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -310,6 +311,100 @@ class AppLaunchTest {
                 advance(32)
                 visibleTexts().any { "Save activity" in it }
             }
+        } } finally {
+            runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
+        }
+    }
+
+    /** History's export/import menu: CSV export shares, a picked GPX becomes a session, and its route exports as GPX. */
+    @Test fun historyExportsCsvAndImportsGpx() {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        val gpx = java.io.File(ApplicationProvider.getApplicationContext<DailyActiveApp>().cacheDir, "ridge.gpx").apply {
+            writeText(
+                """<?xml version="1.0"?><gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Imported ridge</name><trkseg>""" +
+                    (0 until 50).joinToString("") { "<trkpt lat=\"${14 + it * 0.0002}\" lon=\"121\"><ele>${100 + it}</ele><time>2026-06-0${1}T06:${"%02d".format(it)}:00Z</time></trkpt>" } +
+                    "</trkseg></trk></gpx>",
+            )
+        }
+        // Skip the real update check: its prompt, answered from the network, would cover the menu.
+        ApplicationProvider.getApplicationContext<DailyActiveApp>().getSharedPreferences("updates", 0)
+            .edit().putLong("checked_at", System.currentTimeMillis()).commit()
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, animationSpeed = 0f) }
+            graph.sessions.save(
+                Session(typeId = "jogging", startAt = System.currentTimeMillis(), epochDay = 0, durationSec = 600, place = "Manual loop"),
+                emptyList(),
+            )
+        }
+        compose.mainClock.autoAdvance = false
+        try { ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            fun awaitText(label: String, substring: Boolean = false) = compose.waitUntil(10_000) {
+                advance(32)
+                Thread.sleep(5)
+                compose.onAllNodesWithText(label, substring = substring).fetchSemanticsNodes().isNotEmpty()
+            }
+            fun click(label: String, substring: Boolean = false) {
+                awaitText(label, substring)
+                compose.onAllNodesWithText(label, substring = substring)[0].performSemanticsAction(SemanticsActions.OnClick)
+                advance(1_500)
+            }
+            fun exportGpx() {
+                runCatching { compose.waitUntil(10_000) {
+                    advance(32)
+                    compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Export GPX")).fetchSemanticsNodes().isNotEmpty()
+                } }.onFailure { throw AssertionError("no session screen: ${visibleTexts().take(40)}", it) }
+                compose.onNodeWithContentDescription("Export GPX").performSemanticsAction(SemanticsActions.OnClick)
+            }
+            fun openMenu() {
+                compose.onNodeWithContentDescription("Export and import").performSemanticsAction(SemanticsActions.OnClick)
+                advance(800)
+            }
+            // The written file is the check: Robolectric's FileProvider can't map Windows temp paths, so the share sheet may not open here.
+            val exports = java.io.File(ApplicationProvider.getApplicationContext<DailyActiveApp>().cacheDir, "shared-exports")
+            fun awaitExport(extension: String, contains: String) = compose.waitUntil(10_000) {
+                advance(32)
+                Thread.sleep(5)
+                exports.walkTopDown().any { it.extension == extension && contains in it.readText() }
+            }
+
+            advance(3_000)
+            dismissCelebrations()
+            click("History")
+            openMenu()
+            awaitText("Import GPX")
+            click("Export CSV · all sessions")
+            awaitExport("csv", "Manual loop")
+            openMenu()
+            click("Import GPX")
+            var picker: android.content.Intent? = null
+            scenario.onActivity { picker = org.robolectric.Shadows.shadowOf(it).peekNextStartedActivityForResult()?.intent }
+            assertTrue("file picker not opened", picker?.action == android.content.Intent.ACTION_OPEN_DOCUMENT)
+            scenario.onActivity {
+                org.robolectric.Shadows.shadowOf(it).receiveResult(
+                    picker!!, android.app.Activity.RESULT_OK, android.content.Intent().setData(android.net.Uri.fromFile(gpx)),
+                )
+            }
+            awaitText("Past session")
+            awaitText("50 points", substring = true)
+            click("Import")
+            awaitText("Imported ridge")
+            compose.waitUntil(10_000) {
+                advance(32)
+                Thread.sleep(5)
+                runBlocking { graph.sessions.all.first().any { it.session.source == "gpx" } }
+            }
+            val imported = runBlocking { graph.sessions.all.first().first { it.session.source == "gpx" }.session }
+            assertTrue(imported.durationSec == 49 * 60 && (imported.distanceM ?: 0.0) > 1_000)
+            assertTrue(runBlocking { graph.db.tracks().observe(imported.id).first().size } == 50)
+
+            // The import opens the new session.
+            exportGpx()
+            awaitExport("gpx", "<trkpt lat=\"14.0098000\" lon=\"121.0000000\"><ele>149.0</ele><time>2026-06-01T06:49:00Z</time>")
+            clickBack()
+            click("Manual loop", substring = true)
+            exportGpx()
+            awaitText("This session has no GPS route", substring = true)
         } } finally {
             runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
         }

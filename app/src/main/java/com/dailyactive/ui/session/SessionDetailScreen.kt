@@ -232,6 +232,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                 colors = IconButtonDefaults.iconButtonColors(containerColor = DA.bg.copy(alpha = 0.45f)),
             ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
             Spacer(Modifier.weight(1f))
+            if (item != null) com.dailyactive.ui.gpx.ExportGpxButton(item.session.id)
             if (item != null) ShareSessionButton(item.session.id)
             if (item != null) IconButton(
                 { nav.editSession(item.session.id) },
