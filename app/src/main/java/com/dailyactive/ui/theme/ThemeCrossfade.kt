@@ -25,7 +25,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -34,8 +34,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Applies [target] to [ThemeState]. When the palette changes after the first frame, the old screen
- * is captured and faded out over the new one: a true crossfade that costs one image per frame,
- * instead of recomposing every `DA` reader on every frame of the transition.
+ * is captured and wiped away top to bottom over the new one (no fade, like every other transition):
+ * it costs one image per frame instead of recomposing every `DA` reader on every frame.
  */
 @Composable
 internal fun ThemeCrossfade(target: Palette?, speed: Float, content: @Composable () -> Unit) {
@@ -54,7 +54,7 @@ internal fun ThemeCrossfade(target: Palette?, speed: Float, content: @Composable
         if (old != null) {
             snapshot = old
             fade.snapTo(1f)
-            fade.animateTo(0f, tween(speed.ms(420).coerceAtLeast(1), easing = MoveEasing))
+            fade.animateTo(0f, tween(speed.ms(520).coerceAtLeast(1), easing = MoveEasing))
             snapshot = null
         }
     }
@@ -70,7 +70,10 @@ internal fun ThemeCrossfade(target: Palette?, speed: Float, content: @Composable
         snapshot?.let {
             Image(
                 it, contentDescription = null, contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = fade.value },
+                // The old theme stays fully opaque below a line that sweeps down the screen.
+                modifier = Modifier.fillMaxSize().drawWithContent {
+                    clipRect(top = size.height * (1f - fade.value)) { this@drawWithContent.drawContent() }
+                },
             )
         }
     }

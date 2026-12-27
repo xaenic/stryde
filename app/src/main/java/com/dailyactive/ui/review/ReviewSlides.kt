@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -109,10 +110,13 @@ fun SlideFrame(slide: ReviewSlide, time: SlideTime, year: Int) {
     }
 }
 
-/** Fades in and rises into place over a slide beat. graphicsLayer only. */
-private fun Modifier.rise(p: Float, distance: Float = 28f) = graphicsLayer {
-    alpha = p
-    translationY = (1f - p) * distance * density
+/**
+ * Rises into place from behind its own bottom edge over a slide beat: a mask, not a fade, so nothing
+ * is ever half-transparent. [distance] is kept for callers; the travel is the element's own height.
+ */
+@Suppress("UNUSED_PARAMETER")
+private fun Modifier.rise(p: Float, distance: Float = 28f) = clipToBounds().graphicsLayer {
+    translationY = (1f - p.coerceIn(0f, 1f)) * size.height
 }
 
 private fun Int.grouped(): String = String.format(Locale.getDefault(), "%,d", this)
@@ -209,7 +213,7 @@ private fun introSlide(r: YearReview, name: String) = ReviewSlide("intro", DA.vo
                     digit.toString(),
                     style = MaterialTheme.typography.displayLarge.copy(fontSize = 88.sp, lineHeight = 90.sp),
                     color = if (i >= 2) DA.volt else DA.text,
-                    modifier = Modifier.graphicsLayer { alpha = p.coerceIn(0f, 1f); translationY = (1f - p) * 60f * density },
+                    modifier = Modifier.clipToBounds().graphicsLayer { translationY = (1f - p.coerceIn(0f, 1f)) * size.height },
                 )
             }
         }
@@ -247,7 +251,7 @@ private fun topActivitySlide(r: YearReview, type: ActivityType?) = ReviewSlide("
         val pop = t.at(150, 800, overshoot(1.8f))
         Icon(
             iconFor(type?.icon ?: "bolt"), null, tint = tint,
-            modifier = Modifier.size(120.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = pop.coerceIn(0f, 1f) },
+            modifier = Modifier.size(120.dp).graphicsLayer { scaleX = pop.coerceAtLeast(0f); scaleY = pop.coerceAtLeast(0f) },
         )
     }
     Headline(type?.name ?: top.typeId, t, 500)
@@ -394,7 +398,7 @@ private fun badgesSlide(r: YearReview) = ReviewSlide("badges", lerp(DA.volt, DA.
                 val i = row * 3 + col
                 val pop = t.at(500 + i * 160, 700, overshoot(1.8f))
                 Column(
-                    Modifier.width(96.dp).graphicsLayer { scaleX = pop; scaleY = pop; alpha = pop.coerceIn(0f, 1f) },
+                    Modifier.width(96.dp).graphicsLayer { scaleX = pop.coerceAtLeast(0f); scaleY = pop.coerceAtLeast(0f) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val shine = if (t.motion) ((t.ambient * 0.35f + i * 0.17f) % 1.6f) else -1f
@@ -445,9 +449,9 @@ private fun photosSlide(r: YearReview) = ReviewSlide("photos", DA.sky) { t ->
                     .padding(start = maxWidth * fx, top = (maxHeight - card * 1.15f) * (fy / 0.70f).coerceIn(0f, 1f))
                     .width(card)
                     .graphicsLayer {
-                        alpha = p
+                        // Flies up from below the slide; no fade.
                         rotationZ = tilt * p + (1f - p) * tilt * 3f
-                        translationY = (1f - p) * 140f * density
+                        translationY = (1f - p) * 900f * density
                         val s = 0.8f + 0.2f * p
                         scaleX = s
                         scaleY = s
@@ -480,8 +484,7 @@ private fun personaSlide(r: YearReview) = ReviewSlide("persona", DA.volt) { t ->
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(minFontSize = 28.sp, maxFontSize = 80.sp),
                     modifier = Modifier.fillMaxWidth().graphicsLayer {
-                        alpha = p.coerceIn(0f, 1f)
-                        val s = 0.6f + 0.4f * p
+                        val s = p.coerceAtLeast(0f)
                         scaleX = s
                         scaleY = s
                         translationY = (1f - p) * 40f * density
@@ -529,11 +532,10 @@ private fun summarySlide(r: YearReview, types: Map<String, ActivityType>, miles:
                 val p = t.at(250 + i * 110, 550)
                 DACard(
                     Modifier.weight(1f).graphicsLayer {
-                        alpha = p
                         val s = 0.92f + 0.08f * p
                         scaleX = s
                         scaleY = s
-                        translationY = (1f - p) * 16f * density
+                        translationY = (1f - p) * 700f * density
                     },
                     padding = 14.dp,
                 ) {

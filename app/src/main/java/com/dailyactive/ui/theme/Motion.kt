@@ -6,6 +6,12 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
@@ -34,6 +40,8 @@ import kotlin.math.cos
  * Stryde's motion, in one place (same rules as miru-android).
  *
  *  - Only graphicsLayer properties animate (alpha, scale, translation): no layout work per frame.
+ *  - Nothing fades in or out: screens, sheets and cards move into place. Alpha only animates when
+ *    it is the content itself (a pulsing dot, a blinking cursor).
  *  - Things decelerate into place: 220–420 ms, short distances, no overshoot on entrances.
  *  - Things that appear together are staggered a little; things scrolled back into view don't replay.
  *  - Everything follows Settings → Animations (LocalSpeed multiplies durations; 0 = off) and the
@@ -110,39 +118,37 @@ private fun entrance(id: Any, duration: Int, step: Int): Animatable<Float, Anima
     return progress
 }
 
-/** Cards, tiles, chips and rows: fade in, rise 12 dp and settle from 94% size; staggered. */
+// Entrances never fade: a half-transparent card reads as disabled or loading. They start fully
+// opaque, a short way off their resting place, and only move.
+
+/** Cards, tiles, chips and rows: rise 10 dp and settle from 96% size; staggered. */
 @Composable
 fun Modifier.scaleUp(id: Any = Unit): Modifier {
     val progress = entrance(id, duration = 340, step = 35) ?: return this
     return graphicsLayer {
         val t = progress.value
-        alpha = t
-        val s = 0.94f + 0.06f * t
+        val s = 0.96f + 0.04f * t
         scaleX = s
         scaleY = s
-        translationY = (1f - t) * 12.dp.toPx()
+        translationY = (1f - t) * 10.dp.toPx()
     }
 }
 
-/** Sections and headers: fade in and rise 20 dp. */
+/** Sections and headers: rise 14 dp. */
 @Composable
 fun Modifier.slideUp(id: Any = Unit): Modifier {
     val progress = entrance(id, duration = 420, step = 60) ?: return this
     return graphicsLayer {
-        val t = progress.value
-        alpha = t
-        translationY = (1f - t) * 20.dp.toPx()
+        translationY = (1f - progress.value) * 14.dp.toPx()
     }
 }
 
-/** Horizontal rows: fade in and drift 24 dp from the right. */
+/** Horizontal rows: drift 20 dp from the right. */
 @Composable
 fun Modifier.slideIn(id: Any = Unit): Modifier {
     val progress = entrance(id, duration = 420, step = 60) ?: return this
     return graphicsLayer {
-        val t = progress.value
-        alpha = t
-        translationX = (1f - t) * 24.dp.toPx()
+        translationX = (1f - progress.value) * 20.dp.toPx()
     }
 }
 
@@ -174,4 +180,37 @@ fun Modifier.pop(trigger: Any, active: Boolean = true): Modifier {
         scaleX = s
         scaleY = s
     }
+}
+
+/**
+ * Pressed state for anything tappable: shrinks to [pressed] while held and springs back on release,
+ * instead of a ripple that fades. Pair it with `clickable(interaction, indication = null)`.
+ */
+@Composable
+fun Modifier.pressScale(interaction: InteractionSource, pressed: Float = 0.96f): Modifier {
+    val speed = LocalSpeed.current
+    val isPressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        if (isPressed && speed > 0f) pressed else 1f,
+        if (isPressed) tween(speed.ms(90).coerceAtLeast(1), easing = MoveEasing)
+        else spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+        label = "press",
+    )
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+/** A tap target that scales while pressed, with no ripple. */
+@Composable
+fun Modifier.pressClickable(
+    onClickLabel: String? = null,
+    enabled: Boolean = true,
+    pressed: Float = 0.96f,
+    onClick: () -> Unit,
+): Modifier {
+    val interaction = remember { MutableInteractionSource() }
+    return pressScale(interaction, pressed)
+        .clickable(interaction, indication = null, enabled = enabled, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
 }

@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
@@ -129,7 +130,7 @@ private fun CelebrationFull(m: Moment, more: Int, seed: Int, speed: Float, onDon
     var leaving by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        launch { scrim.animateTo(1f, tween(speed.ms(260), easing = MoveEasing)) }
+        launch { scrim.animateTo(1f, tween(speed.ms(380), easing = EnterEasing)) }
         launch { medal.animateTo(1f, tween(speed.ms(720), delayMillis = speed.ms(80), easing = overshoot(2.2f))) }
         launch { text.animateTo(1f, tween(speed.ms(480), delayMillis = speed.ms(320), easing = EnterEasing)) }
         shine.animateTo(1f, tween(speed.ms(950), delayMillis = speed.ms(650), easing = MoveEasing))
@@ -139,22 +140,24 @@ private fun CelebrationFull(m: Moment, more: Int, seed: Int, speed: Float, onDon
         if (leaving) return
         leaving = true
         scope.launch {
-            val a = async { scrim.animateTo(0f, tween(speed.ms(200), easing = MoveEasing)) }
+            val a = async { scrim.animateTo(0f, tween(speed.ms(280), easing = MoveEasing)) }
             text.animateTo(0f, tween(speed.ms(160)))
             a.await()
             onDone()
         }
     }
 
+    // The whole moment rises from the bottom as one panel and drops back down when dismissed.
     Box(
         Modifier.fillMaxSize()
+            .graphicsLayer { translationY = (1f - scrim.value) * size.height }
             .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = stringResource(R.string.action_continue)) { leave() },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = scrim.value }.background(DA.bg.copy(alpha = 0.86f)))
-        Confetti(Modifier.fillMaxSize().graphicsLayer { alpha = scrim.value }, seed = seed, speed = speed)
+        Box(Modifier.fillMaxSize().background(DA.bg.copy(alpha = 0.92f)))
+        Confetti(Modifier.fillMaxSize(), seed = seed, speed = speed)
         Column(
-            Modifier.padding(horizontal = 32.dp).graphicsLayer { alpha = scrim.value },
+            Modifier.padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Medallion(
@@ -167,10 +170,10 @@ private fun CelebrationFull(m: Moment, more: Int, seed: Int, speed: Float, onDon
                 },
             ) { m.centerText?.let { CenterNumber(it, m.style) } }
             Spacer(Modifier.height(28.dp))
+            // Text rises from behind its own edge (a mask, not a fade).
             Column(
-                Modifier.graphicsLayer {
-                    alpha = text.value
-                    translationY = (1f - text.value) * 18.dp.toPx()
+                Modifier.clipToBounds().graphicsLayer {
+                    translationY = (1f - text.value) * size.height
                 },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) { MomentText(m) }
@@ -179,7 +182,7 @@ private fun CelebrationFull(m: Moment, more: Int, seed: Int, speed: Float, onDon
             if (more > 0) stringResource(R.string.celebrate_tap_more, more) else stringResource(R.string.celebrate_tap_to_continue),
             style = MaterialTheme.typography.labelLarge, color = DA.text2,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 40.dp)
-                .graphicsLayer { alpha = text.value },
+                .clipToBounds().graphicsLayer { translationY = (1f - text.value) * size.height },
         )
     }
 }

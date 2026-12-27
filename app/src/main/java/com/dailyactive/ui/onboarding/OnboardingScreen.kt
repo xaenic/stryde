@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -14,8 +15,6 @@ import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -169,13 +168,20 @@ fun OnboardingScreen(
             // Swallow taps so nothing underneath reacts while onboarding is up.
             .pointerInput(Unit) { detectTapGestures { } },
     ) {
-        OnboardingBackdrop(pager, Modifier.fillMaxSize().graphicsLayer { alpha = seg(welcome.value, 0f, 0.35f) })
+        // The landscape rises into place instead of fading in.
+        OnboardingBackdrop(pager, Modifier.fillMaxSize().graphicsLayer {
+            translationY = (1f - seg(welcome.value, 0f, 0.45f, EnterEasing)) * size.height * 0.6f
+        })
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
                 if (!last) TextButton(
                     { haptics.tick(); go(PAGES - 1) },
-                    modifier = Modifier.graphicsLayer { alpha = seg(welcome.value, 0.7f, 0.3f) },
+                    modifier = Modifier.graphicsLayer {
+                        val t = seg(welcome.value, 0.7f, 0.3f, EnterEasing)
+                        scaleX = t
+                        scaleY = t
+                    },
                 ) { Text(stringResource(R.string.action_skip), color = DA.text2) }
             }
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1) { page ->
@@ -193,9 +199,9 @@ fun OnboardingScreen(
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)
                     .graphicsLayer {
+                        // Rises from below the screen edge.
                         val t = seg(welcome.value, 0.65f, 0.35f, EnterEasing)
-                        alpha = t
-                        translationY = (1f - t) * 24.dp.toPx()
+                        translationY = (1f - t) * (size.height + 24.dp.toPx())
                     },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -205,7 +211,11 @@ fun OnboardingScreen(
                     TextButton(
                         { haptics.tick(); go(pager.currentPage - 1) },
                         enabled = pager.currentPage > 0,
-                        modifier = Modifier.graphicsLayer { alpha = pager.position().coerceIn(0f, 1f) },
+                        modifier = Modifier.graphicsLayer {
+                            val t = pager.position().coerceIn(0f, 1f)
+                            scaleX = t
+                            scaleY = t
+                        },
                     ) { Text(stringResource(R.string.action_back), color = DA.text2) }
                     Spacer(Modifier.weight(1f))
                     Button(
@@ -227,7 +237,8 @@ fun OnboardingScreen(
                             PAGES - 1 -> stringResource(R.string.onb_start_moving)
                             else -> stringResource(R.string.action_next)
                         }
-                        AnimatedContent(label, transitionSpec = { labelSwap(speed) }, label = "next") {
+                        // Clipped, so the old label rolls out of the button instead of fading.
+                        AnimatedContent(label, Modifier.clipToBounds(), transitionSpec = { labelSwap(speed) }, label = "next") {
                             Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 12.dp))
                         }
                     }
@@ -239,15 +250,17 @@ fun OnboardingScreen(
 
 private fun labelSwap(speed: Float): ContentTransform =
     if (speed == 0f) EnterTransition.None togetherWith ExitTransition.None
-    else (fadeIn(tween(speed.ms(220))) + slideInVertically(tween(speed.ms(260), easing = EnterEasing)) { it / 2 }) togetherWith
-        (fadeOut(tween(speed.ms(140))) + slideOutVertically(tween(speed.ms(200), easing = MoveEasing)) { -it / 2 })
+    else slideInVertically(tween(speed.ms(260), easing = EnterEasing)) { it } togetherWith
+        slideOutVertically(tween(speed.ms(220), easing = MoveEasing)) { -it }
 
-/** Pages fade and lag behind the swipe a little, so content and landscape move at different speeds. */
+/**
+ * Page content runs a little ahead of the swipe (and shrinks slightly), so content and landscape move
+ * at different speeds. It moves away from its neighbour, never over it, so nothing needs to fade.
+ */
 private fun GraphicsLayerScope.pageMotion(pager: PagerState, page: Int) {
     val offset = pager.position() - page
     val d = abs(offset).coerceIn(0f, 1f)
-    alpha = 1f - d * 0.85f
-    translationX = offset * size.width * 0.35f
+    translationX = -offset * size.width * 0.25f
     val s = 1f - d * 0.06f
     scaleX = s
     scaleY = s
@@ -280,10 +293,9 @@ private fun ColumnScope.WelcomePage(goalYear: Int, clock: () -> Float, fromSplas
                     translationX = (splashCenter.x - c.x) * (1f - move)
                     translationY = (splashCenter.y - c.y) * (1f - move)
                 } else {
-                    val s = 0.6f + 0.4f * overshoot(1.6f).transform(seg(t, 0f, 0.45f))
+                    val s = overshoot(1.6f).transform(seg(t, 0f, 0.45f))
                     scaleX = s
                     scaleY = s
-                    alpha = seg(t, 0f, 0.25f)
                 }
             },
     ) {
@@ -312,11 +324,10 @@ private fun ColumnScope.WelcomePage(goalYear: Int, clock: () -> Float, fromSplas
     Spacer(Modifier.weight(1f))
 }
 
-/** Fade in and rise 24 dp over a slice of the welcome clock. */
-private fun Modifier.rise(clock: () -> Float, start: Float) = graphicsLayer {
+/** Rises into view from behind its own bottom edge over a slice of the welcome clock (a mask, not a fade). */
+private fun Modifier.rise(clock: () -> Float, start: Float) = clipToBounds().graphicsLayer {
     val p = seg(clock(), start, 0.35f, EnterEasing)
-    alpha = p
-    translationY = (1f - p) * 24.dp.toPx()
+    translationY = (1f - p) * size.height
 }
 
 // ---- 2: name ----------------------------------------------------------------------------------------
@@ -400,7 +411,7 @@ private fun ActivityTile(type: ActivityType, on: Boolean, modifier: Modifier, on
             ActivityBadge(type, size = 48.dp)
             Spacer(Modifier.weight(1f))
             Box(
-                Modifier.size(24.dp).graphicsLayer { scaleX = check; scaleY = check; alpha = check.coerceIn(0f, 1f) }
+                Modifier.size(24.dp).graphicsLayer { scaleX = check; scaleY = check }
                     .clip(CircleShape).background(tint),
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.Check, null, tint = DA.bg, modifier = Modifier.size(16.dp)) }
@@ -453,9 +464,10 @@ private fun GoalStepper(label: String, value: Int, unit: String, step: GoalStep,
                     value,
                     transitionSpec = {
                         if (speed == 0f) EnterTransition.None togetherWith ExitTransition.None
-                        else (slideInVertically(tween(speed.ms(260), easing = EnterEasing)) { it * direction } + fadeIn(tween(speed.ms(200)))) togetherWith
-                            (slideOutVertically(tween(speed.ms(220), easing = MoveEasing)) { -it * direction } + fadeOut(tween(speed.ms(160))))
+                        else slideInVertically(tween(speed.ms(260), easing = EnterEasing)) { it * direction } togetherWith
+                            slideOutVertically(tween(speed.ms(220), easing = MoveEasing)) { -it * direction }
                     },
+                    modifier = Modifier.clipToBounds(),
                     label = "goal",
                 ) { Text("$it", style = MaterialTheme.typography.headlineMedium, color = accent) }
                 Spacer(Modifier.width(6.dp))
