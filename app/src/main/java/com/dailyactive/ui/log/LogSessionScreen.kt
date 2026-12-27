@@ -9,6 +9,7 @@ import com.dailyactive.ui.share.ShareSessionButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,6 +71,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
 import com.dailyactive.domain.stepDuration
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.rounded.Add
@@ -105,6 +107,7 @@ import com.dailyactive.ui.timer.rememberStopwatch
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.Eyebrow
 import com.dailyactive.ui.theme.pop
+import com.dailyactive.ui.theme.pressScale
 import com.dailyactive.ui.theme.scaleUp
 import com.dailyactive.ui.theme.slideUp
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -305,6 +308,7 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                         if (form.minutes > 0 || form.hours == 0) append(stringResource(R.string.settings_minutes_value, form.minutes))
                         if (form.existing?.source == "gps" && form.durationSec % 60 > 0) append(stringResource(R.string.log_seconds_suffix, form.durationSec % 60))
                     }.trim(),
+                    seconds = form.durationSec,
                     onStep = { up ->
                         haptics.tick()
                         vm.edit { val m = stepDuration(it.hours * 60 + it.minutes, up); it.copy(hours = m / 60, minutes = m % 60) }
@@ -396,11 +400,13 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
                 Spacer(Modifier.height(8.dp))
             }
 
+            val savePress = remember { MutableInteractionSource() }
             Button(
                 { haptics.confirm(); vm.save(miles, type) { nav.back() } },
                 enabled = form.valid,
+                interactionSource = savePress,
                 colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
-                modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp),
+                modifier = Modifier.fillMaxWidth().padding(20.dp).height(56.dp).pressScale(savePress, pressed = 0.975f),
             ) { Text(if (form.id == 0L) stringResource(R.string.log_save_activity) else stringResource(R.string.log_save_changes), style = MaterialTheme.typography.titleMedium) }
             if (freshRecording) com.dailyactive.ui.track.DiscardFinishedButton(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp)) { confirmDiscard = true }
         }

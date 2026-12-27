@@ -3,7 +3,9 @@ package com.dailyactive.ui.track
 import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -55,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -89,6 +92,7 @@ import com.dailyactive.ui.overviewViewModel
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.Eyebrow
 import com.dailyactive.ui.theme.LocalSpeed
+import com.dailyactive.ui.theme.MoveEasing
 import com.dailyactive.ui.theme.ms
 import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.scaleUp
@@ -392,10 +396,20 @@ internal fun HoldStopButton(modifier: Modifier, enabled: Boolean, label: String?
 @Composable
 private fun TypeOption(type: com.dailyactive.data.ActivityType, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val tint = type.tint
+    val duration = LocalSpeed.current.ms(190)
+    val fill = if (selected) tint.copy(alpha = 0.14f).compositeOver(DA.bg) else DA.surface
+    val stroke = if (selected) tint else DA.line
+    val background = if (duration == 0) fill else animateColorAsState(
+        fill, tween(duration, easing = MoveEasing), label = "Activity fill",
+    ).value
+    val border = if (duration == 0) stroke else animateColorAsState(
+        stroke, tween(duration, easing = MoveEasing), label = "Activity border",
+    ).value
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
     Column(
-        modifier.pop(selected).width(88.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
-            .background(if (selected) tint.copy(alpha = 0.14f) else DA.surface)
-            .border(if (selected) 2.dp else 1.dp, if (selected) tint else DA.line, androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+        modifier.pop(selected, active = selected).width(88.dp).clip(shape)
+            .background(background)
+            .border(if (selected) 2.dp else 1.dp, border, shape)
             .pressClickable(onClickLabel = type.name, onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -415,6 +429,11 @@ private fun TypeOption(type: com.dailyactive.data.ActivityType, selected: Boolea
 @Composable
 private fun StartOptions(summary: String, content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
+    val duration = LocalSpeed.current.ms(220)
+    val target = if (open) 180f else 0f
+    val angle = if (duration == 0) null else animateFloatAsState(
+        target, tween(duration, easing = MoveEasing), label = "Options chevron",
+    )
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -427,7 +446,7 @@ private fun StartOptions(summary: String, content: @Composable () -> Unit) {
             }
             Icon(
                 Icons.Rounded.ExpandMore, null, tint = DA.text2,
-                modifier = Modifier.graphicsLayer { rotationZ = if (open) 180f else 0f },
+                modifier = Modifier.graphicsLayer { rotationZ = angle?.value ?: target },
             )
         }
         if (open) Column(Modifier.slideUp("track-options"), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }

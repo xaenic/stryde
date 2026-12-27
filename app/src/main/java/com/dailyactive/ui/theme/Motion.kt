@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.dailyactive.domain.entranceDelay
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
@@ -91,29 +92,35 @@ private object Stagger {
     private var batchStart = 0L
     private var count = 0
 
-    fun next(step: Int, max: Int): Int {
+    fun nextIndex(): Int {
         val now = SystemClock.uptimeMillis()
         if (now - batchStart > 100) {
             batchStart = now
             count = 0
         }
-        return step * count++.coerceAtMost(max)
+        return count++
     }
 }
 
 /** 0→1 progress for an entrance, remembered per [id] so lazy items scrolled back don't replay. */
 @Composable
-private fun entrance(id: Any, duration: Int, step: Int): Animatable<Float, AnimationVector1D>? {
+private fun entrance(
+    id: Any,
+    duration: Int,
+    step: Int,
+    index: Int? = null,
+    easing: Easing = EnterEasing,
+): Animatable<Float, AnimationVector1D>? {
     val speed = LocalSpeed.current
     var seen by rememberSaveable(id.toString()) { mutableStateOf(false) }
     if (speed == 0f) return null
     val progress = remember(id) { Animatable(if (seen) 1f else 0f) }
     LaunchedEffect(progress) {
         if (progress.value >= 1f) return@LaunchedEffect
-        val wait = Stagger.next(step, max = 6)
+        val wait = entranceDelay(index ?: Stagger.nextIndex(), step)
         seen = true
-        if (wait > 0) delay((wait * speed).toLong())
-        progress.animateTo(1f, tween(speed.ms(duration), easing = EnterEasing))
+        if (wait > 0) delay(speed.ms(wait).toLong())
+        progress.animateTo(1f, tween(speed.ms(duration), easing = easing))
     }
     return progress
 }
@@ -123,14 +130,25 @@ private fun entrance(id: Any, duration: Int, step: Int): Animatable<Float, Anima
 
 /** Cards, tiles, chips and rows: rise 10 dp and settle from 96% size; staggered. */
 @Composable
-fun Modifier.scaleUp(id: Any = Unit): Modifier {
-    val progress = entrance(id, duration = 340, step = 35) ?: return this
+fun Modifier.scaleUp(id: Any = Unit, index: Int? = null): Modifier {
+    val progress = entrance(id, duration = 340, step = if (index == null) 35 else 25, index = index) ?: return this
     return graphicsLayer {
         val t = progress.value
         val s = 0.96f + 0.04f * t
         scaleX = s
         scaleY = s
         translationY = (1f - t) * 10.dp.toPx()
+    }
+}
+
+/** Tiny markers can overshoot a little without moving neighbouring labels. */
+@Composable
+fun Modifier.popIn(id: Any, index: Int): Modifier {
+    val progress = entrance(id, duration = 300, step = 35, index = index, easing = overshoot()) ?: return this
+    return graphicsLayer {
+        val scale = 0.72f + 0.28f * progress.value
+        scaleX = scale
+        scaleY = scale
     }
 }
 
@@ -160,7 +178,7 @@ fun pulse(trigger: Any, active: Boolean = true): State<Float> {
     val speed = LocalSpeed.current
     val amount = remember { Animatable(0f) }
     var previous by remember { mutableStateOf(trigger) }
-    LaunchedEffect(trigger) {
+    LaunchedEffect(trigger, speed) {
         val changed = previous != trigger
         previous = trigger
         if (changed && active && speed > 0f) {
@@ -189,9 +207,10 @@ fun Modifier.pop(trigger: Any, active: Boolean = true): Modifier {
 @Composable
 fun Modifier.pressScale(interaction: InteractionSource, pressed: Float = 0.96f): Modifier {
     val speed = LocalSpeed.current
+    if (speed == 0f) return this
     val isPressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (isPressed && speed > 0f) pressed else 1f,
+        if (isPressed) pressed else 1f,
         if (isPressed) tween(speed.ms(90).coerceAtLeast(1), easing = MoveEasing)
         else spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
         label = "press",

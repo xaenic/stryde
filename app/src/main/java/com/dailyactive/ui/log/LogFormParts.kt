@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -47,6 +47,7 @@ import com.dailyactive.ui.components.ActivityBadge
 import com.dailyactive.ui.components.tint
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.Eyebrow
+import com.dailyactive.ui.theme.RollingText
 import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.pressClickable
 import com.dailyactive.ui.theme.scaleUp
@@ -70,7 +71,11 @@ internal fun ActivityCard(type: ActivityType?, onClick: () -> Unit) {
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.home_activity).uppercase(), style = Eyebrow, color = tint)
-            Text(type?.name ?: stringResource(R.string.log_pick_activity), style = MaterialTheme.typography.titleLarge)
+            RollingText(
+                type?.name ?: stringResource(R.string.log_pick_activity),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
         Icon(Icons.Rounded.ExpandMore, stringResource(R.string.log_change_activity), tint = DA.text2)
     }
@@ -90,11 +95,11 @@ internal fun ActivityPickerSheet(types: List<ActivityType>, selected: String?, o
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.heightIn(max = 520.dp).padding(bottom = 20.dp),
             ) {
-                items(types, key = { it.id }) { t ->
+                itemsIndexed(types, key = { _, type -> type.id }) { index, t ->
                     val on = t.id == selected
                     val shape = RoundedCornerShape(20.dp)
                     Column(
-                        Modifier.scaleUp("pick-${t.id}").clip(shape)
+                        Modifier.scaleUp("pick-${t.id}", index).clip(shape)
                             .background(if (on) t.tint.copy(alpha = 0.16f) else DA.surface2)
                             .border(if (on) 2.dp else 0.dp, if (on) t.tint else DA.surface2, shape)
                             .pressClickable(onClickLabel = t.name) { onPick(t) }
@@ -119,18 +124,18 @@ internal fun ActivityPickerSheet(types: List<ActivityType>, selected: String?, o
  * anything the steps don't reach.
  */
 @Composable
-internal fun DurationStepper(label: String, onStep: (up: Boolean) -> Unit, onExact: () -> Unit) {
+internal fun DurationStepper(label: String, seconds: Int, onStep: (up: Boolean) -> Unit, onExact: () -> Unit) {
     Column(Modifier.fillMaxWidth().scaleUp("log-duration"), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.log_duration).uppercase(), style = Eyebrow)
         Spacer(Modifier.size(10.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             StepButton(Icons.Rounded.Remove, stringResource(R.string.log_less_time)) { onStep(false) }
-            Text(
-                label,
-                Modifier.weight(1f).pop(label).clip(RoundedCornerShape(16.dp))
+            RollingText(
+                label, value = seconds,
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
                     .pressClickable(onClickLabel = stringResource(R.string.log_exact_duration), onClick = onExact)
                     .padding(vertical = 6.dp),
-                style = MaterialTheme.typography.displaySmall.tabular(), textAlign = TextAlign.Center, maxLines = 1,
+                style = MaterialTheme.typography.displaySmall.tabular(), centered = true, maxLines = 1,
             )
             StepButton(Icons.Rounded.Add, stringResource(R.string.log_more_time)) { onStep(true) }
         }
@@ -140,7 +145,8 @@ internal fun DurationStepper(label: String, onStep: (up: Boolean) -> Unit, onExa
 @Composable
 private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(56.dp).clip(CircleShape).background(DA.surface2).pressClickable(onClickLabel = label, onClick = onClick),
+        Modifier.size(56.dp).pressClickable(onClickLabel = label, pressed = 0.90f, onClick = onClick)
+            .clip(CircleShape).background(DA.surface2),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, label, tint = DA.volt) }
 }

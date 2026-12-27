@@ -216,7 +216,7 @@ private fun CardRow(card: HomeCard, layout: HomeLayout, onMove: (Int) -> Unit, o
         Text(
             name, style = MaterialTheme.typography.titleSmall,
             color = if (shown) DA.text else DA.muted,
-            modifier = Modifier.weight(1f).padding(end = 8.dp),
+            modifier = Modifier.weight(1f).padding(end = 8.dp).pop(shown),
         )
         val arrows = IconButtonDefaults.iconButtonColors(contentColor = DA.text2, disabledContentColor = DA.line)
         IconButton({ onMove(-1) }, enabled = layout.canMove(card, -1), colors = arrows) {

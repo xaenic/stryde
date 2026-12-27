@@ -5,6 +5,11 @@ import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import com.dailyactive.ui.track.StartTrackingButton
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -82,6 +88,11 @@ import com.dailyactive.ui.session.rememberTemplates
 import com.dailyactive.ui.timer.TimerPill
 import com.dailyactive.ui.timer.rememberStopwatch
 import com.dailyactive.ui.theme.DA
+import com.dailyactive.ui.theme.LocalSpeed
+import com.dailyactive.ui.theme.MoveEasing
+import com.dailyactive.ui.theme.RollingText
+import com.dailyactive.ui.theme.ms
+import com.dailyactive.ui.theme.popIn
 import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.scaleUp
 import com.dailyactive.ui.theme.slideIn
@@ -229,7 +240,7 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
                         modifier = Modifier.size(30.dp).pop(state.freezes.streak),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("${state.freezes.streak}", style = MaterialTheme.typography.displaySmall.tabular())
+                    RollingText("${state.freezes.streak}", MaterialTheme.typography.displaySmall.tabular(), value = state.freezes.streak)
                 }
                 Text(stringResource(R.string.home_day_streak), style = MaterialTheme.typography.labelLarge, color = DA.text2)
                 Spacer(Modifier.height(4.dp))
@@ -266,7 +277,7 @@ private fun WeekDots(state: Overview) {
                 )
                 Spacer(Modifier.height(4.dp))
                 Box(
-                    Modifier.size(30.dp).clip(CircleShape).background(
+                    Modifier.size(30.dp).popIn(day.toEpochDay(), i.toInt()).pop(active, active).clip(CircleShape).background(
                         when {
                             active -> DA.volt
                             frozen -> IceBlue
@@ -274,8 +285,7 @@ private fun WeekDots(state: Overview) {
                             isToday -> DA.surface3
                             else -> DA.surface2
                         },
-                    ).then(if (planned && !active && !frozen) Modifier.border(2.dp, DA.volt.copy(alpha = 0.75f), CircleShape) else Modifier)
-                        .pop(active, active),
+                    ).then(if (planned && !active && !frozen) Modifier.border(2.dp, DA.volt.copy(alpha = 0.75f), CircleShape) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) { if (frozen) Icon(Icons.Rounded.AcUnit, stringResource(R.string.home_streak_freeze), tint = DA.bg, modifier = Modifier.size(16.dp)) }
             }
@@ -354,6 +364,21 @@ fun SessionRow(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, mod
     }
 }
 
+@Composable
+private fun Modifier.breathe(idle: Boolean): Modifier {
+    val duration = LocalSpeed.current.ms(1800)
+    if (!idle || duration == 0) return this
+    val scale by rememberInfiniteTransition(label = "Idle start button").animateFloat(
+        1f, 1.015f,
+        infiniteRepeatable(tween(duration, easing = MoveEasing), RepeatMode.Reverse),
+        label = "Breath",
+    )
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
 /** Today's one big action: start recording, or go back to the recording in progress. */
 @Composable
 private fun StartActivityButton(nav: Nav) {
@@ -362,7 +387,7 @@ private fun StartActivityButton(nav: Nav) {
     Button(
         { haptics.press(); nav.track(null) },
         colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
-        modifier = Modifier.fillMaxWidth().height(60.dp).scaleUp("start-tracking"),
+        modifier = Modifier.fillMaxWidth().height(60.dp).scaleUp("start-tracking").breathe(live == null),
     ) {
         Icon(if (live != null) Icons.Rounded.MyLocation else Icons.Rounded.PlayArrow, null)
         Spacer(Modifier.width(10.dp))
