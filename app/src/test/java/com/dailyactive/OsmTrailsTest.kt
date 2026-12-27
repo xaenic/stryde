@@ -151,4 +151,20 @@ class OsmTrailsTest {
         assertTrue(com.dailyactive.data.TrailDiscovery.overpassGaveUp(gaveUp))
         assertFalse(com.dailyactive.data.TrailDiscovery.overpassGaveUp(sample))
     }
+
+    @Test fun sameNamedPiecesBecomeOneTrailButFarNamesakesStayApart() {
+        val json = """{"elements":[
+          {"type":"way","id":11,"tags":{"name":"Lusod Trail","highway":"path","sac_scale":"hiking"},"geometry":[{"lat":16.600,"lon":120.900},{"lat":16.605,"lon":120.900}]},
+          {"type":"way","id":12,"tags":{"name":"Lusod Trail","highway":"path","sac_scale":"demanding_mountain_hiking"},"geometry":[{"lat":16.610,"lon":120.900},{"lat":16.605,"lon":120.900}]},
+          {"type":"way","id":13,"tags":{"name":"Lusod Trail","highway":"path","sac_scale":"hiking"},"geometry":[{"lat":16.610,"lon":120.900},{"lat":16.615,"lon":120.900}]},
+          {"type":"way","id":14,"tags":{"name":"lusod trail","highway":"path","sac_scale":"hiking"},"geometry":[{"lat":16.700,"lon":120.900},{"lat":16.705,"lon":120.900}]}
+        ]}"""
+        val trails = parseOverpassTrails(json, TrailCategory.Hiking, area)
+        assertEquals(2, trails.size)
+        val merged = trails.first { it.osmId == "w11" }
+        assertEquals("three pieces join into one line", 1, merged.vertices.count { !it.connects })
+        assertEquals(1_669.0, merged.distanceM, 10.0)
+        assertEquals("the hardest piece sets the difficulty", TrailDifficulty.Hard, merged.difficulty)
+        assertTrue(trails.any { it.osmId == "w14" })
+    }
 }

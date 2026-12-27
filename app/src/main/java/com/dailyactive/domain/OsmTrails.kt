@@ -79,7 +79,8 @@ fun overpassQuery(category: TrailCategory, area: SearchArea): String {
         TrailCategory.Running -> listOf(
             """relation["route"~"^(running|fitness_trail|foot)$"]($b);""",
             """way["leisure"="track"]["sport"~"running|athletics|jogging"]($b);""",
-            """way["highway"~"^(footway|path)$"]["name"]["foot"="designated"]($b);""",
+            // Named paths that read like places to run; "designated footway" alone pulled in footbridges.
+            """way["highway"~"^(footway|path|pedestrian)$"]["name"~"jog|run|trail|loop|fitness|promenade|baywalk|boardwalk|park|track",i]["name"!~"bridge|overpass|underpass|stair|link",i]["bridge"!~"."]($b);""",
         )
         TrailCategory.Cycling -> listOf(
             """relation["route"~"^(bicycle|mtb)$"]($b);""",
@@ -108,7 +109,8 @@ fun parseOverpassTrails(json: String, category: TrailCategory, area: SearchArea,
     val memberWays = elements.filter { it.str("type") == "relation" }
         .flatMap { relation -> relation.members().mapNotNull { m -> m["ref"]?.jsonPrimitive?.longOrNull?.takeIf { m.str("type") == "way" } } }
         .toSet()
-    val out = mutableListOf<DiscoveredTrail>()
+    val routes = mutableListOf<Candidate>()
+    val ways = mutableListOf<Candidate>()
     for (element in elements) {
         val type = element.str("type")
         val id = element["id"]?.jsonPrimitive?.longOrNull ?: continue
@@ -122,26 +124,105 @@ fun parseOverpassTrails(json: String, category: TrailCategory, area: SearchArea,
         }.filter { it.size >= 2 }
         if (pieces.isEmpty()) continue
         val name = trailName(tags, category) ?: continue
-        val sections = joinSections(pieces)
+        val candidate = Candidate((if (type == "relation") "r" else "w") + id, name, tags, pieces)
+        if (type == "relation") routes += candidate else ways += candidate
+    }
+    // A single path has to be longer than a mapped route to be worth listing: short named ways are
+    // mostly connectors ("To Camp 2"). Running tracks are short by nature.
+    val wayMinimum = if (category == TrailCategory.Running) minMeters else maxOf(minMeters, 500.0)
+    val out = routes.mapNotNull { it.toTrail(category, area, minMeters) } +
+        mergeNamedWays(ways).mapNotNull { it.toTrail(category, area, wayMinimum) }
+    return out.distinctBy { it.osmId }.sortedWith(compareBy({ it.awayM }, { -it.distanceM })).take(MAX_TRAIL_RESULTS)
+}
+
+private class Candidate(
+    val osmId: String,
+    val name: String,
+    val tags: Map<String, String>,
+    val pieces: List<List<RouteCoordinate>>,
+    val difficulty: TrailDifficulty? = osmDifficulty(tags),
+) {
+    fun toTrail(category: TrailCategory, area: SearchArea, minMeters: Double): DiscoveredTrail? {
+        val sections = joinSections(orderPieces(pieces))
         val distance = sections.sumOf { section -> section.zipWithNext { a, b -> haversine(a.lat, a.lon, b.lat, b.lon) }.sum() }
-        if (distance < minMeters) continue
+        if (distance < minMeters) return null
         val simplified = sections.map { simplifyRoute(it, if (distance > 50_000) 15.0 else 4.0) }
         val vertices = simplified.flatMap { section -> section.mapIndexed { i, p -> RouteVertex(p, i > 0) } }
         val away = vertices.minOf { haversine(area.center.lat, area.center.lon, it.coordinate.lat, it.coordinate.lon) }
-        out += DiscoveredTrail(
-            osmId = (if (type == "relation") "r" else "w") + id,
+        return DiscoveredTrail(
+            osmId = osmId,
             name = name,
             category = category,
             distanceM = tags["distance"]?.let(::parseKilometres)?.takeIf { it > distance * 0.5 } ?: distance,
             vertices = vertices,
-            difficulty = osmDifficulty(tags),
+            difficulty = difficulty,
             awayM = away,
             ascentM = tags["ascent"]?.let(::parseMetres),
             description = tags["description"]?.takeIf { it.isNotBlank() }?.take(280),
             network = tags["network"]?.takeIf { it.isNotBlank() },
         )
     }
-    return out.distinctBy { it.osmId }.sortedWith(compareBy({ it.awayM }, { -it.distanceM })).take(MAX_TRAIL_RESULTS)
+}
+
+/** How close the ends of two same-named ways must be to count as one trail. */
+private const val SAME_TRAIL_GAP_M = 400.0
+
+/**
+ * OSM often maps one trail as many ways that share its name. Ways with the same name whose ends
+ * come within [SAME_TRAIL_GAP_M] of each other become one trail; a far-away namesake stays apart.
+ * The merged trail keeps the hardest difficulty any piece is tagged with.
+ */
+private fun mergeNamedWays(ways: List<Candidate>): List<Candidate> {
+    val out = mutableListOf<Candidate>()
+    for ((_, group) in ways.groupBy { it.name.trim().lowercase() }) {
+        if (group.size == 1 || group.first().name.isEmpty()) { out += group; continue }
+        val clusters = mutableListOf<MutableList<Candidate>>()
+        for (way in group) {
+            val touching = clusters.filter { cluster -> cluster.any { near(it.pieces, way.pieces) } }
+            when (touching.size) {
+                0 -> clusters += mutableListOf(way)
+                else -> {
+                    val into = touching.first()
+                    into += way
+                    touching.drop(1).forEach { other -> into += other; clusters.remove(other) }
+                }
+            }
+        }
+        clusters.forEach { cluster ->
+            if (cluster.size == 1) { out += cluster; return@forEach }
+            out += Candidate(
+                osmId = cluster.minBy { it.osmId.drop(1).toLong() }.osmId,
+                name = cluster.first().name,
+                tags = cluster.first().tags,
+                pieces = cluster.flatMap { it.pieces },
+                difficulty = cluster.mapNotNull { it.difficulty }.maxOrNull(),
+            )
+        }
+    }
+    return out
+}
+
+private fun near(a: List<List<RouteCoordinate>>, b: List<List<RouteCoordinate>>): Boolean {
+    val ends = { pieces: List<List<RouteCoordinate>> -> pieces.flatMap { listOf(it.first(), it.last()) } }
+    val bEnds = ends(b)
+    return ends(a).any { p -> bEnds.any { q -> haversine(p.lat, p.lon, q.lat, q.lon) <= SAME_TRAIL_GAP_M } }
+}
+
+/** Puts pieces in chain order (each next piece is the nearest to the chain's end) so joining works. */
+private fun orderPieces(pieces: List<List<RouteCoordinate>>): List<List<RouteCoordinate>> {
+    if (pieces.size < 3) return pieces
+    val left = pieces.toMutableList()
+    val ordered = mutableListOf(left.removeAt(0))
+    while (left.isNotEmpty()) {
+        val tail = ordered.last().last()
+        val head = ordered.first().first()
+        fun gap(p: List<RouteCoordinate>, to: RouteCoordinate) = minOf(haversine(p.first().lat, p.first().lon, to.lat, to.lon), haversine(p.last().lat, p.last().lon, to.lat, to.lon))
+        val bestTail = left.minBy { gap(it, tail) }
+        val bestHead = left.minBy { gap(it, head) }
+        if (gap(bestHead, head) < gap(bestTail, tail)) { left.remove(bestHead); ordered.add(0, bestHead) }
+        else { left.remove(bestTail); ordered += bestTail }
+    }
+    return ordered
 }
 
 private fun trailName(tags: Map<String, String>, category: TrailCategory): String? {
