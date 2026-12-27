@@ -38,6 +38,7 @@ class AppGraph(app: Application) {
     val hydration = com.dailyactive.data.HydrationRepository(app, db)
     val sleep = com.dailyactive.data.SleepRepository(db)
     val records by lazy { com.dailyactive.records.PersonalRecordsStore(db, sessions, types, settings, gamification) }
+    val segments = com.dailyactive.data.SegmentRepository(app, db, scope)
 }
 
 class DailyActiveApp : Application() {
@@ -66,5 +67,6 @@ class DailyActiveApp : Application() {
         com.dailyactive.garage.installGarage(this)
         graph.wear.install()
         com.dailyactive.platform.background.installBackground(this)
+        graph.segments.install()
     }
 }

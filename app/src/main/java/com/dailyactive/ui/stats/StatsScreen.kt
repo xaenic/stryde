@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.ui.res.stringResource
@@ -125,6 +126,11 @@ fun StatsScreen(nav: Nav) {
                     Icon(Icons.Rounded.Explore, contentDescription = null, modifier = Modifier.size(18.dp), tint = DA.volt)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.discover_title), color = DA.volt)
+                }
+                OutlinedButton(onClick = { nav.to(Routes.Segments) }, border = BorderStroke(1.dp, DA.line), modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.segments_title))
                 }
             }
         }
