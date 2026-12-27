@@ -301,8 +301,10 @@ private fun Hero(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, w
             }
             Text(start.format(com.dailyactive.ui.i18n.localDate("EEEE d MMMM yyyy · HH:mm")).uppercase(), style = Eyebrow.copy(color = tint))
             Spacer(Modifier.height(4.dp))
-            Text(type?.name ?: stringResource(R.string.home_activity), style = MaterialTheme.typography.displaySmall)
-            val line = listOfNotNull(formatDuration(s.durationSec), s.distanceM?.let { formatDistance(it, miles) })
+            Text(com.dailyactive.ui.titles.activityTitleText(s, type), style = MaterialTheme.typography.displaySmall)
+            // The title replaced the type's name; with the map there's no icon either, so name it here.
+            val typeName = if (withMap) (type?.name ?: stringResource(R.string.home_activity)) else null
+            val line = listOfNotNull(typeName, formatDuration(s.durationSec), s.distanceM?.let { formatDistance(it, miles) })
             Text(line.joinToString(" · "), style = MaterialTheme.typography.titleMedium, color = DA.text2)
             if (type != null && !type.countsAsActive) {
                 Spacer(Modifier.height(6.dp))

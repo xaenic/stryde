@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_morning">%1$s sa umaga</string>
+    <string name="title_lunch">%1$s sa tanghali</string>
+    <string name="title_afternoon">%1$s sa hapon</string>
+    <string name="title_evening">%1$s sa gabi</string>
+    <string name="title_night">%1$s sa dis-oras ng gabi</string>
+    <string name="title_noun_run">Takbo</string>
+    <string name="title_noun_walk">Lakad</string>
+    <string name="title_noun_hike">Pag-hike</string>
+    <string name="title_noun_ride">Biyahe</string>
+    <string name="title_noun_swim">Langoy</string>
+    <string name="title_noun_workout">Ehersisyo</string>
+    <string name="title_noun_activity">Aktibidad</string>
+</resources>
