@@ -77,6 +77,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import com.dailyactive.data.ActivityType
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.EnterEasing
@@ -145,12 +147,19 @@ fun ActivityBadge(type: ActivityType?, size: Dp = 40.dp, modifier: Modifier = Mo
 
 // ---- surfaces ---------------------------------------------------------------------------------------
 
+/**
+ * How loud a card is. One [Hero] per screen carries the main number; [Normal] is the default;
+ * [Quiet] is for secondary entries that shouldn't compete (no border, a step closer to the page).
+ */
+enum class CardTone { Hero, Normal, Quiet }
+
 /** The app's card: rounded surface with a hairline border; shrinks slightly while pressed. */
 @Composable
 fun DACard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     padding: Dp = 16.dp,
+    tone: CardTone = CardTone.Normal,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -161,13 +170,22 @@ fun DACard(
         tween(speed.ms(if (pressed) 90 else 220).coerceAtLeast(1), easing = MoveEasing),
         label = "press",
     )
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(if (tone == CardTone.Hero) 28.dp else 22.dp)
     Column(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(shape)
-            .background(DA.surface)
-            .border(1.dp, DA.line, shape)
+            .then(
+                when (tone) {
+                    // A faint volt wash from the top corner marks the one card that matters most.
+                    CardTone.Hero -> Modifier
+                        .background(DA.surface)
+                        .background(Brush.linearGradient(listOf(DA.volt.copy(alpha = 0.10f), Color.Transparent), end = Offset(900f, 900f)))
+                        .border(1.dp, DA.volt.copy(alpha = 0.28f), shape)
+                    CardTone.Normal -> Modifier.background(DA.surface).border(1.dp, DA.line, shape)
+                    CardTone.Quiet -> Modifier.background(DA.surface.copy(alpha = 0.55f))
+                },
+            )
             .then(if (onClick != null) Modifier.clickable(interaction, indication = null, onClick = onClick) else Modifier)
             .padding(padding),
         content = content,
@@ -185,25 +203,34 @@ fun SectionHeader(eyebrow: String, title: String? = null, modifier: Modifier = M
     }
 }
 
+/** Digits of equal width, so counters and totals don't jiggle as they change. */
+fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
+
 /** Big number with a small label under it. */
 @Composable
 fun StatTile(value: String, label: String, modifier: Modifier = Modifier, accent: Color = DA.text) {
-    DACard(modifier, padding = 14.dp) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = accent)
+    DACard(modifier, padding = 16.dp) {
+        Text(value, style = MaterialTheme.typography.headlineSmall.tabular(), color = accent, maxLines = 1)
+        Spacer(Modifier.height(2.dp))
         Text(label, style = MaterialTheme.typography.labelMedium, color = DA.muted)
     }
 }
 
+/** Icon, title, a line of help and an optional [action] (usually a button), centred. */
 @Composable
-fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(72.dp).clip(CircleShape).background(DA.surface2), contentAlignment = Alignment.Center) {
+fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(72.dp).clip(CircleShape).background(DA.volt.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = DA.volt, modifier = Modifier.size(34.dp))
         }
         Spacer(Modifier.height(16.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(6.dp))
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = DA.text2)
+        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = DA.text2, textAlign = TextAlign.Center)
+        if (action != null) {
+            Spacer(Modifier.height(16.dp))
+            action()
+        }
     }
 }
 
@@ -260,5 +287,5 @@ fun ProgressBar(progress: Float, modifier: Modifier = Modifier, color: Color = D
 /** Row of equally weighted children with a gap. */
 @Composable
 fun TileRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), content = content)
 }

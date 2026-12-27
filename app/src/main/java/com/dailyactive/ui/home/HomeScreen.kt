@@ -51,6 +51,21 @@ import com.dailyactive.ui.components.ProgressBar
 import com.dailyactive.ui.components.ProgressRing
 import com.dailyactive.ui.components.SectionHeader
 import com.dailyactive.ui.components.tint
+import com.dailyactive.ui.components.CardTone
+import com.dailyactive.ui.components.EmptyState
+import com.dailyactive.ui.components.tabular
+import com.dailyactive.domain.HomeCard
+import com.dailyactive.domain.HomeGroup
+import com.dailyactive.ui.wellness.rememberHaptics
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.dailyactive.ui.achievements.AchievementsEntryCard
 import com.dailyactive.ui.challenges.ChallengesEntryCard
 import com.dailyactive.ui.goals.FreezeBank
@@ -94,46 +109,98 @@ fun HomeScreen(nav: Nav) {
     val templates = rememberTemplates()
     val listState = rememberLazyListState()
     val memories = rememberMemories(state)
+    val homeLayout = rememberHomeLayout()
+    var customizing by rememberSaveable { mutableStateOf(false) }
+    val haptics = rememberHaptics()
     HapticOnIncrease(state.freezes.streak, armed = state.loaded)
+    val reviewYear = com.dailyactive.domain.homeReviewYear(state.today)?.takeIf { state.inYear(it).isNotEmpty() }
+
+    // Cards that have something to show right now; a group with none left gets no header.
+    fun available(card: HomeCard) = when (card) {
+        HomeCard.YearReview -> reviewYear != null
+        HomeCard.OnThisDay -> memories.isNotEmpty()
+        HomeCard.Templates -> templates.isNotEmpty()
+        else -> true
+    }
+
     LazyColumn(
         Modifier.fillMaxSize().compactTitleBar(listState, homeGreeting(state.settings.name)).statusBarsPadding(),
         state = listState,
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = BottomBarClearance),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item("greeting") { Greeting(state, Modifier.slideUp("greeting").collapsingTitle(listState)) }
-        if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
-        item("start-tracking") { StartTrackingButton(nav) }
-        item("intervals") { com.dailyactive.ui.intervals.IntervalEntry(nav) }
-        item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
-        com.dailyactive.domain.homeReviewYear(state.today)?.takeIf { state.inYear(it).isNotEmpty() }?.let { year ->
-            item("year-review") { com.dailyactive.ui.review.YearReviewHomeCard(year, nav, Modifier.scaleUp("year-review")) }
+        item("greeting") {
+            Row(verticalAlignment = Alignment.Top) {
+                Greeting(state, Modifier.weight(1f).slideUp("greeting").collapsingTitle(listState))
+                IconButton({ haptics.press(); customizing = true }, Modifier.slideUp("greeting-tune")) {
+                    Icon(Icons.Rounded.Tune, stringResource(R.string.home_layout_customize), tint = DA.text2)
+                }
+            }
         }
-        item("today") { TodayTimelineCard(state, nav, Modifier.scaleUp("today")) }
-        item("steps") { StepsCard(state.settings.stepGoal, Modifier.scaleUp("steps")) }
-        item("readiness") { com.dailyactive.ui.recovery.ReadinessCard(state, nav, Modifier.scaleUp("readiness")) }
-        item("water") { com.dailyactive.ui.recovery.HydrationCard(state, nav, Modifier.scaleUp("water")) }
-        item("sleep") { com.dailyactive.ui.recovery.SleepCard(state, nav, Modifier.scaleUp("sleep")) }
-        item("tip") { TipCard(state.today, Modifier.scaleUp("tip")) }
-        item("plan") { PlanCard(state, nav, Modifier.scaleUp("plan")) }
-        item("level") { LevelCard(Modifier.scaleUp("level")) }
-        item("year") { YearCard(state, Modifier.scaleUp("year")) }
-        if (memories.isNotEmpty()) item("on-this-day") { OnThisDayCard(memories, state, nav, Modifier.scaleUp("on-this-day")) }
-        item("weight") { WeightCard(state.settings.useMiles, state.today, nav, Modifier.scaleUp("weight")) }
-        item("achievements") { AchievementsEntryCard(nav, Modifier.scaleUp("achievements")) }
-        item("challenges") { ChallengesEntryCard(nav, Modifier.scaleUp("challenges")) }
-        item("garage") { com.dailyactive.ui.garage.GarageHomeCard(nav, Modifier.scaleUp("garage")) }
-        item("quick") { QuickLog(state.enabledTypes, onLog = { nav.logSession(it.id) }) }
-        if (templates.isNotEmpty()) item("templates") { TemplatesRow(templates, nav) }
+        if (stopwatch.active) item("timer-pill") { TimerPill(stopwatch, nav) }
+        // The one hero card: streak and this week.
+        item("streak") { StreakAndWeek(state, Modifier.scaleUp("streak")) }
+        item("start-tracking") { StartTrackingButton(nav) }
+
+        HomeGroup.entries.forEach { group ->
+            val cards = homeLayout.layout.visible(group).filter(::available)
+            if (cards.isEmpty()) return@forEach
+            // Shortcuts sit right under the start button, so they need no header of their own.
+            if (group != HomeGroup.Shortcuts) item("group-${group.name}") { HomeGroupHeader(group) }
+            cards.forEach { card ->
+                item(card.id) {
+                    val m = Modifier.scaleUp(card.id)
+                    when (card) {
+                        HomeCard.Intervals -> com.dailyactive.ui.intervals.IntervalEntry(nav)
+                        HomeCard.Quick -> QuickLog(state.enabledTypes, onLog = { haptics.press(); nav.logSession(it.id) })
+                        HomeCard.Templates -> TemplatesRow(templates, nav)
+                        HomeCard.Timeline -> TodayTimelineCard(state, nav, m)
+                        HomeCard.Steps -> StepsCard(state.settings.stepGoal, m)
+                        HomeCard.Readiness -> com.dailyactive.ui.recovery.ReadinessCard(state, nav, m)
+                        HomeCard.Water -> com.dailyactive.ui.recovery.HydrationCard(state, nav, m)
+                        HomeCard.Sleep -> com.dailyactive.ui.recovery.SleepCard(state, nav, m)
+                        HomeCard.Plan -> PlanCard(state, nav, m)
+                        HomeCard.YearReview -> reviewYear?.let { com.dailyactive.ui.review.YearReviewHomeCard(it, nav, m) }
+                        HomeCard.Year -> YearCard(state, m)
+                        HomeCard.Level -> LevelCard(m)
+                        HomeCard.Challenges -> ChallengesEntryCard(nav, m)
+                        HomeCard.Achievements -> AchievementsEntryCard(nav, m)
+                        HomeCard.OnThisDay -> OnThisDayCard(memories, state, nav, m)
+                        HomeCard.Weight -> WeightCard(state.settings.useMiles, state.today, nav, m)
+                        HomeCard.Garage -> com.dailyactive.ui.garage.GarageHomeCard(nav, m)
+                        HomeCard.Tip -> TipCard(state.today, m)
+                    }
+                }
+            }
+        }
+
+        item("recent-h") { SectionHeader(stringResource(R.string.home_recent), modifier = Modifier.padding(top = 12.dp).slideUp("recent-h")) }
         if (state.sessions.isNotEmpty()) {
-            item("recent-h") { SectionHeader(stringResource(R.string.home_recent), modifier = Modifier.slideUp("recent-h")) }
             items(state.sessions.take(5), key = { it.session.id }) {
                 SessionRow(it, state.typesById[it.session.typeId], state.settings.useMiles, Modifier.scaleUp(it.session.id)) {
                     nav.sessionDetail(it.session.id)
                 }
             }
+        } else if (state.loaded) {
+            item("empty") {
+                DACard(Modifier.fillMaxWidth().scaleUp("empty"), tone = CardTone.Quiet, padding = 0.dp) {
+                    EmptyState(
+                        Icons.AutoMirrored.Rounded.DirectionsRun,
+                        stringResource(R.string.home_empty_title),
+                        stringResource(R.string.home_empty_body),
+                    ) {
+                        Button(
+                            { haptics.press(); nav.logSession() },
+                            colors = ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text(stringResource(R.string.home_empty_action)) }
+                    }
+                }
+            }
         }
+        item("customize") { CustomizeHomeButton({ haptics.press(); customizing = true }) }
     }
+    if (customizing) CustomizeHomeSheet(homeLayout) { customizing = false }
 }
 
 @Composable
@@ -155,7 +222,7 @@ private fun Greeting(state: Overview, modifier: Modifier) {
 
 @Composable
 private fun StreakAndWeek(state: Overview, modifier: Modifier) {
-    DACard(modifier.fillMaxWidth()) {
+    DACard(modifier.fillMaxWidth(), padding = 20.dp, tone = CardTone.Hero) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -165,7 +232,7 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
                         modifier = Modifier.size(30.dp).pop(state.freezes.streak),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("${state.freezes.streak}", style = MaterialTheme.typography.displaySmall)
+                    Text("${state.freezes.streak}", style = MaterialTheme.typography.displaySmall.tabular())
                 }
                 Text(stringResource(R.string.home_day_streak), style = MaterialTheme.typography.labelLarge, color = DA.text2)
                 Spacer(Modifier.height(4.dp))
@@ -175,19 +242,19 @@ private fun StreakAndWeek(state: Overview, modifier: Modifier) {
             }
             ProgressRing(state.week.dayFraction, size = 112.dp, stroke = 11.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("${state.week.activeDays}/${state.week.goalDays}", style = MaterialTheme.typography.titleLarge)
+                    Text("${state.week.activeDays}/${state.week.goalDays}", style = MaterialTheme.typography.titleLarge.tabular())
                     Text(stringResource(R.string.home_days_label), style = MaterialTheme.typography.labelSmall, color = DA.muted)
                 }
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
         WeekDots(state)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         Row {
             Text(stringResource(R.string.home_this_week), style = MaterialTheme.typography.labelMedium, color = DA.muted, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.home_min, state.week.minutes, state.week.goalMinutes), style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.home_min, state.week.minutes, state.week.goalMinutes), style = MaterialTheme.typography.labelMedium.tabular())
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         ProgressBar(state.week.minuteFraction, color = DA.sky)
     }
 }
@@ -263,9 +330,9 @@ private fun QuickLog(types: List<ActivityType>, onLog: (ActivityType) -> Unit) {
     Column {
         SectionHeader(stringResource(R.string.home_quick_log), modifier = Modifier.slideUp("quick-h"))
         Spacer(Modifier.height(8.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideIn("quick-row")) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.slideIn("quick-row")) {
             items(types, key = { it.id }) { type ->
-                DACard(onClick = { onLog(type) }, padding = 12.dp) {
+                DACard(Modifier.heightIn(min = 56.dp), onClick = { onLog(type) }, padding = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ActivityBadge(type, size = 34.dp)
                         Spacer(Modifier.width(10.dp))
@@ -280,7 +347,7 @@ private fun QuickLog(types: List<ActivityType>, onLog: (ActivityType) -> Unit) {
 @Composable
 fun SessionRow(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val s = item.session
-    DACard(modifier.fillMaxWidth(), onClick = onClick, padding = 14.dp) {
+    DACard(modifier.fillMaxWidth(), onClick = onClick, padding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ActivityBadge(type, size = 44.dp)
             Spacer(Modifier.width(12.dp))
@@ -291,8 +358,8 @@ fun SessionRow(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, mod
                 Text((listOf(date) + extra).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = DA.muted)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(formatDuration(s.durationSec), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                s.distanceM?.let { Text(formatDistance(it, miles), style = MaterialTheme.typography.bodySmall, color = type?.tint ?: DA.text2) }
+                Text(formatDuration(s.durationSec), style = MaterialTheme.typography.titleSmall.tabular(), fontWeight = FontWeight.Bold)
+                s.distanceM?.let { Text(formatDistance(it, miles), style = MaterialTheme.typography.bodySmall.tabular(), color = type?.tint ?: DA.text2) }
             }
         }
     }

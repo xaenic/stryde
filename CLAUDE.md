@@ -67,7 +67,9 @@ app/src/test/           JVM unit tests (domain logic)
 **UI**
 - Use the colours from `DA` (ui/theme/Theme.kt): volt is the primary colour, sunrise is warm and secondary, sky is cool. Don't use raw hex colours in screens.
 - Headlines use Bricolage Grotesque (`DAFonts.display`) and body text uses Plus Jakarta Sans. Use the `MaterialTheme.typography` slots and `Eyebrow` for section labels.
-- Build cards with `DACard`. Lists are `LazyColumn`s padded with `BottomBarClearance` at the bottom so content clears the floating bar.
+- Build cards with `DACard`. Give each screen one `CardTone.Hero` card (Today's streak, Stats' active days); use `CardTone.Quiet` for secondary entries. Spacing follows 4/8/12/16/24 dp. Numbers that change use `TextStyle.tabular()`.
+- The optional cards on Today are `HomeCard` entries (`domain/HomeLayout.kt`), grouped and ordered by the user in the Customize Today sheet (stored in its own DataStore file, `home_layout`). Add a new Home card there and in the `when` in HomeScreen. Never rename a card id, because ids are LazyColumn keys and saved layouts.
+- Lists are `LazyColumn`s padded with `BottomBarClearance` at the bottom so content clears the floating bar.
 - Screens get a `Nav` (ui/nav/AppNav.kt), never a NavController. To add a screen, add a route to `Routes`, a `composable<Route>` entry and, if it's needed, a method on `Nav`.
 - Main-tab data comes from `overviewViewModel()`, which is scoped to the activity. Screen-specific state goes in its own ViewModel built with `graphViewModel(key) { ... }`.
 
@@ -75,6 +77,9 @@ app/src/test/           JVM unit tests (domain logic)
 - Animate only `graphicsLayer` properties (alpha, scale, translation), never layout size.
 - Entrances use `Modifier.scaleUp(id)` for cards and rows, `slideUp(id)` for headers and sections, and `slideIn(id)` for horizontal rows. Each takes a stable id so it doesn't replay on scroll-back.
 - Feedback uses `Modifier.pop(trigger)` for a small bounce on state change.
+- Nothing fades. Screens slide (`ui/nav/NavMotion.kt`): forward comes in from the right, back reverses and follows the predictive-back gesture, and tabs push sideways toward the tapped tab. Dialog windows rise from the bottom (`res/values/styles_motion.xml`), and entrances move from a small offset at full opacity. Alpha animates only when it is the content itself, such as a pulsing dot. Don't use `fadeIn`/`fadeOut`/`Crossfade`.
+- Pressed states scale (`Modifier.pressClickable` / `pressScale`, or `DACard(onClick)`) instead of a fading ripple.
+- AppNav's `composable<Route>` is the one in NavMotion.kt, which paints the background so sliding screens cover each other. Don't import navigation-compose's `composable` in AppNav.kt.
 - Durations go through `LocalSpeed.current.ms(n)`. Speed 0 means motion is off (from Settings, or the system "Remove animations"), so always handle 0.
 - Easings: `EnterEasing` for entrances, `MoveEasing` between resting states, `overshoot()` only for small playful beats.
 - Charts and rings are drawn on Canvas and grow in on first show. No chart libraries.

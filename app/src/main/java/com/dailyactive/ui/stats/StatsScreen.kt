@@ -1,5 +1,19 @@
 package com.dailyactive.ui.stats
 
+import com.dailyactive.ui.components.CardTone
+import com.dailyactive.ui.components.DACard
+import com.dailyactive.ui.components.EmptyState
+import com.dailyactive.ui.components.ProgressBar
+import com.dailyactive.ui.components.tabular
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.compose.foundation.BorderStroke
@@ -80,7 +94,7 @@ fun StatsScreen(nav: Nav) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.stats_your_year, year), style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.stats_your_year, year), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp))
                 OutlinedButton(
                     onClick = { nav.to(Routes.Calendar(year)) },
                     border = BorderStroke(1.dp, DA.line),
@@ -91,9 +105,21 @@ fun StatsScreen(nav: Nav) {
             }
         }
         item("route-maps") {
-            Row(Modifier.fillMaxWidth().slideUp("route-maps"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { nav.to(Routes.RouteHeatmap) }) { Text(stringResource(R.string.stats_route_heatmap)) }
-                OutlinedButton(onClick = { nav.to(Routes.Trails) }) { Text(stringResource(R.string.stats_favourite_trails)) }
+            // Scrolls sideways rather than wrapping when the labels are long (Filipino, Spanish).
+            Row(
+                Modifier.fillMaxWidth().slideUp("route-maps").horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(onClick = { nav.to(Routes.RouteHeatmap) }, border = BorderStroke(1.dp, DA.line), modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Map, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.stats_route_heatmap))
+                }
+                OutlinedButton(onClick = { nav.to(Routes.Trails) }, border = BorderStroke(1.dp, DA.line), modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Landscape, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.stats_favourite_trails))
+                }
             }
         }
         item("records-entry") { com.dailyactive.ui.records.RecordsEntryCard(Modifier.scaleUp("records-entry")) { nav.to(Routes.Records) } }
@@ -115,21 +141,22 @@ fun StatsScreen(nav: Nav) {
         item("review-$year") {
             com.dailyactive.ui.review.YearReviewEntryCard(year, stats.sessionCount, state.today, nav, Modifier.scaleUp("review"))
         }
-        item("totals-1") {
-            TileRow {
-                StatTile("${stats.activeDayCount}", stringResource(R.string.stats_active_days), Modifier.weight(1f).scaleUp("active-days"), DA.volt)
-                StatTile("${stats.sessionCount}", stringResource(R.string.stats_sessions_label), Modifier.weight(1f).scaleUp("sessions"))
-            }
-        }
+        // The screen's one hero card: active days against the year goal, then quieter totals.
+        item("totals-1") { YearHero(stats.activeDayCount, settings.yearGoalDays, Modifier.scaleUp("active-days")) }
         item("totals-2") {
             TileRow {
+                StatTile("${stats.sessionCount}", stringResource(R.string.stats_sessions_label), Modifier.weight(1f).scaleUp("sessions"))
                 StatTile(formatDuration(stats.totalSeconds), stringResource(R.string.stats_logged_time), Modifier.weight(1f).scaleUp("time"))
-                StatTile(formatDistance(stats.totalMeters, settings.useMiles), stringResource(R.string.stats_logged_distance), Modifier.weight(1f).scaleUp("distance"), DA.sunrise)
             }
+        }
+        item("totals-3") {
+            StatTile(formatDistance(stats.totalMeters, settings.useMiles), stringResource(R.string.stats_logged_distance), Modifier.fillMaxWidth().scaleUp("distance"), DA.sunrise)
         }
         if (stats.sessionCount == 0) {
             item("empty") {
-                Text(stringResource(R.string.stats_no_sessions_for_year, year), color = DA.text2, style = MaterialTheme.typography.bodyMedium)
+                DACard(Modifier.fillMaxWidth().scaleUp("empty-$year"), padding = 0.dp, tone = CardTone.Quiet) {
+                    EmptyState(Icons.Rounded.BarChart, stringResource(R.string.stats_no_sessions_for_year, year), stringResource(R.string.home_empty_body))
+                }
             }
         }
         item("heatmap-$year") { YearHeatmap(stats) { selectedDay = it.toEpochDay() } }
@@ -137,11 +164,11 @@ fun StatsScreen(nav: Nav) {
         item("weeks-$year") { WeeklyChart(stats, state.today, settings.weeklyGoalMinutes) }
         item("mix-$year") { ActivityMixChart(stats.mix, state.typesById) }
         item("distribution-$year") { DistributionCharts(stats) }
-        item("records-heading") { SectionHeader(stringResource(R.string.stats_highlights), stringResource(R.string.stats_personal_records), Modifier.slideUp("records-heading")) }
+        item("records-heading") { SectionHeader(stringResource(R.string.stats_highlights), stringResource(R.string.stats_personal_records), Modifier.padding(top = 12.dp).slideUp("records-heading")) }
         items(recordCards(stats.records, state.typesById, settings.useMiles), key = { it.key }) { record ->
             PersonalRecordCard(record)
         }
-        item("months-heading") { SectionHeader(stringResource(R.string.stats_month_by_month), stringResource(R.string.stats_monthly_summaries), Modifier.slideUp("months-heading")) }
+        item("months-heading") { SectionHeader(stringResource(R.string.stats_month_by_month), stringResource(R.string.stats_monthly_summaries), Modifier.padding(top = 12.dp).slideUp("months-heading")) }
         items(stats.months, key = { it.month.toString() }) { month ->
             MonthlySummaryCard(month, settings.useMiles)
         }
@@ -151,5 +178,21 @@ fun StatsScreen(nav: Nav) {
         val date = LocalDate.ofEpochDay(epochDay)
         val day = stats.days.getOrNull(date.dayOfYear - 1)?.takeIf { it.date == date }
         DaySessionsSheet(nav, date, day?.sessions.orEmpty(), state.typesById, settings.useMiles) { selectedDay = null }
+    }
+}
+
+/** Active days so far, large, with progress toward the year's goal. */
+@Composable
+private fun YearHero(activeDays: Int, goalDays: Int, modifier: Modifier = Modifier) {
+    DACard(modifier.fillMaxWidth(), padding = 20.dp, tone = CardTone.Hero) {
+        Text(stringResource(R.string.stats_active_days).uppercase(), style = com.dailyactive.ui.theme.Eyebrow)
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("$activeDays", style = MaterialTheme.typography.displayMedium.tabular(), color = DA.volt, maxLines = 1)
+            Spacer(Modifier.width(8.dp))
+            Text("/ $goalDays", style = MaterialTheme.typography.titleLarge.tabular(), color = DA.muted, modifier = Modifier.padding(bottom = 8.dp))
+        }
+        Spacer(Modifier.height(12.dp))
+        ProgressBar(activeDays / goalDays.coerceAtLeast(1).toFloat(), height = 10.dp)
     }
 }

@@ -1,5 +1,7 @@
 package com.dailyactive.ui.settings
 
+import com.dailyactive.ui.components.tabular
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.compose.foundation.layout.Arrangement
@@ -87,13 +89,14 @@ fun SettingsScreen(nav: Nav) {
                 Spacer(Modifier.height(6.dp))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(false to stringResource(R.string.settings_kilometres), true to stringResource(R.string.settings_miles)).forEachIndexed { i, (miles, label) ->
-                        SegmentedButton(s.useMiles == miles, { update { it.copy(useMiles = miles) } }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
+                        SegmentedButton(s.useMiles == miles, { haptics.tick(); update { it.copy(useMiles = miles) } }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
                     }
                 }
             }
         }
 
         item("appearance") { com.dailyactive.ui.appearance.AppearanceSettings(s, Modifier.scaleUp("g-appearance")) }
+        item("home-layout") { com.dailyactive.ui.home.HomeLayoutSettingsEntry(Modifier.scaleUp("g-home-layout")) }
 
         item {
             Group(stringResource(R.string.settings_goals), Modifier.scaleUp("g-goals")) {
@@ -145,7 +148,7 @@ fun SettingsScreen(nav: Nav) {
                 val options = listOf(0f to stringResource(R.string.settings_off), 0.5f to stringResource(R.string.settings_fast), 1f to stringResource(R.string.settings_normal), 1.5f to stringResource(R.string.settings_relaxed))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     options.forEachIndexed { i, (v, label) ->
-                        SegmentedButton(s.animationSpeed == v, { update { it.copy(animationSpeed = v) } }, SegmentedButtonDefaults.itemShape(i, options.size)) { Text(label) }
+                        SegmentedButton(s.animationSpeed == v, { haptics.tick(); update { it.copy(animationSpeed = v) } }, SegmentedButtonDefaults.itemShape(i, options.size)) { Text(label) }
                     }
                 }
             }
@@ -167,7 +170,7 @@ fun SettingsScreen(nav: Nav) {
 fun Group(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     DACard(modifier.fillMaxWidth()) {
         SectionHeader(title)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         content()
     }
 }
@@ -175,10 +178,10 @@ fun Group(title: String, modifier: Modifier = Modifier, content: @Composable () 
 @Composable
 fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
     val haptics = rememberHaptics()
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 8.dp))
         FilledTonalIconButton({ haptics.tick(); onMinus() }) { Icon(Icons.Rounded.Remove, stringResource(R.string.action_less)) }
-        Text(value, style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(72.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(value, style = MaterialTheme.typography.titleSmall.tabular(), modifier = Modifier.width(72.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         FilledTonalIconButton({ haptics.tick(); onPlus() }) { Icon(Icons.Rounded.Add, stringResource(R.string.action_more)) }
     }
 }

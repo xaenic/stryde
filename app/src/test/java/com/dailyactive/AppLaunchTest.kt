@@ -440,6 +440,9 @@ class AppLaunchTest {
                 if (tab == "Settings") compose.onNodeWithText("Cloud & friends").assertDoesNotExist()
             }
             dismissCelebrations()
+            // Today is grouped now: the interval shortcut sits below the hero card, so scroll to it.
+            compose.onAllNodes(hasScrollToKeyAction())[0].performScrollToKey("intervals")
+            advance(600)
             compose.onAllNodesWithText("Interval training")[0].performClick()
             advance(1_500)
             assertTrue("interval editor not shown", compose.onAllNodesWithText("Workout setup").fetchSemanticsNodes().isNotEmpty())

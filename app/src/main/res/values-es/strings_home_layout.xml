@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_layout_customize">Personalizar Hoy</string>
+    <string name="home_layout_customize_body">Oculta las tarjetas que no usas y ordena las demás a tu gusto.</string>
+    <string name="home_layout_reset">Restablecer</string>
+    <string name="home_layout_done">Listo</string>
+    <string name="home_layout_move_up">Subir %1$s</string>
+    <string name="home_layout_move_down">Bajar %1$s</string>
+    <string name="home_layout_always_shown">Siempre visibles: saludo, racha, iniciar seguimiento y actividad reciente.</string>
+    <string name="home_group_shortcuts">Accesos rápidos</string>
+    <string name="home_group_today">Tu día</string>
+    <string name="home_group_goals">Metas y progreso</string>
+    <string name="home_group_more">Más para ti</string>
+    <string name="home_card_intervals">Entrenamiento por intervalos</string>
+    <string name="home_card_quick">Registro rápido</string>
+    <string name="home_card_templates">Plantillas</string>
+    <string name="home_card_today">Cronología de hoy</string>
+    <string name="home_card_steps">Pasos</string>
+    <string name="home_card_readiness">Preparación</string>
+    <string name="home_card_water">Agua</string>
+    <string name="home_card_sleep">Sueño</string>
+    <string name="home_card_plan">Plan semanal</string>
+    <string name="home_card_year_review">Resumen del año</string>
+    <string name="home_card_year">Meta del año</string>
+    <string name="home_card_level">Nivel y XP</string>
+    <string name="home_card_challenges">Retos</string>
+    <string name="home_card_achievements">Logros</string>
+    <string name="home_card_on_this_day">Un día como hoy</string>
+    <string name="home_card_weight">Peso</string>
+    <string name="home_card_garage">Garaje</string>
+    <string name="home_card_tip">Consejo del día</string>
+    <string name="home_empty_title">Tu primera actividad</string>
+    <string name="home_empty_body">Registra una caminata, un paseo o un entrenamiento y aparecerá aquí. Una sesión inicia tu racha.</string>
+    <string name="home_empty_action">Registrar actividad</string>
+    <string name="settings_home_layout">Pantalla Hoy</string>
+    <string name="settings_home_layout_body">Elige qué tarjetas aparecen en Hoy y en qué orden.</string>
+</resources>
