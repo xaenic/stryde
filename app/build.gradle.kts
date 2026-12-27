@@ -31,8 +31,8 @@ android {
         applicationId = "com.dailyactive"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.1.3"
+        versionCode = 6
+        versionName = "1.1.4"
         buildConfigField("String", "SUPABASE_URL", jsonBuildProperty("stryde.supabaseUrl"))
         buildConfigField("String", "SUPABASE_ANON_KEY", jsonBuildProperty("stryde.supabaseAnonKey"))
     }

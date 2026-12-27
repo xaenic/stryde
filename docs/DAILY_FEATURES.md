@@ -6,10 +6,6 @@ The daily Orca automation ("Stryde daily feature") ships one new feature per run
 
 Logging with photos, templates and quick log; GPS tracking with auto-pause; streaks, weekly and per-type goals, plan days; stats and charts; achievements, levels, challenges; weight; steps; widget and quick-settings tile; onboarding; backup and restore; share cards; Stryde Cloud and friends (needs Supabase); Health Connect import/export and heart rate; OpenStreetMap routes, heatmap, saved trails, offline areas; voice coach, pace targets, intervals; 2027 Year in Review; motorcycle garage, fuel, maintenance, gear wear; water, sleep, readiness, training load; themes, accents, English/Spanish/Filipino; Wear OS app, tile, complications; Amazfit Bip 6 (Zepp OS) app and phone bridge; in-app updates. Also already built (found 2026-12-27, were listed as ideas): streak freezes, History search and filters, elevation profile on session detail.
 
-## In progress (coordinator workers, 2026-12-27)
-
-GPX/CSV export and GPX trail import. Don't pick these.
-
 ## Ideas not built yet
 
 Pick from here or add your own. Prefer small, complete, offline features that help someone stay active in 2027.
@@ -28,3 +24,4 @@ Pick from here or add your own. Prefer small, complete, offline features that he
 - 2026-12-27 · 1.1.1 · Trail difficulty and estimated time · Each favourite trail shows Easy/Moderate/Hard/Strenuous and an expected time from your own recent pace for that activity (Naismith climb adjustment), or a typical pace.
 - 2026-12-27 · 1.1.2 · Year calendar heatmap (coordinator) · History has a Calendar view: a year heatmap by active minutes, month grids and a day sheet with that day's sessions and Log activity for that date.
 - 2026-12-27 · 1.1.3 · Personal records (coordinator) · Fastest 1K, mile, 5K, 10K, half and full marathon from GPS, plus longest and highest, on a Records screen from Stats, with a New PR celebration on save.
+- 2026-12-27 · 1.1.4 · GPX and CSV export, GPX import (coordinator) · Export a session's route as GPX, export sessions as an Excel-safe CSV from History, and import a .gpx as a favourite trail or a past session.
