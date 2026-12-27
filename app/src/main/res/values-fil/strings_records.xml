@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="records_title">Mga personal record</string>
+    <string name="records_button">Mga record sa lahat ng panahon</string>
+    <string name="records_entry_body">Pinakamabibilis na takbo, pinakamahahabang lakad at pinakamataas na akyat</string>
+    <string name="records_intro">Ang pinakamahuhusay mo sa bawat taon sa Stryde. I-tap ang isang record para buksan ang session na nagtakda nito.</string>
+    <string name="records_empty_title">Wala pang record</string>
+    <string name="records_empty_body">Mag-log ng ilang session at lalabas dito ang pinakamabibilis mong takbo, pinakamahahabang lakad at pinakamataas na akyat.</string>
+    <string name="records_estimated">Mula sa pace ng session</string>
+    <plurals name="records_session_count">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d session</item>
+    </plurals>
+    <string name="record_fastest_1k">Pinakamabilis na 1 km</string>
+    <string name="record_fastest_mile">Pinakamabilis na milya</string>
+    <string name="record_fastest_5k">Pinakamabilis na 5 km</string>
+    <string name="record_fastest_10k">Pinakamabilis na 10 km</string>
+    <string name="record_fastest_half">Pinakamabilis na half marathon</string>
+    <string name="record_fastest_marathon">Pinakamabilis na marathon</string>
+    <string name="record_longest_distance">Pinakamalayong distansya</string>
+    <string name="record_longest_duration">Pinakamahabang tagal</string>
+    <string name="record_most_elevation">Pinakamataas na akyat</string>
+    <string name="record_new_pr">Bagong PR</string>
+    <string name="record_celebrate_body">%1$s · %2$s</string>
+    <plurals name="record_celebrate_more">
+        <item quantity="one">+%1$d pang record</item>
+        <item quantity="other">+%1$d pang record</item>
+    </plurals>
+</resources>

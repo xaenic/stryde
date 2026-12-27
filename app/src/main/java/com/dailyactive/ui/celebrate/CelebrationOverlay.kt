@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -95,6 +96,9 @@ private fun Celebration.moment(): Moment = when (this) {
         appString(R.string.celebrate_level_up), appString(R.string.celebrate_level, level), appString(R.string.celebrate_level_title, tr(levelTitle(level))),
         MedalStyles.gold, null, centerText = "$level",
     )
+    is Celebration.NewRecords -> com.dailyactive.ui.records.recordCelebrationText(this).let {
+        Moment(it.eyebrow, it.title, it.body, MedalStyles.gold, Icons.Rounded.EmojiEvents, chip = it.chip)
+    }
 }
 
 /**

@@ -81,6 +81,9 @@ sealed interface Celebration {
     data class WeekGoal(val weekStart: LocalDate, val days: Int) : Celebration { override val key get() = "week-$weekStart" }
     data class Streak(val days: Int, val at: Long = System.nanoTime()) : Celebration { override val key get() = "streak-$days-$at" }
     data class LevelUp(val level: Int) : Celebration { override val key get() = "level-$level" }
+    data class NewRecords(val sessionId: Long, val typeName: String, val records: List<com.dailyactive.domain.PersonalRecord>, val miles: Boolean) : Celebration {
+        override val key get() = "pr-$sessionId-${records.joinToString { it.kind.name + it.value }}"
+    }
 }
 
 /**
@@ -161,6 +164,9 @@ class Gamification(
     val celebrations: StateFlow<List<Celebration>> = queue.asStateFlow()
 
     fun dismiss(key: String) = queue.update { list -> list.filterNot { it.key == key } }
+
+    /** Queues a celebration from outside the engine (e.g. a new personal record). */
+    fun celebrate(c: Celebration) = queue.update { list -> if (list.any { it.key == c.key }) list else list + c }
 
     // Only touched by the single collector below. Declared before init so they exist when it starts.
     private var baselined = false

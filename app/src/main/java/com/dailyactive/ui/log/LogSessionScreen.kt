@@ -104,6 +104,7 @@ import com.dailyactive.ui.theme.slideUp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -148,6 +149,9 @@ class LogViewModel(
     private val prefill: Routes.LogPrefill? = null,
 ) : ViewModel() {
     val form = MutableStateFlow(LogForm())
+
+    // Records as they were before this save, read while the form is open so saving stays instant.
+    private val recordsBefore = viewModelScope.async { graph.records.snapshot() }
 
     init {
         viewModelScope.launch {
@@ -218,6 +222,8 @@ class LogViewModel(
             f.photos,
         )
         graph.garage.commit(f.id, savedId, f.typeId)
+        val before = recordsBefore.await()
+        graph.scope.launch { graph.records.checkSaved(savedId, before) }
         done()
     }
 

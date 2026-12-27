@@ -47,4 +47,7 @@ interface TrackDao {
 
     @Query("DELETE FROM track_point WHERE sessionId IS NULL")
     suspend fun clearStaged()
+
+    @Query("SELECT DISTINCT sessionId FROM track_point WHERE sessionId IS NOT NULL")
+    suspend fun sessionIdsWithPoints(): List<Long>
 }

@@ -161,6 +161,11 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
             ) {
                 item("hero") { Hero(item, type, miles) }
                 item("stats") { StatsGrid(item, miles, tint, Modifier.padding(horizontal = 20.dp)) }
+                item("records") {
+                    com.dailyactive.ui.records.SessionRecordsCard(s.id, miles, Modifier.padding(horizontal = 20.dp)) {
+                        nav.to(com.dailyactive.ui.nav.Routes.Records)
+                    }
+                }
                 if (s.place.isNotBlank() || s.notes.isNotBlank() || s.tags.isNotBlank()) {
                     item("about") { About(item, tint, Modifier.padding(horizontal = 20.dp).scaleUp("detail-about")) }
                 }
