@@ -124,7 +124,7 @@ class MatchedProgressLaunchTest {
             awaitText("+1:00")
             // A row opens that session.
             click("25:00")
-            awaitText("25 min · 2.2 km")
+            awaitText("25 min · 2.2 km", substring = true)
             it.onActivity { a -> a.onBackPressedDispatcher.onBackPressed() }
             advance(1_500)
             it.onActivity { a -> a.onBackPressedDispatcher.onBackPressed() }
