@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
@@ -95,7 +96,11 @@ class AppLaunchLightFilipinoTest {
             advance(1_500)
             val texts = visibleTexts()
             assertTrue("log screen not in Filipino: ${texts.take(40)}", texts.any { s(R.string.log_title) in it || s(R.string.log_save_activity) in it })
-            assertTrue("built-in type names not translated: ${texts.take(40)}", texts.any { "Motorsiklo" in it })
+            // The activity picker lists every type.
+            compose.onAllNodesWithContentDescription(s(R.string.log_change_activity))[0].performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            val picker = visibleTexts()
+            assertTrue("built-in type names not translated: ${picker.take(40)}", picker.any { "Motorsiklo" in it })
         }
         // Domain text: numbers are carried into the translated template.
         assertEquals("Panatilihin ang 7-araw na streak.", tr("Keep a 7-day streak going."))

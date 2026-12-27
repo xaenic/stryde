@@ -68,6 +68,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
+import com.dailyactive.domain.stepDuration
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.rounded.Add
@@ -146,9 +148,6 @@ data class LogForm(
         ?.let { it.durationSec % 60 } ?: 0
     val valid get() = typeId != null && durationSec > 0
 }
-
-/** One-tap durations, in minutes. */
-private val DurationPresets = listOf(15, 30, 45, 60, 90)
 
 class LogViewModel(
     private val graph: AppGraph,
@@ -254,7 +253,16 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
     val miles = overview.settings.useMiles
     val types = overview.types.filter { it.enabled || it.id == form.typeId }
     val type = form.typeId?.let { overview.typesById[it] }
+    // A new log starts on the activity done most recently (or the first one), so the common case
+    // is just "Save": nobody has to pick from a list first.
+    LaunchedEffect(form.loaded, form.typeId, types) {
+        if (!form.loaded || form.typeId != null || types.isEmpty()) return@LaunchedEffect
+        val recent = overview.sessions.firstOrNull { s -> types.any { it.id == s.session.typeId } }?.session?.typeId
+        vm.edit { it.copy(typeId = recent ?: types.first().id) }
+    }
     var pickDate by remember { mutableStateOf(false) }
+    var pickType by remember { mutableStateOf(false) }
+    var exactDuration by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
@@ -290,79 +298,22 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
             ) {
                 // A running timer is worth showing; the way to start one is the header's timer icon.
                 if (form.id == 0L && form.prefilledFrom == null) StartTimerCard(onClick = { nav.timer() })
-                Label(stringResource(R.string.home_activity))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.slideUp("log-types")) {
-                    items(types, key = { it.id }) { t ->
-                        val selected = t.id == form.typeId
-                        Column(
-                            Modifier.clip(RoundedCornerShape(18.dp))
-                                .background(if (selected) t.tint.copy(alpha = 0.18f) else DA.surface)
-                                .clickable { vm.edit { it.copy(typeId = t.id) } }
-                                .padding(horizontal = 14.dp, vertical = 12.dp)
-                                .pop(selected, selected),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            ActivityBadge(t, size = 40.dp)
-                            Spacer(Modifier.height(6.dp))
-                            Text(t.name, style = MaterialTheme.typography.labelMedium, color = if (selected) DA.text else DA.text2)
-                        }
-                    }
-                }
-
-                DACard(Modifier.fillMaxWidth().scaleUp("log-when")) {
-                    Label(stringResource(R.string.log_when))
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Chip(form.date.format(com.dailyactive.ui.i18n.localDate("EEE d MMM yyyy")), Modifier.weight(1f)) { pickDate = true }
-                        Chip(form.time.format(com.dailyactive.ui.i18n.localDate("HH:mm")), Modifier.width(96.dp)) { pickTime = true }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    Label(stringResource(R.string.log_duration))
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        buildString {
-                            if (form.hours > 0) append("${form.hours} h ")
-                            append(stringResource(R.string.settings_minutes_value, form.minutes))
-                            if (form.existing?.source == "gps" && form.durationSec % 60 > 0) append(stringResource(R.string.log_seconds_suffix, form.durationSec % 60))
-                        },
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    // Most sessions are a round number: one tap. The sliders are there for anything else.
-                    val total = form.hours * 60 + form.minutes
-                    var custom by rememberSaveable { mutableStateOf(total !in DurationPresets) }
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        DurationPresets.forEach { m ->
-                            val on = !custom && total == m
-                            FilterChip(
-                                on, { custom = false; vm.edit { it.copy(hours = m / 60, minutes = m % 60) } },
-                                { Text(if (m < 60) "$m" else "${m / 60}h" + if (m % 60 > 0) "${m % 60}" else "") },
-                                Modifier.pop(on, on),
-                            )
-                        }
-                        FilterChip(custom, { custom = !custom }, { Icon(Icons.Rounded.Tune, stringResource(R.string.log_duration), Modifier.size(18.dp)) })
-                    }
-                    if (custom) Column(Modifier.slideUp("log-custom-duration")) {
-                        Text(stringResource(R.string.log_hours), style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                        Slider(
-                            form.hours.toFloat(), { v -> vm.edit { it.copy(hours = v.toInt()) } }, valueRange = 0f..12f, steps = 11,
-                            colors = sliderColors(),
-                        )
-                        Text(stringResource(R.string.log_minutes), style = MaterialTheme.typography.labelMedium, color = DA.muted)
-                        Slider(
-                            form.minutes.toFloat(), { v -> vm.edit { it.copy(minutes = (v.toInt() / 5) * 5) } }, valueRange = 0f..55f, steps = 10,
-                            colors = sliderColors(),
-                        )
-                    }
-                }
-
+                ActivityCard(type) { pickType = true }
+                DurationStepper(
+                    buildString {
+                        if (form.hours > 0) append("${form.hours} h ")
+                        if (form.minutes > 0 || form.hours == 0) append(stringResource(R.string.settings_minutes_value, form.minutes))
+                        if (form.existing?.source == "gps" && form.durationSec % 60 > 0) append(stringResource(R.string.log_seconds_suffix, form.durationSec % 60))
+                    }.trim(),
+                    onStep = { up ->
+                        haptics.tick()
+                        vm.edit { val m = stepDuration(it.hours * 60 + it.minutes, up); it.copy(hours = m / 60, minutes = m % 60) }
+                    },
+                    onExact = { exactDuration = true },
+                )
+                WhenRow(form.date, form.time, onDate = { pickDate = true }, onTime = { pickTime = true })
                 if (type?.tracksDistance != false) {
-                    OutlinedTextField(
-                        form.distance, { v -> vm.edit { it.copy(distance = v.filter { c -> c.isDigit() || c == '.' || c == ',' }) } },
-                        label = { Text(stringResource(R.string.log_distance, distanceUnit(miles))) }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    DistanceRow(form.distance, distanceUnit(miles)) { v -> vm.edit { it.copy(distance = v) } }
                 }
                 // Only shows for types with a vehicle (rides), where picking one matters.
                 com.dailyactive.ui.garage.SessionGaragePicker(form.id, form.typeId, form.existing)
@@ -456,6 +407,22 @@ fun LogSessionScreen(nav: Nav, route: Routes.LogSession, prefill: Routes.LogPref
         PhotoViewer(viewer)
     }
 
+    if (pickType) ActivityPickerSheet(types, form.typeId, onPick = { t -> haptics.tick(); vm.edit { it.copy(typeId = t.id) }; pickType = false }) { pickType = false }
+    if (exactDuration) {
+        AlertDialog(
+            onDismissRequest = { exactDuration = false },
+            confirmButton = { TextButton({ exactDuration = false }) { Text(stringResource(R.string.action_ok)) } },
+            title = { Text(stringResource(R.string.log_duration)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.log_hours) + " · ${form.hours}", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                    Slider(form.hours.toFloat(), { v -> vm.edit { it.copy(hours = v.toInt()) } }, valueRange = 0f..12f, steps = 11, colors = sliderColors())
+                    Text(stringResource(R.string.log_minutes) + " · ${form.minutes}", style = MaterialTheme.typography.labelMedium, color = DA.muted)
+                    Slider(form.minutes.toFloat(), { v -> vm.edit { it.copy(minutes = v.toInt()) } }, valueRange = 0f..59f, steps = 58, colors = sliderColors())
+                }
+            },
+        )
+    }
     if (pickDate) {
         val state = rememberDatePickerState(form.date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
         DatePickerDialog(

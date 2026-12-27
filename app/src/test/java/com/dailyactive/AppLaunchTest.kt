@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
@@ -269,6 +270,9 @@ class AppLaunchTest {
 
             click("Today")
             compose.onNodeWithContentDescription("Log activity").performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            // The activity is one card now; its picker sheet lists every type.
+            compose.onAllNodesWithContentDescription("Change activity")[0].performSemanticsAction(SemanticsActions.OnClick)
             advance(1_500)
             click("Motorcycle ride")
             awaitText("VEHICLE")

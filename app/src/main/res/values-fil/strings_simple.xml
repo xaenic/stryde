@@ -6,4 +6,12 @@
     <string name="track_options_pace">Target %1$s</string>
     <string name="log_add_details">Magdagdag ng detalye</string>
     <string name="home_start_activity">Simulan ang aktibidad</string>
+    <string name="log_change_activity">Palitan ang aktibidad</string>
+    <string name="log_pick_activity">Pumili ng aktibidad</string>
+    <string name="log_less_time">Bawasan ang oras</string>
+    <string name="log_more_time">Dagdagan ang oras</string>
+    <string name="log_exact_duration">Eksaktong tagal</string>
+    <string name="log_today">Ngayon</string>
+    <string name="log_yesterday">Kahapon</string>
+    <string name="log_distance_label">Layo</string>
 </resources>

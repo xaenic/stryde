@@ -6,4 +6,12 @@
     <string name="track_options_pace">Objetivo %1$s</string>
     <string name="log_add_details">Añadir detalles</string>
     <string name="home_start_activity">Empezar actividad</string>
+    <string name="log_change_activity">Cambiar actividad</string>
+    <string name="log_pick_activity">Elige una actividad</string>
+    <string name="log_less_time">Menos tiempo</string>
+    <string name="log_more_time">Más tiempo</string>
+    <string name="log_exact_duration">Duración exacta</string>
+    <string name="log_today">Hoy</string>
+    <string name="log_yesterday">Ayer</string>
+    <string name="log_distance_label">Distancia</string>
 </resources>
