@@ -186,3 +186,18 @@ fun Modifier.appBackground(): Modifier = drawBehind {
         ),
     )
 }
+
+/**
+ * Every switch in the app. Off shows a grey knob and an outline on a dark track, so it still reads
+ * as a switch: Material's default draws the off knob in the outline colour, which in this dark
+ * palette matches the track and left an empty pill.
+ */
+@androidx.compose.runtime.Composable
+fun daSwitchColors() = androidx.compose.material3.SwitchDefaults.colors(
+    checkedThumbColor = DA.voltInk,
+    checkedTrackColor = DA.volt,
+    checkedBorderColor = DA.volt,
+    uncheckedThumbColor = DA.text2,
+    uncheckedTrackColor = DA.surface2,
+    uncheckedBorderColor = DA.muted,
+)

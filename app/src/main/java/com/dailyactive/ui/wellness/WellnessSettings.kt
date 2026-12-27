@@ -54,7 +54,7 @@ fun WellnessSettings(settings: AppSettings, nav: Nav, modifier: Modifier = Modif
                     if (on) haptics.forceToggle(true)
                     update { it.copy(hapticsEnabled = on) }
                 },
-                colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+                colors = com.dailyactive.ui.theme.daSwitchColors(),
                 modifier = Modifier.pop(settings.hapticsEnabled),
             )
         }

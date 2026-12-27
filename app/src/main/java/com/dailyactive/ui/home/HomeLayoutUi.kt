@@ -229,7 +229,7 @@ private fun CardRow(card: HomeCard, layout: HomeLayout, onMove: (Int) -> Unit, o
         Switch(
             shown, onToggle,
             modifier = Modifier.pop(shown),
-            colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+            colors = com.dailyactive.ui.theme.daSwitchColors(),
         )
     }
 }

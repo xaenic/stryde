@@ -106,6 +106,6 @@ internal fun CoachSwitch(label: String, checked: Boolean, toggle: (Boolean) -> U
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Switch(checked, toggle, modifier = Modifier.pop(checked).semantics { contentDescription = label })
+        Switch(checked, toggle, modifier = Modifier.pop(checked).semantics { contentDescription = label }, colors = com.dailyactive.ui.theme.daSwitchColors())
     }
 }

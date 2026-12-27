@@ -126,7 +126,7 @@ private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (
             }
             Switch(
                 checked, onChange, modifier = Modifier.pop(checked),
-                colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+                colors = com.dailyactive.ui.theme.daSwitchColors(),
             )
         }
     }

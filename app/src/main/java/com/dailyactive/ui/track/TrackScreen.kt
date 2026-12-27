@@ -251,7 +251,7 @@ internal fun AutoPauseCard(checked: Boolean, enabled: Boolean, toggle: () -> Uni
                 Text(stringResource(R.string.track_auto_pause), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.track_auto_pause_body), style = MaterialTheme.typography.bodySmall, color = DA.text2)
             }
-            Switch(checked, onCheckedChange = { toggle() }, enabled = enabled, modifier = Modifier.pop(checked))
+            Switch(checked, onCheckedChange = { toggle() }, enabled = enabled, modifier = Modifier.pop(checked), colors = com.dailyactive.ui.theme.daSwitchColors())
         }
     }
 }

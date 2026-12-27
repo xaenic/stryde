@@ -284,7 +284,7 @@ private fun ReminderSettings(s: HydrationSettings, update: (((HydrationSettings)
                     if (!on) update { it.copy(remindersEnabled = false) }
                     else gate.request { update { it.copy(remindersEnabled = true) } }
                 },
-                colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+                colors = com.dailyactive.ui.theme.daSwitchColors(),
                 modifier = Modifier.pop(s.remindersEnabled),
             )
         }

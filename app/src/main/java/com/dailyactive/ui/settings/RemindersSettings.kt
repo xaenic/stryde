@@ -144,7 +144,7 @@ private fun ReminderRow(kind: ReminderKind, enabled: Boolean, minute: Int, onTog
             checked = enabled,
             onCheckedChange = { onToggle(kind, it) },
             modifier = Modifier.pop(enabled),
-            colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+            colors = com.dailyactive.ui.theme.daSwitchColors(),
         )
     }
 

@@ -59,7 +59,7 @@ fun WatchesSettings(modifier: Modifier = Modifier) {
             Spacer(Modifier.width(12.dp))
             Switch(
                 prefs.enabled, { on -> haptics.toggle(on); scope.launch { bridge.setEnabled(on) } },
-                colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+                colors = com.dailyactive.ui.theme.daSwitchColors(),
             )
         }
 

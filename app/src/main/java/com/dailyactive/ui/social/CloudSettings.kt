@@ -81,6 +81,7 @@ fun SessionCloudSharing(session: Session?) {
                     }
                 },
                 modifier = Modifier.pop(share != 0L),
+                colors = com.dailyactive.ui.theme.daSwitchColors(),
             )
         }
         error?.let { Text(it, color = DA.sunrise, style = MaterialTheme.typography.bodySmall) }

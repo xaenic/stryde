@@ -134,7 +134,7 @@ fun SettingsScreen(nav: Nav) {
                         }
                         Switch(
                             type.enabled, { on -> haptics.toggle(on); scope.launch { graph.types.save(type.copy(enabled = on)) } },
-                            colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+                            colors = com.dailyactive.ui.theme.daSwitchColors(),
                         )
                     }
                 }

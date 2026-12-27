@@ -252,7 +252,7 @@ private fun Toggle(title: String, body: String, checked: Boolean, enabled: Boole
         }
         Switch(
             checked, onChange, enabled = enabled,
-            colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+            colors = com.dailyactive.ui.theme.daSwitchColors(),
             modifier = Modifier.pop(checked, enabled),
         )
     }

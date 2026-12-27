@@ -131,7 +131,7 @@ fun WatchLinkSwitch(modifier: Modifier = Modifier) {
         Switch(
             prefs.runsInBackground, { on -> haptics.toggle(on); scope.launch { bridge.setKeepRunning(on) } },
             enabled = prefs.enabled,
-            colors = SwitchDefaults.colors(checkedTrackColor = DA.volt, checkedThumbColor = DA.voltInk),
+            colors = com.dailyactive.ui.theme.daSwitchColors(),
         )
     }
 }
