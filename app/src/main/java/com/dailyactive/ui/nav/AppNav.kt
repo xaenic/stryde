@@ -157,6 +157,9 @@ object Routes {
 
     /** Readiness detail: factors and the training load chart. */
     @Serializable data object Recovery
+
+    /** A new-session form dated [epochDay], from a History calendar day (ui/yearcalendar/). */
+    @Serializable data class LogOnDate(val epochDay: Long)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -299,6 +302,7 @@ fun AppNav() {
             composable<Routes.Challenges> { ChallengesScreen(nav) }
             composable<Routes.Goals> { GoalsScreen(nav) }
             composable<Routes.Calendar> { CalendarScreen(nav, it.toRoute<Routes.Calendar>().year) }
+            composable<Routes.LogOnDate> { com.dailyactive.ui.yearcalendar.LogOnDateScreen(nav, it.toRoute<Routes.LogOnDate>().epochDay) }
             composable<Routes.Weight> { WeightScreen(nav) }
             composable<Routes.FullRouteMap> { com.dailyactive.ui.map.FullRouteMapScreen(nav, it.toRoute<Routes.FullRouteMap>().sessionId) }
             composable<Routes.RouteHeatmap> { com.dailyactive.ui.map.RouteHeatmapScreen(nav) }

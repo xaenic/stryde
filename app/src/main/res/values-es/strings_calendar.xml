@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ycal_mode_list">Lista</string>
+    <string name="ycal_mode_calendar">Calendario</string>
+    <string name="ycal_previous_year">Año anterior</string>
+    <string name="ycal_next_year">Año siguiente</string>
+    <string name="ycal_all_types">Todas las actividades</string>
+    <string name="ycal_year_summary">%1$s días activos · %2$s</string>
+    <string name="ycal_heatmap_title">Tu año</string>
+    <string name="ycal_heatmap_subtitle">Minutos activos por día</string>
+    <string name="ycal_heatmap_a11y">Calendario de actividad de %1$s: %2$s días activos. Toca un día para ver sus sesiones.</string>
+    <string name="ycal_legend_less">Menos</string>
+    <string name="ycal_legend_more">Más</string>
+    <string name="ycal_legend_outline">No cuenta</string>
+    <string name="ycal_months_title">Meses</string>
+    <string name="ycal_months_subtitle">Toca un mes para abrirlo</string>
+    <string name="ycal_month_active_days">%1$s activos</string>
+    <string name="ycal_month_a11y">%1$s: %2$s días activos, %3$s sesiones</string>
+    <plurals name="ycal_day_summary">
+        <item quantity="one">%1$s activos · %2$s sesión</item>
+        <item quantity="other">%1$s activos · %2$s sesiones</item>
+    </plurals>
+    <string name="ycal_day_outline_only">Registrado, pero no cuenta para tu racha</string>
+    <string name="ycal_log_for_day">Registrar actividad</string>
+    <string name="ycal_future_day">Este día aún no ha llegado.</string>
+    <string name="ycal_empty_year">Aún no hay sesiones en %1$s. Los días activos se iluminarán aquí.</string>
+</resources>

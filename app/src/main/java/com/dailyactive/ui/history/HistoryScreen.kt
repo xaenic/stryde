@@ -86,6 +86,22 @@ private fun rangeOf(kind: String, from: Long, to: Long): DateRange = when (kind)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(nav: Nav) {
+    var calendarMode by rememberSaveable { mutableStateOf(false) }
+    val header: @Composable () -> Unit = {
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().slideUp("history-title"),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.history_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            com.dailyactive.ui.yearcalendar.HistoryModeToggle(calendarMode, { calendarMode = it }, Modifier.padding(start = 8.dp))
+        }
+    }
+    if (calendarMode) {
+        com.dailyactive.ui.yearcalendar.YearCalendarView(nav, header)
+        return
+    }
     val state by overviewViewModel().state.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
@@ -115,9 +131,7 @@ fun HistoryScreen(nav: Nav) {
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = BottomBarClearance),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item("title") {
-            Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.slideUp("history-title"))
-        }
+        item("title") { header() }
         item("search") {
             OutlinedTextField(
                 text, { text = it },

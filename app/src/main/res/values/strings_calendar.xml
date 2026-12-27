@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ycal_mode_list">List</string>
+    <string name="ycal_mode_calendar">Calendar</string>
+    <string name="ycal_previous_year">Previous year</string>
+    <string name="ycal_next_year">Next year</string>
+    <string name="ycal_all_types">All activities</string>
+    <string name="ycal_year_summary">%1$s active days · %2$s</string>
+    <string name="ycal_heatmap_title">Your year</string>
+    <string name="ycal_heatmap_subtitle">Active minutes by day</string>
+    <string name="ycal_heatmap_a11y">Activity calendar for %1$s: %2$s active days. Tap a day to see its sessions.</string>
+    <string name="ycal_legend_less">Less</string>
+    <string name="ycal_legend_more">More</string>
+    <string name="ycal_legend_outline">Not counted</string>
+    <string name="ycal_months_title">Months</string>
+    <string name="ycal_months_subtitle">Tap a month to open it</string>
+    <string name="ycal_month_active_days">%1$s active</string>
+    <string name="ycal_month_a11y">%1$s: %2$s active days, %3$s sessions</string>
+    <plurals name="ycal_day_summary">
+        <item quantity="one">%1$s active · %2$s session</item>
+        <item quantity="other">%1$s active · %2$s sessions</item>
+    </plurals>
+    <string name="ycal_day_outline_only">Logged, but doesn\'t count toward your streak</string>
+    <string name="ycal_log_for_day">Log activity</string>
+    <string name="ycal_future_day">This day hasn\'t happened yet.</string>
+    <string name="ycal_empty_year">No sessions in %1$s yet. Days you\'re active will light up here.</string>
+</resources>

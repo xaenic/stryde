@@ -264,6 +264,55 @@ class AppLaunchTest {
         }
     }
 
+    /** History → Calendar shows the year, opens today's sessions from the month grid, then logs on that date. */
+    @Test fun historyCalendarOpensADay() {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        val today = LocalDate.now()
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, goalYear = today.year, animationSpeed = 1f) }
+            val zone = ZoneId.systemDefault()
+            listOf("jogging" to "Calendar loop", "motorcycle" to "Calendar ride").forEach { (type, place) ->
+                graph.sessions.save(
+                    Session(typeId = type, startAt = today.atTime(0, 30).atZone(zone).toInstant().toEpochMilli(),
+                        epochDay = 0, durationSec = 40 * 60, place = place),
+                    emptyList(),
+                )
+            }
+        }
+        compose.mainClock.autoAdvance = false
+        try { ActivityScenario.launch(MainActivity::class.java).use {
+            fun awaitText(label: String) = compose.waitUntil(5_000) {
+                advance(32)
+                compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()
+            }
+            advance(3_000)
+            dismissCelebrations()
+            compose.onAllNodesWithText("History")[0].performClick()
+            advance(1_500)
+            compose.onNodeWithText("Calendar").performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            awaitText("Your year".uppercase())
+            assertTrue("year switcher missing", compose.onAllNodesWithText(today.year.toString()).fetchSemanticsNodes().isNotEmpty())
+            compose.onAllNodes(hasScrollToKeyAction())[0].performScrollToKey("ycal-grid")
+            advance(800)
+            compose.onNode(androidx.compose.ui.test.hasTestTag("ycal-day-${today.toEpochDay()}"))
+                .performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            awaitText("Log activity")
+            assertTrue("day sheet sessions missing: ${visibleTexts().take(40)}",
+                compose.onAllNodesWithText("Jogging", substring = true).fetchSemanticsNodes().isNotEmpty())
+            compose.onAllNodesWithText("Log activity")[0].performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            compose.waitUntil(5_000) {
+                advance(32)
+                visibleTexts().any { "Save activity" in it }
+            }
+        } } finally {
+            runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
+        }
+    }
+
     private fun clickBack() {
         compose.onNodeWithContentDescription("Back").performSemanticsAction(SemanticsActions.OnClick)
         advance(1_500)
