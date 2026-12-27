@@ -12,6 +12,8 @@ import android.content.pm.ServiceInfo
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.LocationRequest
+import android.os.Build
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
@@ -25,7 +27,11 @@ import com.dailyactive.coach.CoachStore
 import com.dailyactive.coach.TrackCoach
 import com.dailyactive.data.Session
 import com.dailyactive.data.TrackPoint
+import com.dailyactive.domain.FixFilter
+import com.dailyactive.domain.FixVerdict
 import com.dailyactive.domain.GeoFix
+import com.dailyactive.domain.PositionSmoother
+import com.dailyactive.domain.TrackSampling
 import com.dailyactive.domain.LiveTrackCheckpoint
 import com.dailyactive.domain.PaceTarget
 import com.dailyactive.domain.TrackRecorder
@@ -33,6 +39,7 @@ import com.dailyactive.domain.TrackResumePlan
 import com.dailyactive.domain.TrackStats
 import com.dailyactive.domain.checkpoint
 import com.dailyactive.domain.planTrackResume
+import com.dailyactive.domain.trackSampling
 import com.dailyactive.platform.background.LiveSessionStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -69,6 +76,9 @@ class TrackingService : Service(), LocationListener {
     private var wakeRefreshedAt = 0L
     private var gpsOff = false
     private var userStopped = false
+    private var sampling: TrackSampling = trackSampling("")
+    private var fixFilter: FixFilter? = null
+    private var smoother: PositionSmoother? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -77,6 +87,8 @@ class TrackingService : Service(), LocationListener {
             START -> if (track == null) start(intent) else Unit
             // A null intent is Android restarting the service after it killed the process.
             null, RESUME -> if (track == null) resume()
+            // Also sent when the service had died, so the stored recording is cleared either way.
+            DISCARD -> discard()
             TOGGLE, AUTO_PAUSE, STOP -> scope.launch {
                 operations.withLock {
                     val current = recorder ?: return@withLock
@@ -90,6 +102,8 @@ class TrackingService : Service(), LocationListener {
                             } else {
                                 current.setPaused(!current.paused, now)
                             }
+                            fixFilter?.reset()
+                            smoother?.reset()
                             if (track?.error == HELD_NOTE) track = track?.copy(error = null)
                         }
                         AUTO_PAUSE -> current.setAutoPause(!current.autoPause, now)
@@ -124,7 +138,7 @@ class TrackingService : Service(), LocationListener {
         val leftover = LiveSessionStore.loadTrack(this)
         startedAt = System.currentTimeMillis()
         base = checkpointFor(initial)
-        begin(initial, TrackRecorder(SystemClock.elapsedRealtime(), initial.autoPause)) {
+        begin(initial, TrackRecorder(SystemClock.elapsedRealtime(), initial.autoPause, smoothed = true)) {
             if (leftover != null) salvage(leftover)
             graph.db.tracks().clearStaged()
         }
@@ -155,7 +169,7 @@ class TrackingService : Service(), LocationListener {
                 startedAt = saved.startedAt
                 base = saved
                 val now = SystemClock.elapsedRealtime()
-                val recorder = TrackRecorder(now, saved.autoPause).apply {
+                val recorder = TrackRecorder(now, saved.autoPause, smoothed = true).apply {
                     restore(plan.elapsedMs, saved.meters, saved.movingSeconds, saved.elevationGain, plan.paused, now)
                 }
                 TrackNotifications.dismissInterrupted(this)
@@ -188,6 +202,9 @@ class TrackingService : Service(), LocationListener {
     private fun begin(initial: LiveTrack, ready: TrackRecorder, prepare: suspend () -> Unit) {
         track = initial
         Tracking.update(initial)
+        sampling = trackSampling(initial.typeId)
+        fixFilter = FixFilter(sampling, SystemClock.elapsedRealtime())
+        smoother = PositionSmoother(sampling.processNoise)
         val trackCoach = TrackCoach(this, miles)
         coach = trackCoach
         scope.launch { CoachStore(this@TrackingService).preferences.collect { trackCoach.configure(it, track) } }
@@ -217,11 +234,28 @@ class TrackingService : Service(), LocationListener {
         }
     }
 
+    /**
+     * GPS always, plus the platform's fused provider at high accuracy where Android has one (12+),
+     * or the network provider before that. The foreground service keeps both running in the
+     * background. The interval follows the activity (see [trackSampling]).
+     */
     @SuppressLint("MissingPermission")
     private fun subscribe(): Boolean {
-        val registered = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).map { provider ->
+        val fused = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            runCatching { locations.hasProvider(LocationManager.FUSED_PROVIDER) }.getOrDefault(false)
+        val providers = listOf(LocationManager.GPS_PROVIDER, if (fused) LocationManager.FUSED_PROVIDER else LocationManager.NETWORK_PROVIDER)
+        val registered = providers.map { provider ->
             try {
-                locations.requestLocationUpdates(provider, 1000L, 0f, this@TrackingService, Looper.getMainLooper())
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val request = LocationRequest.Builder(sampling.intervalMs)
+                        .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
+                        .setMinUpdateIntervalMillis(sampling.minIntervalMs)
+                        .setMinUpdateDistanceMeters(0f)
+                        .build()
+                    locations.requestLocationUpdates(provider, request, mainExecutor, this@TrackingService)
+                } else {
+                    locations.requestLocationUpdates(provider, sampling.intervalMs, 0f, this@TrackingService, Looper.getMainLooper())
+                }
                 true
             } catch (exception: RuntimeException) {
                 Log.w(TAG, "Unable to subscribe to $provider", exception)
@@ -271,7 +305,12 @@ class TrackingService : Service(), LocationListener {
                     latestFixAt = time
                 }
                 if (fix.usable) track = track?.copy(position = com.dailyactive.domain.RouteCoordinate(fix.latitude, fix.longitude))
-                val accepted = current.record(fix)
+                // Poor, warming-up and impossible fixes never reach the recorder. Accepted ones are
+                // smoothed for distance and pace, but the point stored is the raw fix.
+                val verdict = fixFilter?.check(fix) ?: FixVerdict.ACCEPT
+                val smoothing = smoother
+                val smoothed = if (verdict == FixVerdict.ACCEPT) smoothing?.smooth(fix) ?: fix else null
+                val accepted = smoothed?.takeIf { smoothing?.settled != false }?.let(current::record)
                 if (accepted != null) {
                     pending += TrackPoint(
                         lat = fix.latitude, lon = fix.longitude, altitude = location.altitude.takeIf { location.hasAltitude() },
@@ -310,6 +349,27 @@ class TrackingService : Service(), LocationListener {
         if (pending.isEmpty()) return
         graph.db.tracks().insert(pending.toList())
         pending.clear()
+    }
+
+    /**
+     * Throws the recording away: no session, so no badges or streak. The stored checkpoint and
+     * staged points are cleared on the app's scope so stopping the service can't cancel it.
+     */
+    private fun discard() {
+        userStopped = true
+        recorder = null
+        track = null
+        pending.clear()
+        locations.removeUpdates(this)
+        releaseWakeLock()
+        Tracking.update(null)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        // At once, so a restart a moment from now has nothing to resume.
+        LiveSessionStore.clearTrack(this)
+        val app = applicationContext
+        // Waits for any point write in flight, so nothing is staged again after the clear.
+        graph.scope.launch { operations.withLock { Tracking.discardStored(app) } }
+        stopSelf()
     }
 
     private suspend fun finish(current: TrackRecorder, now: Long) {
@@ -473,6 +533,7 @@ class TrackingService : Service(), LocationListener {
         internal const val TOGGLE = "com.dailyactive.tracking.TOGGLE"
         internal const val AUTO_PAUSE = "com.dailyactive.tracking.AUTO_PAUSE"
         internal const val STOP = "com.dailyactive.tracking.STOP"
+        internal const val DISCARD = "com.dailyactive.tracking.DISCARD"
         internal const val TYPE = "type"
         internal const val NAME = "name"
         internal const val AUTO_PAUSE_ENABLED = "autoPause"

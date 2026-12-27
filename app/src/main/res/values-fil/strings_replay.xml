@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Discard a recording -->
+    <string name="trk_discard">Itapon</string>
+    <string name="trk_discard_title">Itapon ang recording na ito?</string>
+    <string name="trk_discard_body">Hindi mase-save ang iyong ruta at oras.</string>
+    <string name="trk_keep_recording">Ituloy ang recording</string>
+    <string name="trk_discarded">Itinapon ang recording</string>
+    <string name="trk_discard_recording">Itapon ang recording</string>
+    <string name="trk_discard_saved_body">Aalisin nito ang session na kare-record mo lang, kasama ang ruta at oras nito.</string>
+    <string name="trk_keep_session">Itago</string>
+
+    <!-- GPS signal -->
+    <string name="gps_signal_none">Walang GPS</string>
+    <string name="gps_signal_weak">Mahina ang GPS</string>
+    <string name="gps_signal_ok">Ayos ang GPS</string>
+    <string name="gps_signal_strong">Malakas ang GPS</string>
+
+    <!-- Route replay -->
+    <string name="replay_title">Replay</string>
+    <string name="replay_route">I-replay ang ruta</string>
+    <string name="replay_play">I-play</string>
+    <string name="replay_pause">I-pause</string>
+    <string name="replay_restart">Ulitin</string>
+    <string name="replay_speed">Bilis ng playback %1$s</string>
+    <string name="replay_position">Posisyon sa replay</string>
+    <string name="replay_elevation">Taas</string>
+    <string name="replay_split">Split %1$s · %2$s</string>
+    <string name="replay_motion_off">Naka-off ang galaw, kaya i-drag ang bar para umusad sa ruta.</string>
+</resources>

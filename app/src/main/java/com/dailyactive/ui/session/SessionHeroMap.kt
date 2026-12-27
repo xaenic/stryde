@@ -15,6 +15,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,13 +40,15 @@ import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.EnterEasing
 import com.dailyactive.ui.theme.LocalSpeed
 import com.dailyactive.ui.theme.ms
+import com.dailyactive.ui.theme.pressClickable
+import com.dailyactive.ui.theme.scaleUp
 
 /**
  * The big map at the top of a GPS session, edge to edge under the status bar. It doesn't pan (the
  * page scrolls over it); a tap opens the full-screen map. [analysis] is null while it's computed.
  */
 @Composable
-internal fun SessionHeroMap(analysis: RouteAnalysis?, scrub: Double?, onExpand: () -> Unit) {
+internal fun SessionHeroMap(analysis: RouteAnalysis?, scrub: Double?, onReplay: (() -> Unit)? = null, onExpand: () -> Unit) {
     val expand = stringResource(R.string.maps_expand_map)
     Box(Modifier.fillMaxWidth().height(340.dp).background(DA.surface2)) {
         if (analysis != null) AnalysisMap(analysis, scrub, Modifier.fillMaxSize(), interactive = false)
@@ -57,6 +64,7 @@ internal fun SessionHeroMap(analysis: RouteAnalysis?, scrub: Double?, onExpand: 
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.OpenInFull, expand, tint = DA.text, modifier = Modifier.size(18.dp)) }
         }
+        if (onReplay != null && analysis?.hasRoute == true) ReplayButton(Modifier.align(Alignment.BottomStart), onReplay)
     }
 }
 
@@ -80,4 +88,19 @@ internal fun StickyScrubMap(analysis: RouteAnalysis?, scrub: Double?, heroHidden
             }
             .clip(RoundedCornerShape(18.dp)).background(DA.surface),
     ) { OutlineCanvas(analysis, scrub, Modifier.fillMaxSize()) }
+}
+
+/** "Replay" on the hero map: opens the flyby of this route. */
+@Composable
+private fun ReplayButton(modifier: Modifier, onClick: () -> Unit) {
+    val label = stringResource(R.string.replay_route)
+    Row(
+        modifier.padding(start = 16.dp, bottom = 22.dp).scaleUp("hero-replay").clip(CircleShape).background(DA.bg.copy(alpha = 0.85f))
+            .pressClickable(onClickLabel = label, onClick = onClick).padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(Icons.Rounded.PlayArrow, null, tint = DA.volt, modifier = Modifier.size(18.dp))
+        Text(stringResource(R.string.replay_title), style = MaterialTheme.typography.labelLarge, color = DA.text)
+    }
 }

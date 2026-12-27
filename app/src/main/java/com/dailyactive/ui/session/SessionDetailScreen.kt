@@ -169,7 +169,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                 item("hero") {
                     if (hasRoute) {
                         Column {
-                            com.dailyactive.ui.session.SessionHeroMap(analysis, scrub) {
+                            com.dailyactive.ui.session.SessionHeroMap(analysis, scrub, onReplay = { nav.to(com.dailyactive.ui.nav.Routes.RouteReplay(s.id)) }) {
                                 nav.to(com.dailyactive.ui.nav.Routes.FullRouteMap(s.id))
                             }
                             Hero(item, type, miles, withMap = true)

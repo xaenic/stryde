@@ -10,7 +10,10 @@ import com.dailyactive.domain.PaceTarget
 import com.dailyactive.domain.TrackStats
 import com.dailyactive.domain.distanceUnit
 import com.dailyactive.domain.fromMeters
+import com.dailyactive.DailyActiveApp
+import com.dailyactive.platform.background.LiveSessionStore
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -32,6 +35,7 @@ data class LiveTrack(
 
 internal const val TRACK_URI = "dailyactive://tracking"
 internal const val TRACK_LOG_URI = "dailyactive://tracking/log"
+internal const val TRACK_DISCARD_URI = "dailyactive://tracking/discard"
 
 object Tracking {
     private val current = MutableStateFlow<LiveTrack?>(null)
@@ -42,7 +46,16 @@ object Tracking {
     val error = startupError.asStateFlow()
 
     internal fun update(track: LiveTrack?) { current.value = track }
-    internal fun finished(id: Long) { completion.value = id }
+    internal fun finished(id: Long) {
+        lastFinished.value = id
+        completion.value = id
+    }
+    private val lastFinished = MutableStateFlow<Long?>(null)
+
+    /** The session the last recording saved, so its edit screen can still offer to discard it. */
+    val justFinished = lastFinished.asStateFlow()
+
+    fun forgetFinished(id: Long) { lastFinished.compareAndSet(id, null) }
     internal fun reportError(message: String?) { startupError.value = message }
 
     fun consumeCompletion(context: Context, id: Long) {
@@ -84,6 +97,39 @@ object Tracking {
         } catch (_: SecurityException) {
         }
     }
+
+    private val discardPrompt = MutableStateFlow(false)
+
+    /** True while the "Discard this recording?" sheet should show (asked from a button or the notification). */
+    val discardAsked = discardPrompt.asStateFlow()
+    fun askDiscard(value: Boolean = true) { discardPrompt.value = value }
+
+    /**
+     * Throws away the recording in progress: nothing is saved, so it earns no badges and doesn't
+     * count toward streaks or goals. Safe when the service already died: the checkpoint and staged
+     * points it left behind are cleared all the same.
+     */
+    fun discard(context: Context) {
+        discardPrompt.value = false
+        val app = context.applicationContext
+        try {
+            app.startService(Intent(app, TrackingService::class.java).setAction(TrackingService.DISCARD))
+        } catch (_: RuntimeException) {
+            // Not allowed to start it from here (background limits): clean up without the service.
+            LiveSessionStore.clearTrack(app)
+            update(null)
+            graph(app).scope.launch { discardStored(app) }
+        }
+    }
+
+    /** Removes everything a recording leaves on disk before it's saved. */
+    internal suspend fun discardStored(context: Context) {
+        LiveSessionStore.clearTrack(context)
+        graph(context).db.tracks().clearStaged()
+        TrackNotifications.dismissInterrupted(context)
+    }
+
+    private fun graph(context: Context) = (context.applicationContext as DailyActiveApp).graph
 
     fun togglePause(context: Context) = command(context, TrackingService.TOGGLE)
     fun toggleAutoPause(context: Context) = command(context, TrackingService.AUTO_PAUSE)
