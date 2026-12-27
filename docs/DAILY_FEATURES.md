@@ -6,6 +6,10 @@ The daily Orca automation ("Stryde daily feature") ships one new feature per run
 
 Logging with photos, templates and quick log; GPS tracking with auto-pause; streaks, weekly and per-type goals, plan days; stats and charts; achievements, levels, challenges; weight; steps; widget and quick-settings tile; onboarding; backup and restore; share cards; Stryde Cloud and friends (needs Supabase); Health Connect import/export and heart rate; OpenStreetMap routes, heatmap, saved trails, offline areas; voice coach, pace targets, intervals; 2027 Year in Review; motorcycle garage, fuel, maintenance, gear wear; water, sleep, readiness, training load; themes, accents, English/Spanish/Filipino; Wear OS app, tile, complications; Amazfit Bip 6 (Zepp OS) app and phone bridge; in-app updates. Also already built (found 2026-12-27, were listed as ideas): streak freezes, History search and filters, elevation profile on session detail.
 
+## In progress (coordinator, 2026-12-28)
+
+Don't pick these: Segments (own leaderboard, DB 6→7), Route builder, Matched activities and Progress chart, Activity titles and per-activity best efforts.
+
 ## Ideas not built yet
 
 Pick from here or add your own. Prefer small, complete, offline features that help someone stay active in 2027.
