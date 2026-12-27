@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_layout_customize">Customize Today</string>
+    <string name="home_layout_customize_body">Hide the cards you don\'t use and put the rest in your order.</string>
+    <string name="home_layout_reset">Reset to default</string>
+    <string name="home_layout_done">Done</string>
+    <string name="home_layout_move_up">Move %1$s up</string>
+    <string name="home_layout_move_down">Move %1$s down</string>
+    <string name="home_layout_always_shown">Always shown: greeting, streak, start tracking and recent activity.</string>
+    <string name="home_group_shortcuts">Shortcuts</string>
+    <string name="home_group_today">Your day</string>
+    <string name="home_group_goals">Goals &amp; progress</string>
+    <string name="home_group_more">More for you</string>
+    <string name="home_card_intervals">Interval training</string>
+    <string name="home_card_quick">Quick log</string>
+    <string name="home_card_templates">Templates</string>
+    <string name="home_card_today">Today\'s timeline</string>
+    <string name="home_card_steps">Steps</string>
+    <string name="home_card_readiness">Readiness</string>
+    <string name="home_card_water">Water</string>
+    <string name="home_card_sleep">Sleep</string>
+    <string name="home_card_plan">Weekly plan</string>
+    <string name="home_card_year_review">Year in review</string>
+    <string name="home_card_year">Year goal</string>
+    <string name="home_card_level">Level and XP</string>
+    <string name="home_card_challenges">Challenges</string>
+    <string name="home_card_achievements">Achievements</string>
+    <string name="home_card_on_this_day">On this day</string>
+    <string name="home_card_weight">Weight</string>
+    <string name="home_card_garage">Garage</string>
+    <string name="home_card_tip">Daily tip</string>
+    <string name="home_empty_title">Your first activity</string>
+    <string name="home_empty_body">Log a walk, a ride or a workout and it shows up here. One session starts your streak.</string>
+    <string name="home_empty_action">Log an activity</string>
+    <string name="settings_home_layout">Today screen</string>
+    <string name="settings_home_layout_body">Choose which cards show on Today and in what order.</string>
+</resources>

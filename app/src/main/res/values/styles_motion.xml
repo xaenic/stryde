@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Every Compose Dialog and AlertDialog opens in a window themed by these two styles from
+      androidx.compose.ui. They are redefined here, with the same items, so dialog windows rise
+      from the bottom instead of the platform's fade and zoom.
+    -->
+    <style name="StrydeDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/stryde_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/stryde_dialog_exit</item>
+    </style>
+
+    <style name="DialogWindowTheme">
+        <item name="android:windowClipToOutline">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@style/StrydeDialogAnimation</item>
+    </style>
+
+    <style name="FloatingDialogWindowTheme">
+        <item name="android:windowClipToOutline">false</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@style/StrydeDialogAnimation</item>
+    </style>
+</resources>

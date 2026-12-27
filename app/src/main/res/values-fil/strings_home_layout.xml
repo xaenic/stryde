@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_layout_customize">I-customize ang Ngayon</string>
+    <string name="home_layout_customize_body">Itago ang mga card na hindi mo ginagamit at ayusin ang iba ayon sa gusto mo.</string>
+    <string name="home_layout_reset">Ibalik sa default</string>
+    <string name="home_layout_done">Tapos na</string>
+    <string name="home_layout_move_up">Itaas ang %1$s</string>
+    <string name="home_layout_move_down">Ibaba ang %1$s</string>
+    <string name="home_layout_always_shown">Laging nakikita: pagbati, streak, pagsisimula ng tracking at kamakailang aktibidad.</string>
+    <string name="home_group_shortcuts">Mga shortcut</string>
+    <string name="home_group_today">Ang araw mo</string>
+    <string name="home_group_goals">Mga layunin at progreso</string>
+    <string name="home_group_more">Iba pa para sa iyo</string>
+    <string name="home_card_intervals">Interval training</string>
+    <string name="home_card_quick">Mabilisang log</string>
+    <string name="home_card_templates">Mga template</string>
+    <string name="home_card_today">Timeline ngayong araw</string>
+    <string name="home_card_steps">Mga hakbang</string>
+    <string name="home_card_readiness">Kahandaan</string>
+    <string name="home_card_water">Tubig</string>
+    <string name="home_card_sleep">Tulog</string>
+    <string name="home_card_plan">Lingguhang plano</string>
+    <string name="home_card_year_review">Balik-tanaw sa taon</string>
+    <string name="home_card_year">Layunin sa taon</string>
+    <string name="home_card_level">Level at XP</string>
+    <string name="home_card_challenges">Mga hamon</string>
+    <string name="home_card_achievements">Mga tagumpay</string>
+    <string name="home_card_on_this_day">Sa araw na ito</string>
+    <string name="home_card_weight">Timbang</string>
+    <string name="home_card_garage">Garahe</string>
+    <string name="home_card_tip">Tip ngayong araw</string>
+    <string name="home_empty_title">Ang una mong aktibidad</string>
+    <string name="home_empty_body">Mag-log ng lakad, biyahe o workout at lalabas ito rito. Isang session lang para magsimula ang streak mo.</string>
+    <string name="home_empty_action">Mag-log ng aktibidad</string>
+    <string name="settings_home_layout">Screen na Ngayon</string>
+    <string name="settings_home_layout_body">Piliin kung aling mga card ang lalabas sa Ngayon at kung anong pagkakasunod.</string>
+</resources>

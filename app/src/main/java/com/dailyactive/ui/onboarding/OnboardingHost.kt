@@ -72,11 +72,8 @@ fun OnboardingHost(introPlaying: Boolean) {
             }
         },
         modifier = Modifier.graphicsLayer {
-            val t = exit.value
-            alpha = 1f - t
-            val s = 1f + 0.06f * t
-            scaleX = s
-            scaleY = s
+            // Onboarding lifts away to reveal Today underneath, without fading.
+            translationY = -exit.value * size.height
         },
     )
 }

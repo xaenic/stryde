@@ -4,20 +4,13 @@ import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.compose.runtime.LaunchedEffect
 import com.dailyactive.platform.LocalLogRequest
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -53,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
@@ -90,6 +82,7 @@ import com.dailyactive.ui.theme.LocalSpeed
 import com.dailyactive.ui.theme.MoveEasing
 import com.dailyactive.ui.theme.ms
 import com.dailyactive.ui.theme.pop
+import com.dailyactive.ui.theme.pressClickable
 import com.dailyactive.ui.wellness.WeightScreen
 import com.dailyactive.ui.wellness.rememberHaptics
 import kotlinx.serialization.Serializable
@@ -97,8 +90,8 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlin.reflect.KClass
 
 /*
- * Type-safe routes (navigation-compose 2.8+). Tabs crossfade; everything else slides up over the
- * tabs and back down on Back. To add a screen: add a route here and a composable<Route> entry below.
+ * Type-safe routes (navigation-compose 2.8+). Tabs push sideways; everything else slides in from
+ * the right and back out on Back (NavMotion.kt). To add a screen: add a route here and a composable<Route> entry below.
  */
 object Routes {
     @Serializable data object Home
@@ -258,28 +251,20 @@ fun AppNav() {
         }
     }
 
-    fun AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.isTabSwitch() =
-        tabs.any { initialState.destination.hasRoute(it.cls) } && tabs.any { targetState.destination.hasRoute(it.cls) }
+    val motion = remember(speed) {
+        NavMotion(speed) { destination -> tabs.indexOfFirst { destination.hasRoute(it.cls) } }
+    }
 
     Box(Modifier.fillMaxSize()) {
         NavHost(
             controller,
             startDestination = Routes.Home,
-            enterTransition = {
-                if (speed == 0f) EnterTransition.None
-                else if (isTabSwitch()) fadeIn(tween(speed.ms(220), easing = MoveEasing))
-                else fadeIn(tween(speed.ms(260))) + slideInVertically(tween(speed.ms(340), easing = MoveEasing)) { it / 10 }
-            },
-            exitTransition = {
-                if (speed == 0f) ExitTransition.None else fadeOut(tween(speed.ms(180), easing = MoveEasing))
-            },
-            popEnterTransition = {
-                if (speed == 0f) EnterTransition.None else fadeIn(tween(speed.ms(220), easing = MoveEasing))
-            },
-            popExitTransition = {
-                if (speed == 0f) ExitTransition.None
-                else fadeOut(tween(speed.ms(200))) + slideOutVertically(tween(speed.ms(300), easing = MoveEasing)) { it / 10 }
-            },
+            enterTransition = motion.enterTransition,
+            exitTransition = motion.exitTransition,
+            popEnterTransition = motion.popEnterTransition,
+            popExitTransition = motion.popExitTransition,
+            predictivePopEnterTransition = motion.predictivePopEnterTransition,
+            predictivePopExitTransition = motion.predictivePopExitTransition,
         ) {
             composable<Routes.Home> { HomeScreen(nav) }
             composable<Routes.History> { HistoryScreen(nav) }
@@ -335,12 +320,15 @@ fun AppNav() {
         AnimatedVisibility(
             visible = onTab,
             modifier = Modifier.align(Alignment.BottomCenter),
-            enter = fadeIn(tween(speed.ms(200))) + slideInVertically(tween(speed.ms(300), easing = MoveEasing)) { it },
-            exit = fadeOut(tween(speed.ms(200))) + slideOutVertically(tween(speed.ms(300), easing = MoveEasing)) { it },
+            enter = slideInVertically(tween(speed.ms(320), easing = MoveEasing)) { it },
+            exit = slideOutVertically(tween(speed.ms(260), easing = MoveEasing)) { it },
         ) {
             BottomBar(
                 selected = tabs.indexOfFirst { destination?.hasRoute(it.cls) == true }.coerceAtLeast(0),
-                onSelect = { nav.tab(tabs[it].route) },
+                onSelect = { i ->
+                    if (tabs.getOrNull(i)?.cls?.let { destination?.hasRoute(it) } != true) haptics.tick()
+                    nav.tab(tabs[i].route)
+                },
                 onAdd = { haptics.press(); nav.logSession() },
             )
         }
@@ -374,16 +362,16 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit, onAdd: () -> Unit)
                     if (i == 2) {
                         Box(Modifier.width(addSlot), contentAlignment = Alignment.Center) {
                             Box(
-                                Modifier.size(52.dp).clip(CircleShape).background(DA.volt)
-                                    .clickable(onClickLabel = stringResource(R.string.log_activity_shortcut), onClick = onAdd),
+                                Modifier.pressClickable(onClickLabel = stringResource(R.string.log_activity_shortcut), pressed = 0.88f, onClick = onAdd)
+                                    .size(52.dp).clip(CircleShape).background(DA.volt),
                                 contentAlignment = Alignment.Center,
                             ) { Icon(Icons.Rounded.Add, stringResource(R.string.log_activity_shortcut), tint = DA.voltInk, modifier = Modifier.size(28.dp)) }
                         }
                     }
                     val active = i == selected
                     Box(
-                        Modifier.size(slot, 52.dp).clip(RoundedCornerShape(26.dp))
-                            .clickable(remember { MutableInteractionSource() }, indication = null) { onSelect(i) },
+                        Modifier.pressClickable(onClickLabel = stringResource(tab.label), pressed = 0.92f) { onSelect(i) }
+                            .size(slot, 52.dp).clip(RoundedCornerShape(26.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {

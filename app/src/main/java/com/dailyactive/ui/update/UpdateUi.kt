@@ -4,8 +4,6 @@ import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
@@ -68,8 +66,8 @@ fun UpdatePrompt() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(
             visible,
-            enter = fadeIn(tween(speed.ms(220))) + slideInVertically(tween(speed.ms(380), easing = MoveEasing)) { it },
-            exit = fadeOut(tween(speed.ms(180))) + slideOutVertically(tween(speed.ms(280), easing = MoveEasing)) { it },
+            enter = slideInVertically(tween(speed.ms(380), easing = MoveEasing)) { it },
+            exit = slideOutVertically(tween(speed.ms(280), easing = MoveEasing)) { it },
         ) {
             DACard(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 96.dp)) {
                 UpdateBody(

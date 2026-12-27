@@ -146,7 +146,6 @@ private fun StoryPlayer(slides: List<ReviewSlide>, year: Int, onClose: () -> Uni
                 translationY = drag.value
                 scaleX = 1f - pulled * 0.12f
                 scaleY = 1f - pulled * 0.12f
-                alpha = 1f - pulled * 0.6f
             }
             .background(DA.bg),
     ) {
