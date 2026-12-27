@@ -59,6 +59,16 @@
     <string name="trails_empty_body">Open a GPS session and choose Save trail.</string>
     <string name="trails_elevation_gain">%1$s elevation gain</string>
     <string name="trails_elevation_unavailable">Elevation unavailable</string>
+    <string name="trails_difficulty_easy">Easy</string>
+    <string name="trails_difficulty_moderate">Moderate</string>
+    <string name="trails_difficulty_hard">Hard</string>
+    <string name="trails_difficulty_strenuous">Strenuous</string>
+    <string name="trails_estimate">About %1$s</string>
+    <string name="trails_estimate_typical">at a typical pace</string>
+    <plurals name="trails_estimate_personal">
+        <item quantity="one">at your pace from your last session</item>
+        <item quantity="other">at your pace from your last %d sessions</item>
+    </plurals>
     <string name="trails_follow_this_trail">Follow this trail</string>
     <string name="trails_cancel_download">Cancel download</string>
     <string name="trails_download_area_for_offline">Download area for offline</string>

@@ -4,6 +4,7 @@ import com.dailyactive.ui.i18n.appString
 import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +27,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -36,7 +40,11 @@ import com.dailyactive.data.SavedTrail
 import com.dailyactive.data.TrailDao
 import com.dailyactive.domain.RouteBounds
 import com.dailyactive.domain.RouteVertex
+import com.dailyactive.domain.TrailDifficulty
+import com.dailyactive.domain.TrailEstimate
+import com.dailyactive.domain.estimateTrail
 import com.dailyactive.domain.formatDistance
+import com.dailyactive.domain.formatDuration
 import com.dailyactive.domain.formatElevation
 import com.dailyactive.domain.offlineTiles
 import com.dailyactive.domain.routeBounds
@@ -179,6 +187,10 @@ fun TrailsScreen(nav: Nav) {
                             val ascent = trail.elevationGainM?.let { stringResource(R.string.trails_elevation_gain, formatElevation(it, miles)) }
                                 ?: stringResource(R.string.trails_elevation_unavailable)
                             Text("${formatDistance(trail.distanceM, miles)} · $ascent", color = DA.text2)
+                            val estimate = remember(trail, overview.sessions) {
+                                estimateTrail(trail.distanceM, trail.elevationGainM, trail.typeId, overview.sessions.map { it.session })
+                            }
+                            TrailEstimateRow(estimate)
                             val traces = remember(card) { listOf(card.trace) }
                             RasterMap(
                                 traces, card.bounds,
@@ -223,6 +235,29 @@ fun TrailsScreen(nav: Nav) {
             text = { Text(stringResource(R.string.trails_remove_body)) },
             dismissButton = { TextButton({ deleteId = null }) { Text(stringResource(R.string.action_cancel)) } },
             confirmButton = { TextButton({ vm.remove(id); deleteId = null }) { Text(stringResource(R.string.action_remove)) } },
+        )
+    }
+}
+
+@Composable
+private fun TrailEstimateRow(estimate: TrailEstimate) {
+    val (label, tint) = when (estimate.difficulty) {
+        TrailDifficulty.Easy -> R.string.trails_difficulty_easy to DA.good
+        TrailDifficulty.Moderate -> R.string.trails_difficulty_moderate to DA.sky
+        TrailDifficulty.Hard -> R.string.trails_difficulty_hard to DA.sunrise
+        TrailDifficulty.Strenuous -> R.string.trails_difficulty_strenuous to DA.bad
+    }
+    val basis = if (estimate.personalSessions > 0) {
+        pluralStringResource(R.plurals.trails_estimate_personal, estimate.personalSessions, estimate.personalSessions)
+    } else stringResource(R.string.trails_estimate_typical)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(label), style = MaterialTheme.typography.labelMedium, color = tint,
+            modifier = Modifier.clip(CircleShape).background(tint.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+        Text(
+            "${stringResource(R.string.trails_estimate, formatDuration(estimate.seconds))} ${basis}",
+            style = MaterialTheme.typography.bodySmall, color = DA.text2,
         )
     }
 }

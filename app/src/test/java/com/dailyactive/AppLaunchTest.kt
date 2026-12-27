@@ -172,6 +172,8 @@ class AppLaunchTest {
             clickBack()
             click("Favourite trails")
             awaitText("GPS Ridge")
+            awaitText("Easy")
+            awaitText("About 1 min at a typical pace")
             click("Offline maps")
             awaitText("Tile server URL")
             click("Cancel")

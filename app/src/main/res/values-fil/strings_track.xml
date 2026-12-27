@@ -59,6 +59,16 @@
     <string name="trails_empty_body">Magbukas ng GPS session at piliin ang I-save ang trail.</string>
     <string name="trails_elevation_gain">%1$s naakyat na elevation</string>
     <string name="trails_elevation_unavailable">Hindi available ang elevation</string>
+    <string name="trails_difficulty_easy">Madali</string>
+    <string name="trails_difficulty_moderate">Katamtaman</string>
+    <string name="trails_difficulty_hard">Mahirap</string>
+    <string name="trails_difficulty_strenuous">Napakahirap</string>
+    <string name="trails_estimate">Mga %1$s</string>
+    <string name="trails_estimate_typical">sa karaniwang bilis</string>
+    <plurals name="trails_estimate_personal">
+        <item quantity="one">sa bilis mo mula sa huli mong session</item>
+        <item quantity="other">sa bilis mo mula sa huli mong %d session</item>
+    </plurals>
     <string name="trails_follow_this_trail">Sundan ang trail na ito</string>
     <string name="trails_cancel_download">Kanselahin ang download</string>
     <string name="trails_download_area_for_offline">I-download ang lugar para sa offline</string>

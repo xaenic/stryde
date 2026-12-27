@@ -59,6 +59,16 @@
     <string name="trails_empty_body">Abre una sesión con GPS y elige Guardar sendero.</string>
     <string name="trails_elevation_gain">%1$s de desnivel positivo</string>
     <string name="trails_elevation_unavailable">Desnivel no disponible</string>
+    <string name="trails_difficulty_easy">Fácil</string>
+    <string name="trails_difficulty_moderate">Moderada</string>
+    <string name="trails_difficulty_hard">Difícil</string>
+    <string name="trails_difficulty_strenuous">Muy exigente</string>
+    <string name="trails_estimate">Unos %1$s</string>
+    <string name="trails_estimate_typical">a un ritmo típico</string>
+    <plurals name="trails_estimate_personal">
+        <item quantity="one">a tu ritmo de tu última sesión</item>
+        <item quantity="other">a tu ritmo de tus últimas %d sesiones</item>
+    </plurals>
     <string name="trails_follow_this_trail">Seguir este sendero</string>
     <string name="trails_cancel_download">Cancelar descarga</string>
     <string name="trails_download_area_for_offline">Descargar zona para usar sin conexión</string>
