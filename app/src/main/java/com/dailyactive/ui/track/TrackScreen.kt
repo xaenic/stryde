@@ -164,6 +164,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
             Modifier.weight(1f).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (track != null) item("motion-offer") { MotionOffer(track) }
             if (track == null) {
                 if (trail != null) item("trail-preview") { LiveRouteMap(null, guide, miles) }
                 item("type") {

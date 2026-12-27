@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="motion_looks_like">Parece %1$s</string>
+    <string name="motion_keep">Mantener</string>
+    <string name="motion_switch">Cambiar</string>
+</resources>

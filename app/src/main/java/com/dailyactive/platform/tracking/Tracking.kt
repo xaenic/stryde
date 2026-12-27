@@ -31,6 +31,8 @@ data class LiveTrack(
     val position: com.dailyactive.domain.RouteCoordinate? = null,
     val trailId: Long? = null,
     val targetPace: PaceTarget? = null,
+    /** How the last minute or so of movement looks from GPS speed, for the "switch type?" offer. */
+    val motion: com.dailyactive.domain.MotionKind? = null,
 )
 
 internal const val TRACK_URI = "dailyactive://tracking"
@@ -130,6 +132,22 @@ object Tracking {
     }
 
     private fun graph(context: Context) = (context.applicationContext as DailyActiveApp).graph
+
+    private val keptTypes = MutableStateFlow<Set<String>>(emptySet())
+
+    /** Types the user said "no" to switching to during this recording, so the offer doesn't come back. */
+    val declinedTypes = keptTypes.asStateFlow()
+    fun declineType(typeId: String) { keptTypes.value = keptTypes.value + typeId }
+    internal fun resetDeclined() { keptTypes.value = emptySet() }
+
+    /** Records the rest of this session, and saves all of it, as [typeId] (from the motion offer). */
+    fun changeType(context: Context, typeId: String, name: String) {
+        if (current.value == null) return
+        context.startService(
+            Intent(context, TrackingService::class.java).setAction(TrackingService.CHANGE_TYPE)
+                .putExtra(TrackingService.TYPE, typeId).putExtra(TrackingService.NAME, name),
+        )
+    }
 
     fun togglePause(context: Context) = command(context, TrackingService.TOGGLE)
     fun toggleAutoPause(context: Context) = command(context, TrackingService.AUTO_PAUSE)

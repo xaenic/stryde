@@ -113,6 +113,7 @@ internal fun RasterMap(
     style: MapStyle? = null,
     onUserMove: (() -> Unit)? = null,
     chrome: PaddingValues = PaddingValues(0.dp),
+    look: PositionLook? = null,
 ) {
     val context = LocalContext.current
     val urls = remember(context) { tileUrls(context.applicationContext) }
@@ -121,10 +122,10 @@ internal fun RasterMap(
     val saved by styles.collectAsStateWithLifecycle(initialValue = null as MapStyle?)
     Box(modifier.background(DA.surface2)) {
         val url = template
-        val look = style ?: saved
-        if (url != null && look != null) key(url, look) {
+        val mapLook = style ?: saved
+        if (url != null && mapLook != null) key(url, mapLook) {
             MapSurface(
-                url, look, MapState(traces, bounds, position, follow, heading, markers, highlight),
+                url, mapLook, MapState(traces, bounds, position, follow, heading, markers, highlight, look),
                 interactive, network, zoomButtons, fallback, onUserMove, chrome,
             )
         } else if (fallback != null) {
@@ -141,6 +142,7 @@ private data class MapState(
     val heading: Double?,
     val markers: List<MapMarker>,
     val highlight: RouteCoordinate?,
+    val look: PositionLook?,
 )
 
 @Composable
@@ -236,8 +238,10 @@ private class RouteMapWidget(
             else CustomZoomButtonsController.Visibility.NEVER,
         )
         overlayManager.tilesOverlay.apply {
-            loadingBackgroundColor = DA.surface2.toArgb()
-            loadingLineColor = DA.surface2.toArgb()
+            // Transparent, so the dark page shows until a tile lands. A coloured loading tile went
+            // through the Dark style's tint like a real tile, which turned it white.
+            loadingBackgroundColor = android.graphics.Color.TRANSPARENT
+            loadingLineColor = android.graphics.Color.TRANSPARENT
             val usage = tileStates
             usage.runAfters.add {
                 val visible = usage.total > usage.notFound
@@ -290,12 +294,14 @@ private class RouteMapWidget(
         liveCenter = state.position
         follow = state.follow
         val redraw = overlay.traces !== state.traces || overlay.position != state.position ||
-            overlay.heading != state.heading || overlay.markers !== state.markers || overlay.highlight != state.highlight
+            overlay.heading != state.heading || overlay.markers !== state.markers || overlay.highlight != state.highlight ||
+            overlay.look !== state.look
         overlay.traces = state.traces
         overlay.position = state.position
         overlay.heading = state.heading
         overlay.markers = state.markers
         overlay.highlight = state.highlight
+        overlay.look = state.look
         if (refit || recenter) positionCamera(refit, glide = true)
         if (redraw) invalidate()
     }
@@ -328,6 +334,7 @@ private class RouteOverlay(private val density: Float) : Overlay() {
     var heading: Double? = null
     var markers: List<MapMarker> = emptyList()
     var highlight: RouteCoordinate? = null
+    var look: PositionLook? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
@@ -367,6 +374,7 @@ private class RouteOverlay(private val density: Float) : Overlay() {
     private fun drawPosition(canvas: Canvas, projection: Projection, at: RouteCoordinate, heading: Double?) {
         val x = projection.getLongPixelXFromLongitude(at.lon, true).toFloat()
         val y = projection.getLongPixelYFromLatitude(at.lat).toFloat()
+        look?.let { return drawActivityPosition(canvas, projection, x, y, heading, it) }
         paint.style = Paint.Style.FILL
         paint.color = DA.sky.copy(alpha = 0.18f).toArgb()
         canvas.drawCircle(x, y, 22f * density, paint)
@@ -388,6 +396,36 @@ private class RouteOverlay(private val density: Float) : Overlay() {
         paint.color = DA.ivory.toArgb()
         canvas.drawPath(arrow, paint)
         canvas.restore()
+    }
+
+    /** The activity's icon on a disc in its colour, with a pointer on the rim along the heading. */
+    private fun drawActivityPosition(canvas: Canvas, projection: Projection, x: Float, y: Float, heading: Double?, look: PositionLook) {
+        paint.style = Paint.Style.FILL
+        paint.color = look.tint and 0x00FFFFFF or (0x2E shl 24)
+        canvas.drawCircle(x, y, 26f * density, paint)
+        if (heading != null) {
+            canvas.save()
+            canvas.rotate(heading.toFloat() - projection.orientation, x, y)
+            arrow.rewind()
+            arrow.moveTo(x, y - 24f * density)
+            arrow.lineTo(x + 7f * density, y - 13f * density)
+            arrow.lineTo(x - 7f * density, y - 13f * density)
+            arrow.close()
+            paint.color = DA.bg.toArgb()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 3f * density
+            canvas.drawPath(arrow, paint)
+            paint.style = Paint.Style.FILL
+            paint.color = look.tint
+            canvas.drawPath(arrow, paint)
+            canvas.restore()
+        }
+        paint.color = DA.bg.toArgb()
+        canvas.drawCircle(x, y, 16f * density, paint)
+        paint.color = look.tint
+        canvas.drawCircle(x, y, 14f * density, paint)
+        val half = look.icon.width / 2f
+        canvas.drawBitmap(look.icon, x - half, y - look.icon.height / 2f, null)
     }
 
     private fun drawMarker(canvas: Canvas, projection: Projection, marker: MapMarker) {

@@ -135,6 +135,7 @@ internal fun LiveRecordingScreen(
             position = track.position, follow = follow, heading = heading,
             zoomButtons = false, onUserMove = { follow = false },
             chrome = PaddingValues(bottom = with(density) { peekPx.toDp() }),
+            look = com.dailyactive.ui.map.rememberPositionLook(track.typeId),
         )
         TopBar(nav, track, onShowStats)
         StatsSheet(
@@ -166,6 +167,7 @@ private fun TopBar(nav: Nav, track: LiveTrack, onShowStats: () -> Unit) {
             IconButton(onShowStats, colors = glass) { Icon(Icons.Rounded.QueryStats, stringResource(R.string.maps_show_stats)) }
         }
         GpsSignalBadge(track, Modifier.padding(top = 6.dp, start = 4.dp).slideUp("gps-signal"))
+        MotionOffer(track, Modifier.padding(top = 8.dp))
         if (track.position == null) {
             Text(
                 stringResource(R.string.map_waiting_for_gps),

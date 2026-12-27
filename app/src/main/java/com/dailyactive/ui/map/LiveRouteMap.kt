@@ -104,6 +104,7 @@ internal fun LiveRouteMap(track: LiveTrack?, guide: TrailGuide?, miles: Boolean)
         RasterMap(
             traces, bounds, Modifier.fillMaxWidth().height(350.dp).clip(RoundedCornerShape(16.dp)),
             position = track?.position, follow = follow,
+            look = rememberPositionLook(track?.typeId),
         )
         guide?.let {
             Text(it.name, style = MaterialTheme.typography.titleMedium, color = DA.volt)

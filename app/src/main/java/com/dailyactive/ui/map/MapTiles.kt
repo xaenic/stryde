@@ -29,6 +29,7 @@ import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.MapTileProviderArray
 import org.osmdroid.tileprovider.MapTileRequestState
 import org.osmdroid.tileprovider.modules.IFilesystemCache
+import org.osmdroid.tileprovider.modules.MapTileApproximater
 import org.osmdroid.tileprovider.modules.MapTileDownloader
 import org.osmdroid.tileprovider.modules.MapTileSqlCacheProvider
 import org.osmdroid.tileprovider.modules.NetworkAvailabliltyCheck
@@ -193,31 +194,51 @@ private object TileNetwork {
     @Synchronized
     fun client(context: Context): OkHttpClient {
         http?.let { return it }
-        val tileCache = File(context.cacheDir, "viewed-route-tiles").apply { mkdirs() }
+        // Kept out of cacheDir, which Android empties when storage runs low: the places you've
+        // looked at should still have a map later with no signal.
+        val tileCache = File(context.noBackupFilesDir, "viewed-route-tiles").apply { mkdirs() }
+        File(context.cacheDir, "viewed-route-tiles").takeIf { it.exists() }?.let { old -> Thread { old.deleteRecursively() }.start() }
         Configuration.getInstance().apply {
             osmdroidBasePath = tileCache
             osmdroidTileCache = tileCache
             userAgentValue = userAgent
-            tileFileSystemCacheMaxBytes = 64 * 1024 * 1024L
-            tileFileSystemCacheTrimBytes = 52 * 1024 * 1024L
+            tileFileSystemCacheMaxBytes = 200 * 1024 * 1024L
+            tileFileSystemCacheTrimBytes = 160 * 1024 * 1024L
         }
         return OkHttpClient.Builder()
             // The HTTP cache retains validators for conditional requests once a viewed tile expires.
             .cache(Cache(File(tileCache, "http"), 32 * 1024 * 1024L))
             .followRedirects(false)
+            // A stalled tile frees its download slot sooner; there are only two (OSM's limit).
+            .connectTimeout(6, TimeUnit.SECONDS)
             .callTimeout(12, TimeUnit.SECONDS)
             .build().also { http = it }
     }
 }
 
-internal class RouteTileProvider(
-    context: Context,
+internal class RouteTileProvider private constructor(
     source: RasterSource,
-    receiver: SimpleRegisterReceiver = SimpleRegisterReceiver(context.applicationContext),
-    private val network: NetworkAvailabliltyCheck = NetworkAvailabliltyCheck(context.applicationContext),
+    receiver: SimpleRegisterReceiver,
+    private val network: NetworkAvailabliltyCheck,
+    cache: MapTileSqlCacheProvider,
 ) : MapTileProviderArray(
     source, receiver, arrayOf(
-        object : MapTileSqlCacheProvider(receiver, source) {
+        cache,
+        // Scales up a saved tile from a lower zoom while the real one loads, or for good when
+        // offline: a slow connection shows a soft map at once instead of empty squares.
+        MapTileApproximater().apply { addProvider(cache) },
+        RouteTileDownloader(source, SqlTileWriter(), network),
+    ),
+) {
+    constructor(
+        context: Context,
+        source: RasterSource,
+        receiver: SimpleRegisterReceiver = SimpleRegisterReceiver(context.applicationContext),
+        network: NetworkAvailabliltyCheck = NetworkAvailabliltyCheck(context.applicationContext),
+    ) : this(source, receiver, network, cacheFor(receiver, source))
+
+    private companion object {
+        fun cacheFor(receiver: SimpleRegisterReceiver, source: RasterSource) = object : MapTileSqlCacheProvider(receiver, source) {
             override fun getTileLoader(): TileLoader = object : TileLoader() {
                 override fun loadTile(index: Long): Drawable? {
                     val file = source.offlineTile(index)
@@ -225,10 +246,9 @@ internal class RouteTileProvider(
                     return super.loadTile(index)
                 }
             }
-        },
-        RouteTileDownloader(source, SqlTileWriter(), network),
-    ),
-) {
+        }
+    }
+
     override fun isDowngradedMode(index: Long): Boolean = !useDataConnection() || !network.networkAvailable
 }
 

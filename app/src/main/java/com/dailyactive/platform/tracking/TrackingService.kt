@@ -79,6 +79,8 @@ class TrackingService : Service(), LocationListener {
     private var sampling: TrackSampling = trackSampling("")
     private var fixFilter: FixFilter? = null
     private var smoother: PositionSmoother? = null
+    private val motion = com.dailyactive.domain.MotionDetector()
+    private var lastMotionFix: GeoFix? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -89,6 +91,11 @@ class TrackingService : Service(), LocationListener {
             null, RESUME -> if (track == null) resume()
             // Also sent when the service had died, so the stored recording is cleared either way.
             DISCARD -> discard()
+            CHANGE_TYPE -> {
+                val typeId = intent.getStringExtra(TYPE)
+                val name = intent.getStringExtra(NAME)
+                if (typeId != null && name != null) scope.launch { operations.withLock { changeType(typeId, name) } }
+            }
             TOGGLE, AUTO_PAUSE, STOP -> scope.launch {
                 operations.withLock {
                     val current = recorder ?: return@withLock
@@ -138,6 +145,7 @@ class TrackingService : Service(), LocationListener {
         val leftover = LiveSessionStore.loadTrack(this)
         startedAt = System.currentTimeMillis()
         base = checkpointFor(initial)
+        Tracking.resetDeclined()
         begin(initial, TrackRecorder(SystemClock.elapsedRealtime(), initial.autoPause, smoothed = true)) {
             if (leftover != null) salvage(leftover)
             graph.db.tracks().clearStaged()
@@ -304,7 +312,10 @@ class TrackingService : Service(), LocationListener {
                     latestAccuracy = fix.accuracy.takeIf { it.isFinite() }
                     latestFixAt = time
                 }
-                if (fix.usable) track = track?.copy(position = com.dailyactive.domain.RouteCoordinate(fix.latitude, fix.longitude))
+                if (fix.usable) {
+                    track = track?.copy(position = com.dailyactive.domain.RouteCoordinate(fix.latitude, fix.longitude))
+                    observeMotion(fix)
+                }
                 // Poor, warming-up and impossible fixes never reach the recorder. Accepted ones are
                 // smoothed for distance and pace, but the point stored is the raw fix.
                 val verdict = fixFilter?.check(fix) ?: FixVerdict.ACCEPT
@@ -343,6 +354,37 @@ class TrackingService : Service(), LocationListener {
         if (provider != LocationManager.GPS_PROVIDER) return
         gpsOff = false
         scope.launch { operations.withLock { publish() } }
+    }
+
+    /** Raw speed, before the fix filter: that filter would drop a ride's fixes on a jogging recording. */
+    private fun observeMotion(fix: GeoFix) {
+        val previous = lastMotionFix
+        lastMotionFix = fix
+        val speed = fix.speed ?: previous?.let {
+            val seconds = (fix.elapsedMs - it.elapsedMs) / 1000.0
+            if (seconds <= 0) null else com.dailyactive.domain.haversine(it.latitude, it.longitude, fix.latitude, fix.longitude) / seconds
+        } ?: return
+        motion.add(fix.elapsedMs, speed)
+    }
+
+    /** The user took the motion offer: this recording is now [typeId], and so is everything already in it. */
+    @SuppressLint("MissingPermission")
+    private fun changeType(typeId: String, name: String) {
+        val live = track ?: return
+        if (live.saving || live.typeId == typeId) return
+        track = live.copy(typeId = typeId, name = name, motion = null)
+        base = base?.copy(typeId = typeId, name = name)
+        sampling = trackSampling(typeId)
+        val now = SystemClock.elapsedRealtime()
+        fixFilter = FixFilter(sampling, now)
+        smoother = PositionSmoother(sampling.processNoise)
+        motion.reset()
+        lastMotionFix = null
+        // A ride wants fixes twice a second, a hike every two: ask again at the new type's rate.
+        locations.removeUpdates(this)
+        subscribe()
+        checkpoint(force = true, now = true)
+        publish()
     }
 
     private suspend fun flushPoints() {
@@ -444,6 +486,7 @@ class TrackingService : Service(), LocationListener {
         val snapshot = live.copy(
             stats = current.stats(now), paused = current.paused, autoPause = current.autoPause,
             accuracy = accuracy, locating = accuracy == null, error = error,
+            motion = if (current.paused) null else motion.kind(),
         )
         track = snapshot
         Tracking.update(snapshot)
@@ -534,6 +577,7 @@ class TrackingService : Service(), LocationListener {
         internal const val AUTO_PAUSE = "com.dailyactive.tracking.AUTO_PAUSE"
         internal const val STOP = "com.dailyactive.tracking.STOP"
         internal const val DISCARD = "com.dailyactive.tracking.DISCARD"
+        internal const val CHANGE_TYPE = "com.dailyactive.tracking.CHANGE_TYPE"
         internal const val TYPE = "type"
         internal const val NAME = "name"
         internal const val AUTO_PAUSE_ENABLED = "autoPause"

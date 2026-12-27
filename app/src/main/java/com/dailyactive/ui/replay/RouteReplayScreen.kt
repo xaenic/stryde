@@ -115,7 +115,7 @@ fun RouteReplayScreen(nav: Nav, sessionId: Long) {
             route == null || (route.isNotEmpty() && (analysis == null || timeline == null)) ->
                 MapMessage(stringResource(R.string.map_loading_route))
             analysis == null || timeline == null || timeline.isEmpty -> MapMessage(stringResource(R.string.map_no_route))
-            else -> ReplayPlayer(analysis, timeline, ridesType(session?.session?.typeId), miles)
+            else -> ReplayPlayer(analysis, timeline, ridesType(session?.session?.typeId), miles, session?.session?.typeId)
         }
         TopBar(nav)
     }
@@ -140,7 +140,8 @@ private fun TopBar(nav: Nav) {
 }
 
 @Composable
-private fun ReplayPlayer(analysis: RouteAnalysis, timeline: ReplayTimeline, ride: Boolean, miles: Boolean) {
+private fun ReplayPlayer(analysis: RouteAnalysis, timeline: ReplayTimeline, ride: Boolean, miles: Boolean, typeId: String?) {
+    val look = com.dailyactive.ui.map.rememberPositionLook(typeId)
     val motion = LocalSpeed.current > 0f
     var progress by rememberSaveable { mutableStateOf(0.0) }
     var playing by rememberSaveable { mutableStateOf(motion) }
@@ -196,6 +197,7 @@ private fun ReplayPlayer(analysis: RouteAnalysis, timeline: ReplayTimeline, ride
                 onUserMove = { follow = false },
                 fallback = { ReplayOutline(analysis, frame, motion, Modifier.fillMaxSize()) },
                 chrome = PaddingValues(bottom = with(density) { panelPx.toDp() }),
+                look = look,
             )
         }
         Column(
