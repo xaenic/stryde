@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="segments_title">Segmentos</string>
+    <string name="segments_create">Crear segmento</string>
+    <string name="segments_new">Nuevo segmento</string>
+    <string name="segments_pick_hint">Arrastra los dos controles al inicio y al final del tramo que repites.</string>
+    <string name="segments_too_short">Un segmento necesita al menos %1$s.</string>
+    <string name="segments_route_too_short">Esta ruta mide menos de %1$s, demasiado corta para un segmento.</string>
+    <string name="segments_name">Nombre</string>
+    <string name="segments_name_placeholder">Malecón, subida…</string>
+    <string name="segments_save">Guardar segmento</string>
+    <string name="segments_distance">Distancia</string>
+    <string name="segments_elevation">Desnivel positivo</string>
+    <string name="segments_grade">Pendiente media</string>
+    <string name="segments_best">Tu mejor marca</string>
+    <string name="segments_your_efforts">Tus esfuerzos</string>
+    <string name="segments_trend">Tiempos de esfuerzo</string>
+    <string name="segments_trend_hint">Más alto es más rápido</string>
+    <string name="segments_no_efforts_title">Aún no hay esfuerzos</string>
+    <string name="segments_no_efforts_body">Stryde está cronometrando tus rutas anteriores en este segmento. Las nuevas sesiones GPS de la misma actividad se comparan al guardarlas.</string>
+    <string name="segments_empty_title">Aún no hay segmentos</string>
+    <string name="segments_empty_body">Abre una sesión GPS, toca Crear segmento bajo su ruta y elige el tramo que repites, como una subida o un malecón. Stryde cronometra cada esfuerzo que hagas en él.</string>
+    <plurals name="segments_effort_count">
+        <item quantity="one">%1$d esfuerzo</item>
+        <item quantity="many">%1$d esfuerzos</item>
+        <item quantity="other">%1$d esfuerzos</item>
+    </plurals>
+    <string name="segments_best_time">Mejor %1$s</string>
+    <string name="segments_pr">RP</string>
+    <string name="segments_rank_of">N.º %1$d de %2$d</string>
+    <string name="segments_rename">Renombrar segmento</string>
+    <string name="segments_delete">Eliminar segmento</string>
+    <string name="segments_delete_body">Su clasificación se elimina con él. Tus sesiones se quedan.</string>
+    <string name="segments_more">Más opciones</string>
+    <string name="segments_medal_gold">Medalla de oro</string>
+    <string name="segments_medal_silver">Medalla de plata</string>
+    <string name="segments_medal_bronze">Medalla de bronce</string>
+</resources>

@@ -161,6 +161,11 @@ object Routes {
 
     /** The tracking notification's Discard action: the recording screen with the confirmation open. */
     @Serializable data object TrackDiscard
+
+    /** Segments (ui/segments/): the list, one segment's leaderboard, and picking one from a session's route. */
+    @Serializable data object Segments
+    @Serializable data class Segment(val id: Long)
+    @Serializable data class CreateSegment(val sessionId: Long)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -322,6 +327,9 @@ fun AppNav() {
             composable<Routes.Recovery> { com.dailyactive.ui.recovery.RecoveryScreen(nav) }
             composable<Routes.Records> { com.dailyactive.ui.records.RecordsScreen(nav) }
             composable<Routes.RouteReplay> { com.dailyactive.ui.replay.RouteReplayScreen(nav, it.toRoute<Routes.RouteReplay>().sessionId) }
+            composable<Routes.Segments> { com.dailyactive.ui.segments.SegmentsScreen(nav) }
+            composable<Routes.Segment> { com.dailyactive.ui.segments.SegmentScreen(nav, it.toRoute<Routes.Segment>().id) }
+            composable<Routes.CreateSegment> { com.dailyactive.ui.segments.CreateSegmentScreen(nav, it.toRoute<Routes.CreateSegment>().sessionId) }
             composable<Routes.TrackDiscard>(
                 deepLinks = listOf(navDeepLink { uriPattern = com.dailyactive.platform.tracking.TRACK_DISCARD_URI }),
             ) { com.dailyactive.ui.track.TrackDiscardEntry(nav) }

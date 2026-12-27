@@ -220,6 +220,11 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                         }
                     }
                 }
+                if (hasRoute) item("segments") {
+                    com.dailyactive.ui.segments.SessionSegments(
+                        s.id, s.typeId, analysis?.profile?.totalMeters ?: 0.0, miles, nav, Modifier.padding(horizontal = 20.dp),
+                    )
+                }
                 if (cloudConfig != null) item("cloud-sharing") {
                     Box(Modifier.padding(horizontal = 20.dp)) { com.dailyactive.ui.social.SessionCloudSharing(s) }
                 }

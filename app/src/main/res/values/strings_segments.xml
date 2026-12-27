@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="segments_title">Segments</string>
+    <string name="segments_create">Create segment</string>
+    <string name="segments_new">New segment</string>
+    <string name="segments_pick_hint">Drag the two handles to the start and end of the stretch you repeat.</string>
+    <string name="segments_too_short">A segment needs at least %1$s.</string>
+    <string name="segments_route_too_short">This route is under %1$s, too short for a segment.</string>
+    <string name="segments_name">Name</string>
+    <string name="segments_name_placeholder">Seawall, hill climb…</string>
+    <string name="segments_save">Save segment</string>
+    <string name="segments_distance">Distance</string>
+    <string name="segments_elevation">Elevation gain</string>
+    <string name="segments_grade">Average grade</string>
+    <string name="segments_best">Your best</string>
+    <string name="segments_your_efforts">Your efforts</string>
+    <string name="segments_trend">Effort times</string>
+    <string name="segments_trend_hint">Higher is faster</string>
+    <string name="segments_no_efforts_title">No efforts yet</string>
+    <string name="segments_no_efforts_body">Stryde is timing your past routes on this segment. New GPS sessions of the same activity are matched when you save them.</string>
+    <string name="segments_empty_title">No segments yet</string>
+    <string name="segments_empty_body">Open a GPS session, tap Create segment under its route and pick the stretch you repeat, like a climb or a seawall. Stryde then times every effort you make on it.</string>
+    <plurals name="segments_effort_count">
+        <item quantity="one">%1$d effort</item>
+        <item quantity="other">%1$d efforts</item>
+    </plurals>
+    <string name="segments_best_time">Best %1$s</string>
+    <string name="segments_pr">PR</string>
+    <string name="segments_rank_of">#%1$d of %2$d</string>
+    <string name="segments_rename">Rename segment</string>
+    <string name="segments_delete">Delete segment</string>
+    <string name="segments_delete_body">Its leaderboard goes with it. Your sessions stay.</string>
+    <string name="segments_more">More options</string>
+    <string name="segments_medal_gold">Gold medal</string>
+    <string name="segments_medal_silver">Silver medal</string>
+    <string name="segments_medal_bronze">Bronze medal</string>
+</resources>

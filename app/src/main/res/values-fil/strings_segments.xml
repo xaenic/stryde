@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="segments_title">Mga segment</string>
+    <string name="segments_create">Gumawa ng segment</string>
+    <string name="segments_new">Bagong segment</string>
+    <string name="segments_pick_hint">I-drag ang dalawang hawakan sa simula at dulo ng bahaging inuulit mo.</string>
+    <string name="segments_too_short">Kailangan ng segment ng hindi bababa sa %1$s.</string>
+    <string name="segments_route_too_short">Kulang sa %1$s ang rutang ito, masyadong maikli para sa segment.</string>
+    <string name="segments_name">Pangalan</string>
+    <string name="segments_name_placeholder">Seawall, akyat sa burol…</string>
+    <string name="segments_save">I-save ang segment</string>
+    <string name="segments_distance">Layo</string>
+    <string name="segments_elevation">Inakyat</string>
+    <string name="segments_grade">Karaniwang tarik</string>
+    <string name="segments_best">Pinakamahusay mo</string>
+    <string name="segments_your_efforts">Mga takbo mo rito</string>
+    <string name="segments_trend">Mga oras mo</string>
+    <string name="segments_trend_hint">Mas mataas, mas mabilis</string>
+    <string name="segments_no_efforts_title">Wala pang takbo rito</string>
+    <string name="segments_no_efforts_body">Tinataymingan ng Stryde ang mga dati mong ruta sa segment na ito. Itinutugma ang mga bagong GPS session ng parehong aktibidad pag-save mo.</string>
+    <string name="segments_empty_title">Wala pang segment</string>
+    <string name="segments_empty_body">Magbukas ng GPS session, i-tap ang Gumawa ng segment sa ilalim ng ruta nito at piliin ang bahaging inuulit mo, gaya ng akyatan o seawall. Tataymingan ng Stryde ang bawat takbo mo roon.</string>
+    <plurals name="segments_effort_count">
+        <item quantity="one">%1$d takbo</item>
+        <item quantity="other">%1$d takbo</item>
+    </plurals>
+    <string name="segments_best_time">Pinakamabilis %1$s</string>
+    <string name="segments_pr">PR</string>
+    <string name="segments_rank_of">#%1$d sa %2$d</string>
+    <string name="segments_rename">Palitan ang pangalan ng segment</string>
+    <string name="segments_delete">Burahin ang segment</string>
+    <string name="segments_delete_body">Kasama nitong mabubura ang leaderboard nito. Mananatili ang mga session mo.</string>
+    <string name="segments_more">Iba pang opsyon</string>
+    <string name="segments_medal_gold">Gintong medalya</string>
+    <string name="segments_medal_silver">Pilak na medalya</string>
+    <string name="segments_medal_bronze">Tansong medalya</string>
+</resources>
