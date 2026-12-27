@@ -158,6 +158,7 @@ fun StatsScreen(nav: Nav) {
         item("totals-3") {
             StatTile(formatDistance(stats.totalMeters, settings.useMiles), stringResource(R.string.stats_logged_distance), Modifier.fillMaxWidth().scaleUp("distance"), DA.sunrise)
         }
+        item("progress-entry") { com.dailyactive.ui.progress.ProgressEntryRow(Modifier.scaleUp("progress-entry")) { nav.to(Routes.Progress) } }
         if (stats.sessionCount == 0) {
             item("empty") {
                 DACard(Modifier.fillMaxWidth().scaleUp("empty-$year"), padding = 0.dp, tone = CardTone.Quiet) {

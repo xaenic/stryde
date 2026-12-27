@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="matched_title">Mga katugmang aktibidad</string>
+    <string name="matched_rank">Ang %1$s mong pinakamabilis sa %2$d</string>
+    <string name="matched_rank_first">Ang pinakamabilis mo sa %1$d</string>
+    <string name="matched_see_all">Tingnan lahat ng %1$d</string>
+    <string name="matched_this_one">Ito</string>
+    <string name="matched_intro">Mga session na parehong uri sa parehong ruta: parehong simula, parehong tapos at halos parehong layo. I-tap ang isa para buksan.</string>
+    <string name="matched_empty_title">Wala pang katugma</string>
+    <string name="matched_empty_body">I-record muli ang rutang ito gamit ang GPS at lalabas dito ang bawat pagtakbo mo rito.</string>
+</resources>

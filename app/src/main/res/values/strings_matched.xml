@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="matched_title">Matched activities</string>
+    <string name="matched_rank">Your %1$s fastest of %2$d</string>
+    <string name="matched_rank_first">Your fastest of %1$d</string>
+    <string name="matched_see_all">See all %1$d</string>
+    <string name="matched_this_one">This one</string>
+    <string name="matched_intro">Sessions of the same type over the same route: same start, same finish and about the same distance. Tap one to open it.</string>
+    <string name="matched_empty_title">No matches yet</string>
+    <string name="matched_empty_body">Record this route again with GPS and every effort on it shows up here.</string>
+</resources>

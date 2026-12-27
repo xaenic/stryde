@@ -161,6 +161,11 @@ object Routes {
 
     /** The tracking notification's Discard action: the recording screen with the confirmation open. */
     @Serializable data object TrackDiscard
+
+    /** Every session over the same route as [sessionId] (ui/matched/). */
+    @Serializable data class Matched(val sessionId: Long)
+    /** This year's running totals against last year's, week by week (ui/progress/). */
+    @Serializable data object Progress
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -325,6 +330,8 @@ fun AppNav() {
             composable<Routes.TrackDiscard>(
                 deepLinks = listOf(navDeepLink { uriPattern = com.dailyactive.platform.tracking.TRACK_DISCARD_URI }),
             ) { com.dailyactive.ui.track.TrackDiscardEntry(nav) }
+            composable<Routes.Matched> { com.dailyactive.ui.matched.MatchedScreen(nav, it.toRoute<Routes.Matched>().sessionId) }
+            composable<Routes.Progress> { com.dailyactive.ui.progress.ProgressScreen(nav) }
         }
 
         com.dailyactive.ui.theme.StatusBarScrim(Modifier.align(Alignment.TopCenter))

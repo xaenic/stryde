@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="progress_title">Pag-unlad</string>
+    <string name="progress_entry_body">Ngayong taon laban sa nakaraang taon, linggo-linggo</string>
+    <string name="progress_metric_distance">Layo</string>
+    <string name="progress_metric_time">Oras</string>
+    <string name="progress_metric_elevation">Akyat</string>
+    <string name="progress_metric_sessions">Mga session</string>
+    <string name="progress_all_types">Lahat ng aktibidad</string>
+    <string name="progress_pick_metric">Ipakita</string>
+    <string name="progress_pick_type">Aktibidad</string>
+    <string name="progress_year_to_date">%1$d hanggang ngayon</string>
+    <string name="progress_vs_last_year">laban sa %1$s sa petsang ito noong %2$d</string>
+    <string name="progress_nothing_last_year">Walang naitala sa petsang ito noong %1$d</string>
+    <string name="progress_by_week">Kabuuan bawat linggo</string>
+    <string name="progress_last_year_total">Buong %1$d</string>
+    <string name="progress_this_week">Ngayong linggo sa ngayon</string>
+    <string name="progress_empty_title">Wala pang maihahambing</string>
+    <string name="progress_empty_body">Magtala ng mga aktibidad at lalabas dito ang kabuuan mo ngayong taon at noong nakaraang taon.</string>
+    <plurals name="progress_sessions_count">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d session</item>
+    </plurals>
+</resources>
