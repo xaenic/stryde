@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ycal_mode_list">Listahan</string>
+    <string name="ycal_mode_calendar">Kalendaryo</string>
+    <string name="ycal_previous_year">Nakaraang taon</string>
+    <string name="ycal_next_year">Susunod na taon</string>
+    <string name="ycal_all_types">Lahat ng aktibidad</string>
+    <string name="ycal_year_summary">%1$s aktibong araw · %2$s</string>
+    <string name="ycal_heatmap_title">Ang taon mo</string>
+    <string name="ycal_heatmap_subtitle">Aktibong minuto bawat araw</string>
+    <string name="ycal_heatmap_a11y">Kalendaryo ng aktibidad para sa %1$s: %2$s aktibong araw. I-tap ang isang araw para makita ang mga session nito.</string>
+    <string name="ycal_legend_less">Kaunti</string>
+    <string name="ycal_legend_more">Marami</string>
+    <string name="ycal_legend_outline">Hindi bilang</string>
+    <string name="ycal_months_title">Mga buwan</string>
+    <string name="ycal_months_subtitle">I-tap ang isang buwan para buksan ito</string>
+    <string name="ycal_month_active_days">%1$s aktibo</string>
+    <string name="ycal_month_a11y">%1$s: %2$s aktibong araw, %3$s session</string>
+    <plurals name="ycal_day_summary">
+        <item quantity="one">%1$s aktibo · %2$s session</item>
+        <item quantity="other">%1$s aktibo · %2$s na session</item>
+    </plurals>
+    <string name="ycal_day_outline_only">Naitala, pero hindi bilang sa streak mo</string>
+    <string name="ycal_log_for_day">Mag-log ng aktibidad</string>
+    <string name="ycal_future_day">Hindi pa dumarating ang araw na ito.</string>
+    <string name="ycal_empty_year">Wala pang session sa %1$s. Dito sisindi ang mga araw na aktibo ka.</string>
+</resources>

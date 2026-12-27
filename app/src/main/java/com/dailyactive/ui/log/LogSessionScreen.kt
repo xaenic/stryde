@@ -168,7 +168,10 @@ class LogViewModel(
                     date = start.toLocalDate(), time = start.toLocalTime().withSecond(0).withNano(0),
                     hours = (prefill.durationSec / 3600).coerceAtMost(12), minutes = (prefill.durationSec / 60) % 60,
                     prefilledFrom = "timer",
-                )
+                ).let { timed ->
+                    // No duration means a date picked on the calendar, not the stopwatch: keep the usual 30 min.
+                    if (prefill.durationSec > 0) timed else timed.copy(hours = 0, minutes = 30, prefilledFrom = null)
+                }
             } else if (existing == null) {
                 LogForm(loaded = true, typeId = route.typeId)
             } else {
