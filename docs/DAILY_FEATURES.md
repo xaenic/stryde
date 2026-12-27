@@ -8,7 +8,7 @@ Logging with photos, templates and quick log; GPS tracking with auto-pause; stre
 
 ## In progress (coordinator workers, 2026-12-27)
 
-Strava-style maps (full-screen recording map, pace-coloured routes, splits, elevation, feed thumbnails); UI polish and no-fade transitions, Customize Home. Don't pick these.
+Strava-style maps (full-screen recording map, pace-coloured routes, splits, elevation, feed thumbnails). Don't pick these.
 
 ## Ideas not built yet
 
@@ -30,3 +30,4 @@ Pick from here or add your own. Prefer small, complete, offline features that he
 - 2026-12-27 · 1.1.3 · Personal records (coordinator) · Fastest 1K, mile, 5K, 10K, half and full marathon from GPS, plus longest and highest, on a Records screen from Stats, with a New PR celebration on save.
 - 2026-12-27 · 1.1.4 · GPX and CSV export, GPX import (coordinator) · Export a session's route as GPX, export sessions as an Excel-safe CSV from History, and import a .gpx as a favourite trail or a past session.
 - 2026-12-27 · 1.1.5 · Background reliability (coordinator) · Recording and intervals survive the app being swiped or killed and resume the same session; battery optimisation prompt and phone-brand tips in Settings → Background; opt-in watch link service for the Bip 6; background update check.
+- 2026-12-27 · 1.1.6 · UI polish and fade-free transitions (coordinator) · Screens slide (shared axis, predictive back), tabs slide by direction, sheets rise; Today grouped with one hero card and a Customize Today sheet; tabular figures, press-scale and haptics.
