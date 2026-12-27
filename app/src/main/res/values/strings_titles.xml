@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Automatic session titles: %1$s is the activity ("Run", or a custom type's name). -->
+    <string name="title_morning">Morning %1$s</string>
+    <string name="title_lunch">Lunch %1$s</string>
+    <string name="title_afternoon">Afternoon %1$s</string>
+    <string name="title_evening">Evening %1$s</string>
+    <string name="title_night">Night %1$s</string>
+    <string name="title_noun_run">Run</string>
+    <string name="title_noun_walk">Walk</string>
+    <string name="title_noun_hike">Hike</string>
+    <string name="title_noun_ride">Ride</string>
+    <string name="title_noun_swim">Swim</string>
+    <string name="title_noun_workout">Workout</string>
+    <string name="title_noun_activity">Activity</string>
+</resources>

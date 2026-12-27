@@ -126,9 +126,9 @@ private fun renderCard(context: Context, session: Session, type: ActivityType?, 
     canvas.drawRoundRect(padding, 76f, 110f, 112f, 12f, 12f, paint)
 
     canvas.cardText("STRYDE", 130f, 73f, 450, 30f, display, DADark.text)
-    canvas.cardText(type?.name ?: session.typeId, padding, 292f, width, 98f, display, DADark.text, 2)
+    canvas.cardText(com.dailyactive.ui.titles.activityTitleString(context, session, type), padding, 292f, width, 98f, display, DADark.text, 2)
     val date = LocalDate.ofEpochDay(session.epochDay).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
-    canvas.cardText(date, padding, 545f, width, 36f, body, DADark.text)
+    canvas.cardText(listOfNotNull(type?.name, date).joinToString(" · "), padding, 545f, width, 36f, body, DADark.text)
     if (session.place.isNotBlank()) {
         canvas.cardText(session.place, padding, 603f, width, 34f, body, DADark.text2, 2)
     }

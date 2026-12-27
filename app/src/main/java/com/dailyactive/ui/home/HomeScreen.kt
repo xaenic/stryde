@@ -350,7 +350,7 @@ fun SessionRow(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, mod
             ActivityBadge(type, size = 44.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(type?.name ?: stringResource(R.string.home_activity), style = MaterialTheme.typography.titleMedium)
+                Text(com.dailyactive.ui.titles.activityTitleText(s, type), style = MaterialTheme.typography.titleMedium)
                 val date = LocalDate.ofEpochDay(s.epochDay).format(com.dailyactive.ui.i18n.localDate("EEE d MMM"))
                 val extra = listOfNotNull(s.place.takeIf { it.isNotBlank() }, if (item.photos.isNotEmpty()) pluralStringResource(R.plurals.home_photos, item.photos.size, item.photos.size) else null)
                 Text((listOf(date) + extra).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = DA.muted)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_morning">%1$s por la mañana</string>
+    <string name="title_lunch">%1$s al mediodía</string>
+    <string name="title_afternoon">%1$s por la tarde</string>
+    <string name="title_evening">%1$s al atardecer</string>
+    <string name="title_night">%1$s por la noche</string>
+    <string name="title_noun_run">Carrera</string>
+    <string name="title_noun_walk">Caminata</string>
+    <string name="title_noun_hike">Excursión</string>
+    <string name="title_noun_ride">Paseo</string>
+    <string name="title_noun_swim">Natación</string>
+    <string name="title_noun_workout">Entrenamiento</string>
+    <string name="title_noun_activity">Actividad</string>
+</resources>
