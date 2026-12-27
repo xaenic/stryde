@@ -87,6 +87,8 @@ private fun rangeOf(kind: String, from: Long, to: Long): DateRange = when (kind)
 @Composable
 fun HistoryScreen(nav: Nav) {
     var calendarMode by rememberSaveable { mutableStateOf(false) }
+    // The list below publishes what it shows, so the header's CSV export can offer just those.
+    var exportable by remember { mutableStateOf<List<com.dailyactive.data.Session>?>(null) }
     val header: @Composable () -> Unit = {
         androidx.compose.foundation.layout.Row(
             Modifier.fillMaxWidth().slideUp("history-title"),
@@ -95,6 +97,7 @@ fun HistoryScreen(nav: Nav) {
         ) {
             Text(stringResource(R.string.history_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            com.dailyactive.ui.gpx.HistoryDataMenu(nav, if (calendarMode) null else exportable, Modifier.padding(start = 4.dp))
             com.dailyactive.ui.yearcalendar.HistoryModeToggle(calendarMode, { calendarMode = it }, Modifier.padding(start = 8.dp))
         }
     }
@@ -122,6 +125,7 @@ fun HistoryScreen(nav: Nav) {
     val range = rangeOf(rangeKind, customFrom, customTo)
     val query = SessionQuery(text = searched, typeId = filter, tag = tag, range = range)
     val shown = remember(state.sessions, query, state.today) { state.sessions.filterSessions(query, state.today) { it.session } }
+    androidx.compose.runtime.SideEffect { exportable = if (query.isEmpty) null else shown.map { it.session } }
     val byMonth = shown.groupBy { YearMonth.from(LocalDate.ofEpochDay(it.session.epochDay)) }
     val allTags = remember(state.sessions) { tagsByUse(state.sessions.map { it.session.tags }) }
     val chipColors = FilterChipDefaults.filterChipColors(selectedContainerColor = DA.volt, selectedLabelColor = DA.voltInk, selectedLeadingIconColor = DA.voltInk)

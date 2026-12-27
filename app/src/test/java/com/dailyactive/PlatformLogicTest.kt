@@ -78,11 +78,11 @@ class PlatformLogicTest {
         assertTrue(sessionsToMerge(listOf(edited, localOther, new, collision.copy(id = 4)), listOf(edited, collision, new)).isEmpty())
     }
 
-    @Test fun csvUsesKilometresAndEscapesCommasQuotesAndLineBreaks() {
+    @Test fun csvQuotesEveryFieldAndStartsWithABom() {
         assertEquals(
-            "Date,Type,Duration (min),Distance (km),Place,Effort,Mood,Tags,Notes\r\n" +
-                "2027-01-09,\"Trail, run\",1.5,1.25,Park,7,4,\"fun,hills\",\"First \"\"lap\"\"\nSecond lap\"\r\n",
-            sessionsCsv(listOf(session.copy(place = "Park", effort = 7, mood = 4, tags = "fun,hills", notes = "First \"lap\"\nSecond lap")), mapOf(run.id to run)),
+            "\uFEFF\"Date\",\"Type\",\"Duration (min)\",\"Distance (km)\",\"Elevation gain (m)\",\"Calories\",\"Effort\",\"Mood\",\"Tags\",\"Notes\",\"Place\",\"Source\"\r\n" +
+                "\"1970-01-01 00:00\",\"Trail, run\",\"1.5\",\"1.25\",\"\",\"\",\"7\",\"4\",\"fun,hills\",\"First \"\"lap\"\"\nSecond lap\",\"Park\",\"manual\"\r\n",
+            sessionsCsv(listOf(session.copy(place = "Park", effort = 7, mood = 4, tags = "fun,hills", notes = "First \"lap\"\nSecond lap")), mapOf(run.id to run), zone = java.time.ZoneOffset.UTC),
         )
     }
 }

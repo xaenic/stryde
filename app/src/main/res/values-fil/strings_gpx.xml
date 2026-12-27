@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gpx_export_gpx">I-export ang GPX</string>
+    <string name="gpx_no_route">Walang GPS route ang session na ito, kaya walang maie-export bilang GPX.</string>
+    <string name="gpx_export_failed">Hindi ma-export ang file na ito.</string>
+    <string name="gpx_share_gpx">Ibahagi ang GPX</string>
+    <string name="gpx_share_csv">Ibahagi ang CSV</string>
+    <string name="gpx_menu">I-export at i-import</string>
+    <string name="gpx_export_csv_all">I-export ang CSV · lahat ng session</string>
+    <string name="gpx_export_csv_filtered">I-export ang CSV · naka-filter (%1$s)</string>
+    <string name="gpx_import_gpx">Mag-import ng GPX</string>
+    <string name="gpx_nothing_to_export">Wala ka pang naitalang aktibidad, kaya walang maie-export.</string>
+    <string name="gpx_reading">Binabasa ang file…</string>
+    <string name="gpx_import_title">Mag-import ng GPX</string>
+    <string name="gpx_error_malformed">Mukhang hindi ito GPX file, o sira ito.</string>
+    <string name="gpx_error_empty">Walang track o route sa GPX file na ito na maii-import.</string>
+    <string name="gpx_error_too_large">Mahigit %1$s na point ang file na ito, sobrang dami para i-import.</string>
+    <string name="gpx_error_unreadable">Hindi mabuksan ang file na ito.</string>
+    <string name="gpx_points">%1$s na point</string>
+    <string name="gpx_save_as">I-save bilang</string>
+    <string name="gpx_as_trail">Paboritong trail</string>
+    <string name="gpx_as_trail_body">Sundan ito mamaya mula sa Paboritong trail.</string>
+    <string name="gpx_as_session">Nakaraang session</string>
+    <string name="gpx_as_session_body">Itala ito sa history mo kasama ang route.</string>
+    <string name="gpx_name">Pangalan</string>
+    <string name="gpx_activity">Aktibidad</string>
+    <string name="gpx_date">Petsa</string>
+    <string name="gpx_duration_minutes">Tagal (minuto)</string>
+    <string name="gpx_no_times">Walang oras ang file na ito, kaya piliin ang petsa at kung gaano katagal.</string>
+    <string name="gpx_import">I-import</string>
+    <string name="gpx_imported_trail">Na-save ang “%1$s” sa Paboritong trail</string>
+    <string name="gpx_imported_session">Naitala ang “%1$s” mula sa GPX</string>
+    <string name="gpx_import_failed">Hindi ma-save ang import. Walang nabago.</string>
+    <string name="gpx_untitled">Na-import na route</string>
+    <string name="gpx_csv_date">Petsa</string>
+    <string name="gpx_csv_type">Uri</string>
+    <string name="gpx_csv_duration">Tagal (min)</string>
+    <string name="gpx_csv_distance">Layo (%1$s)</string>
+    <string name="gpx_csv_elevation">Inakyat na taas (%1$s)</string>
+    <string name="gpx_csv_calories">Calories</string>
+    <string name="gpx_csv_effort">Hirap</string>
+    <string name="gpx_csv_mood">Mood</string>
+    <string name="gpx_csv_tags">Mga tag</string>
+    <string name="gpx_csv_notes">Mga tala</string>
+    <string name="gpx_csv_place">Lugar</string>
+    <string name="gpx_csv_source">Pinagmulan</string>
+</resources>

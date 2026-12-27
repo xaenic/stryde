@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gpx_export_gpx">Export GPX</string>
+    <string name="gpx_no_route">This session has no GPS route, so there’s nothing to export as GPX.</string>
+    <string name="gpx_export_failed">Couldn’t export this file.</string>
+    <string name="gpx_share_gpx">Share GPX</string>
+    <string name="gpx_share_csv">Share CSV</string>
+    <string name="gpx_menu">Export and import</string>
+    <string name="gpx_export_csv_all">Export CSV · all sessions</string>
+    <string name="gpx_export_csv_filtered">Export CSV · filtered list (%1$s)</string>
+    <string name="gpx_import_gpx">Import GPX</string>
+    <string name="gpx_nothing_to_export">Nothing logged yet, so there’s nothing to export.</string>
+    <string name="gpx_reading">Reading the file…</string>
+    <string name="gpx_import_title">Import GPX</string>
+    <string name="gpx_error_malformed">This doesn’t look like a GPX file, or it’s damaged.</string>
+    <string name="gpx_error_empty">This GPX file has no track or route to import.</string>
+    <string name="gpx_error_too_large">This file has more than %1$s points, which is too many to import.</string>
+    <string name="gpx_error_unreadable">Couldn’t open this file.</string>
+    <string name="gpx_points">%1$s points</string>
+    <string name="gpx_save_as">Save as</string>
+    <string name="gpx_as_trail">Favourite trail</string>
+    <string name="gpx_as_trail_body">Follow it later from Favourite trails.</string>
+    <string name="gpx_as_session">Past session</string>
+    <string name="gpx_as_session_body">Log it in your history with its route.</string>
+    <string name="gpx_name">Name</string>
+    <string name="gpx_activity">Activity</string>
+    <string name="gpx_date">Date</string>
+    <string name="gpx_duration_minutes">Duration (minutes)</string>
+    <string name="gpx_no_times">This file has no times, so pick the date and how long it took.</string>
+    <string name="gpx_import">Import</string>
+    <string name="gpx_imported_trail">Saved “%1$s” to Favourite trails</string>
+    <string name="gpx_imported_session">Logged “%1$s” from GPX</string>
+    <string name="gpx_import_failed">Couldn’t save the import. Nothing was changed.</string>
+    <string name="gpx_untitled">Imported route</string>
+    <string name="gpx_csv_date">Date</string>
+    <string name="gpx_csv_type">Type</string>
+    <string name="gpx_csv_duration">Duration (min)</string>
+    <string name="gpx_csv_distance">Distance (%1$s)</string>
+    <string name="gpx_csv_elevation">Elevation gain (%1$s)</string>
+    <string name="gpx_csv_calories">Calories</string>
+    <string name="gpx_csv_effort">Effort</string>
+    <string name="gpx_csv_mood">Mood</string>
+    <string name="gpx_csv_tags">Tags</string>
+    <string name="gpx_csv_notes">Notes</string>
+    <string name="gpx_csv_place">Place</string>
+    <string name="gpx_csv_source">Source</string>
+</resources>
