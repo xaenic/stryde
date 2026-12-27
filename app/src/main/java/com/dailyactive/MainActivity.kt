@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null || savedInstanceState.getBoolean("pendingLogRequest")) handleLogIntent(intent)
         val graph = (application as DailyActiveApp).graph
+        com.dailyactive.platform.background.LiveSessionRestore.onAppOpened(this)
         setContent {
             val settings by graph.settings.settings.collectAsStateWithLifecycle(AppSettings())
             val loaded by graph.settings.settings.collectAsStateWithLifecycle<AppSettings?>(null)
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
                     }
                     OnboardingHost(introPlaying = intro)
                     if (!intro) com.dailyactive.ui.update.UpdatePrompt()
+                    if (!intro) com.dailyactive.platform.background.BatteryPrompt()
                     if (intro) SplashOverlay(onDone = { intro = false })
                 }
             }

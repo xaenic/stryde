@@ -17,6 +17,7 @@ import com.dailyactive.domain.formatDistance
 internal object TrackNotifications {
     const val ONGOING_ID = 301
     private const val FINISHED_ID = 302
+    private const val INTERRUPTED_ID = 303
     private const val CHANNEL = "gps_tracking"
 
     fun createChannel(context: Context) {
@@ -66,6 +67,26 @@ internal object TrackNotifications {
 
     fun dismissFinished(context: Context) {
         context.getSystemService(NotificationManager::class.java).cancel(FINISHED_ID)
+    }
+
+    /** Android stopped the recording and won't let it restart unseen: opening Stryde resumes it. */
+    fun showInterrupted(context: Context, name: String) {
+        createChannel(context)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (!manager.areNotificationsEnabled()) return
+        val body = appString(R.string.bg_interrupted_body, name)
+        val notification = builder(context)
+            .setContentTitle(appString(R.string.bg_interrupted_title))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(open(context, TRACK_URI, 314))
+            .setAutoCancel(true)
+            .build()
+        manager.notify(INTERRUPTED_ID, notification)
+    }
+
+    fun dismissInterrupted(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(INTERRUPTED_ID)
     }
 
     private fun builder(context: Context) = NotificationCompat.Builder(context, CHANNEL)

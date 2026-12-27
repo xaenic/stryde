@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bg_title">Background</string>
+    <string name="bg_intro">Panatilihing tumatakbo ang pag-record, ang interval timer at ang sync kahit patay ang screen o sarado ang Stryde.</string>
+    <string name="bg_battery_title">Battery optimization</string>
+    <string name="bg_battery_on">Walang limitasyon: tuloy ang Stryde kahit patay ang screen.</string>
+    <string name="bg_battery_off">May limitasyon: puwedeng i-pause ng Android ang Stryde para makatipid ng baterya at maputol ang pag-record.</string>
+    <string name="bg_battery_allow">Payagan</string>
+    <string name="bg_oem_title">Tip para sa mga %1$s phone</string>
+    <string name="bg_oem_xiaomi">Buksan ang app settings ng Stryde, i-on ang Autostart, at itakda ang Battery saver sa \"No restrictions\".</string>
+    <string name="bg_oem_oppo">Sa app settings ng Stryde, payagan ang Auto launch at Background activity, tapos sa Battery piliin ang \"Allow background activity\".</string>
+    <string name="bg_oem_oneplus">Sa app settings ng Stryde, buksan ang Battery at piliin ang \"Unrestricted\" (o \"Don\'t optimise\"), at payagan ang Auto launch kung makita mo ito.</string>
+    <string name="bg_oem_samsung">Sa app settings ng Stryde, buksan ang Battery at piliin ang \"Unrestricted\". Siguraduhing wala ang Stryde sa Sleeping o Deep sleeping apps.</string>
+    <string name="bg_oem_vivo">Sa app settings ng Stryde, payagan ang Autostart at High background power consumption (Background activity).</string>
+    <string name="bg_open_app_settings">Buksan ang app settings</string>
+    <string name="bg_watch_link">Panatilihing bukas ang watch link</string>
+    <string name="bg_watch_link_body">Makakapag-sync ang Zepp watch mo kahit sarado ang Stryde. May tahimik na notification.</string>
+    <string name="bg_watch_link_needs_bridge">I-on muna ang Zepp watch sa Watches.</string>
+    <string name="bg_watch_channel">Watch link</string>
+    <string name="bg_watch_notif_title">Bukas ang watch link</string>
+    <string name="bg_watch_notif_body">Makakapag-sync ang Zepp watch mo sa Stryde.</string>
+    <string name="bg_watch_turn_off">I-off</string>
+    <string name="bg_sync_body">Tumatakbo sa sariling iskedyul ang Health Connect sync, garage alerts, water reminders at update checks, kahit pagkatapos i-restart ang phone.</string>
+    <string name="bg_prompt_title">Ituloy ang pag-record kahit patay ang screen?</string>
+    <string name="bg_prompt_body">Puwedeng ihinto ng battery saver ng Android ang Stryde habang nag-e-ehersisyo ka. Hayaang tumakbo ang Stryde nang walang limitasyon para tuloy ang ruta at timer mo kahit patay ang screen. Mababago mo ito sa Settings → Background.</string>
+    <string name="bg_prompt_allow">Payagan</string>
+    <string name="bg_prompt_later">Mamaya na</string>
+    <string name="bg_interrupted_title">Naputol ang pag-record</string>
+    <string name="bg_interrupted_body">Inihinto ng Android ang Stryde habang nire-record nito ang %1$s. I-tap para ituloy kung saan ka huminto.</string>
+    <string name="bg_gps_off">Naka-off ang location. I-on ulit at itutuloy ng Stryde ang ruta.</string>
+    <string name="bg_resumed_paused">Matagal na nahinto ang Stryde, kaya naka-pause ang pag-record na ito. Ituloy kapag gumagalaw ka na.</string>
+    <string name="bg_update_channel">Mga update ng app</string>
+    <string name="bg_update_title">Handa na ang Stryde %1$s</string>
+    <string name="bg_update_body">Buksan ang Stryde para i-download at i-install ito.</string>
+</resources>

@@ -82,4 +82,23 @@ class IntervalTimer(plan: IntervalPlan, startedAt: Long) {
         index++
         phaseStart = pausedAt ?: now
     }
+
+    /** Clock-free position, so a restarted process can rebuild the timer on its own clock. */
+    fun state(now: Long): IntervalTimerState {
+        advance(now)
+        val clock = pausedAt ?: now
+        return IntervalTimerState(index, (clock - phaseStart).coerceAtLeast(0L), completedMs, paused)
+    }
+
+    companion object {
+        fun restore(plan: IntervalPlan, state: IntervalTimerState, now: Long): IntervalTimer =
+            IntervalTimer(plan, now - state.phaseElapsedMs.coerceAtLeast(0L)).apply {
+                index = state.index.coerceIn(0, phases.size)
+                completedMs = state.completedMs.coerceAtLeast(0L)
+                if (state.paused) pausedAt = now
+            }
+    }
 }
+
+@Serializable
+data class IntervalTimerState(val index: Int, val phaseElapsedMs: Long, val completedMs: Long, val paused: Boolean)

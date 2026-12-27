@@ -689,4 +689,28 @@ class AppLaunchTest {
             runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
         }
     }
+
+    /** Settings → Background shows battery status and the watch link switch, which needs the Zepp bridge. */
+    @Test fun backgroundSettingsShow() {
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, name = "Tester", animationSpeed = 0f) }
+        }
+        compose.mainClock.autoAdvance = false
+        try { ActivityScenario.launch(MainActivity::class.java).use {
+            advance(3_000)
+            dismissCelebrations()
+            compose.onNodeWithText("Settings").performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            compose.onAllNodes(hasScrollToIndexAction())[0].performScrollToKey("background")
+            advance(500)
+            assertTrue(
+                "Background group not shown: ${visibleTexts()}",
+                compose.onAllNodesWithText("Battery optimisation").fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodesWithText("Turn on Zepp watch under Watches first.").fetchSemanticsNodes().isNotEmpty(),
+            )
+        } } finally {
+            runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
+        }
+    }
 }

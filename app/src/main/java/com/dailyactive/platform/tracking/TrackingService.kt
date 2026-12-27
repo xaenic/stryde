@@ -1,7 +1,6 @@
 package com.dailyactive.platform.tracking
 
 import com.dailyactive.ui.i18n.appString
-import androidx.compose.ui.res.stringResource
 import com.dailyactive.R
 import android.Manifest
 import android.annotation.SuppressLint
@@ -15,6 +14,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
@@ -26,8 +26,14 @@ import com.dailyactive.coach.TrackCoach
 import com.dailyactive.data.Session
 import com.dailyactive.data.TrackPoint
 import com.dailyactive.domain.GeoFix
+import com.dailyactive.domain.LiveTrackCheckpoint
 import com.dailyactive.domain.PaceTarget
 import com.dailyactive.domain.TrackRecorder
+import com.dailyactive.domain.TrackResumePlan
+import com.dailyactive.domain.TrackStats
+import com.dailyactive.domain.checkpoint
+import com.dailyactive.domain.planTrackResume
+import com.dailyactive.platform.background.LiveSessionStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,12 +62,21 @@ class TrackingService : Service(), LocationListener {
     private var lastNotificationAt = 0L
     private var coach: TrackCoach? = null
     private var coachHaptics = true
+    private var base: LiveTrackCheckpoint? = null
+    private var lastCheckpointAt = 0L
+    private var checkpointed: LiveTrack? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var wakeRefreshedAt = 0L
+    private var gpsOff = false
+    private var userStopped = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             START -> if (track == null) start(intent) else Unit
+            // A null intent is Android restarting the service after it killed the process.
+            null, RESUME -> if (track == null) resume()
             TOGGLE, AUTO_PAUSE, STOP -> scope.launch {
                 operations.withLock {
                     val current = recorder ?: return@withLock
@@ -75,6 +90,7 @@ class TrackingService : Service(), LocationListener {
                             } else {
                                 current.setPaused(!current.paused, now)
                             }
+                            if (track?.error == HELD_NOTE) track = track?.copy(error = null)
                         }
                         AUTO_PAUSE -> current.setAutoPause(!current.autoPause, now)
                         STOP -> finish(current, now)
@@ -84,13 +100,13 @@ class TrackingService : Service(), LocationListener {
             }
         }
         if (track == null) stopSelf(startId)
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     @SuppressLint("MissingPermission")
     private fun start(intent: Intent) {
         val typeId = intent.getStringExtra(TYPE) ?: return
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        if (!hasLocation()) {
             Tracking.reportError(appString(R.string.trk_allow_precise))
             return
         }
@@ -100,56 +116,136 @@ class TrackingService : Service(), LocationListener {
             trailId = intent.getLongExtra(TRAIL, 0L).takeIf { it > 0 },
             targetPace = intent.getIntExtra(TARGET_PACE, 0).takeIf { it in 60..3599 }?.let { PaceTarget(it, miles) },
         )
-        TrackNotifications.createChannel(this)
-        try {
-            ServiceCompat.startForeground(
-                this, TrackNotifications.ONGOING_ID, TrackNotifications.ongoing(this, initial, miles),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
-            )
-        } catch (exception: RuntimeException) {
-            Log.w(TAG, "Unable to start the location foreground service", exception)
+        if (!enterForeground(initial)) {
             Tracking.reportError(appString(R.string.trk_check_location))
             return
         }
+        // A recording that never finished (its resume failed) is saved before this one replaces it.
+        val leftover = LiveSessionStore.loadTrack(this)
+        startedAt = System.currentTimeMillis()
+        base = checkpointFor(initial)
+        begin(initial, TrackRecorder(SystemClock.elapsedRealtime(), initial.autoPause)) {
+            if (leftover != null) salvage(leftover)
+            graph.db.tracks().clearStaged()
+        }
+    }
+
+    /** Picks up the recording saved in [LiveSessionStore], after a process death or a reboot. */
+    private fun resume() {
+        val saved = LiveSessionStore.loadTrack(this) ?: return
+        miles = saved.miles
+        val initial = LiveTrack(
+            saved.typeId, saved.name, autoPause = saved.autoPause, trailId = saved.trailId,
+            targetPace = saved.targetPaceSeconds.takeIf { it in 60..3599 }?.let { PaceTarget(it, miles) },
+        )
+        when (val plan = planTrackResume(saved, System.currentTimeMillis())) {
+            TrackResumePlan.Discard -> {
+                LiveSessionStore.clearTrack(this)
+                scope.launch { runCatching { graph.db.tracks().clearStaged() } }
+            }
+            is TrackResumePlan.Finish -> saveInterrupted(saved, initial)
+            is TrackResumePlan.Continue -> {
+                // Location access was taken away: keep what was recorded rather than asking forever.
+                if (!hasLocation()) return saveInterrupted(saved, initial)
+                if (!enterForeground(initial)) {
+                    // Android won't let a background restart use location: ask the user to open Stryde.
+                    TrackNotifications.showInterrupted(this, saved.name)
+                    return
+                }
+                startedAt = saved.startedAt
+                base = saved
+                val now = SystemClock.elapsedRealtime()
+                val recorder = TrackRecorder(now, saved.autoPause).apply {
+                    restore(plan.elapsedMs, saved.meters, saved.movingSeconds, saved.elevationGain, plan.paused, now)
+                }
+                TrackNotifications.dismissInterrupted(this)
+                begin(initial.copy(error = if (plan.heldPaused) HELD_NOTE else null), recorder) { }
+            }
+        }
+    }
+
+    private fun saveInterrupted(saved: LiveTrackCheckpoint, initial: LiveTrack) {
+        val saving = initial.copy(saving = true)
+        enterForeground(saving) // best effort: saving is quick and works without it
+        track = saving
+        Tracking.update(saving)
+        scope.launch {
+            operations.withLock {
+                val id = salvage(saved)
+                track = null
+                Tracking.update(null)
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                if (id != null) {
+                    TrackNotifications.showFinished(this@TrackingService, id, saved.name)
+                    Tracking.finished(id)
+                }
+                stopSelf()
+            }
+        }
+    }
+
+    /** Shared by a new start and a resume once the service is in the foreground. */
+    private fun begin(initial: LiveTrack, ready: TrackRecorder, prepare: suspend () -> Unit) {
         track = initial
         Tracking.update(initial)
         val trackCoach = TrackCoach(this, miles)
         coach = trackCoach
         scope.launch { CoachStore(this@TrackingService).preferences.collect { trackCoach.configure(it, track) } }
         scope.launch { graph.settings.settings.collect { coachHaptics = it.hapticsEnabled } }
-        startedAt = System.currentTimeMillis()
-        val startedElapsed = SystemClock.elapsedRealtime()
         scope.launch {
             operations.withLock {
                 try {
-                    graph.db.tracks().clearStaged()
+                    prepare()
                 } catch (exception: Exception) {
                     if (exception is CancellationException) throw exception
                     Log.e(TAG, "Unable to prepare the track database", exception)
                     failStart(appString(R.string.trk_storage_failed))
                     return@withLock
                 }
-                val registered = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-                    .map { provider ->
-                        try {
-                            locations.requestLocationUpdates(provider, 1000L, 0f, this@TrackingService, Looper.getMainLooper())
-                            true
-                        } catch (exception: RuntimeException) {
-                            Log.w(TAG, "Unable to subscribe to $provider", exception)
-                            false
-                        }
-                    }
-                if (registered.none { it }) {
+                if (!subscribe()) {
                     failStart(appString(R.string.trk_location_unavailable))
                     return@withLock
                 }
-                recorder = TrackRecorder(startedElapsed, initial.autoPause)
+                recorder = ready
                 publish()
+                checkpoint(force = true)
             }
             while (isActive && recorder != null) {
                 delay(1000)
                 operations.withLock { publish() }
             }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun subscribe(): Boolean {
+        val registered = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).map { provider ->
+            try {
+                locations.requestLocationUpdates(provider, 1000L, 0f, this@TrackingService, Looper.getMainLooper())
+                true
+            } catch (exception: RuntimeException) {
+                Log.w(TAG, "Unable to subscribe to $provider", exception)
+                false
+            }
+        }
+        gpsOff = !runCatching { locations.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(true)
+        return registered.any { it }
+    }
+
+    private fun hasLocation() =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun enterForeground(initial: LiveTrack): Boolean {
+        TrackNotifications.createChannel(this)
+        return try {
+            ServiceCompat.startForeground(
+                this, TrackNotifications.ONGOING_ID, TrackNotifications.ongoing(this, initial, miles),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
+            )
+            true
+        } catch (exception: RuntimeException) {
+            Log.w(TAG, "Unable to start the location foreground service", exception)
+            false
         }
     }
 
@@ -197,6 +293,19 @@ class TrackingService : Service(), LocationListener {
         }
     }
 
+    // The clock keeps running without GPS; the recorder treats the gap as a break in the route.
+    override fun onProviderDisabled(provider: String) {
+        if (provider != LocationManager.GPS_PROVIDER) return
+        gpsOff = true
+        scope.launch { operations.withLock { publish() } }
+    }
+
+    override fun onProviderEnabled(provider: String) {
+        if (provider != LocationManager.GPS_PROVIDER) return
+        gpsOff = false
+        scope.launch { operations.withLock { publish() } }
+    }
+
     private suspend fun flushPoints() {
         if (pending.isEmpty()) return
         graph.db.tracks().insert(pending.toList())
@@ -211,32 +320,19 @@ class TrackingService : Service(), LocationListener {
         publish()
 
         val id = try {
-            graph.db.withTransaction {
-                if (pending.isNotEmpty()) graph.db.tracks().insert(pending.toList())
-                val sessionId = graph.sessions.save(
-                    Session(
-                        typeId = live.typeId,
-                        startAt = startedAt,
-                        epochDay = 0,
-                        durationSec = (stats.elapsedMs / 1000).toInt().coerceAtLeast(1),
-                        distanceM = stats.meters,
-                        elevationGainM = stats.elevationGain,
-                        source = "gps",
-                    ),
-                    emptyList(),
-                )
-                graph.db.tracks().attachStaged(sessionId)
-                sessionId
-            }
+            saveSession(live.typeId, startedAt, stats)
         } catch (exception: Exception) {
             if (exception is CancellationException) throw exception
             Log.e(TAG, "Unable to save GPS session", exception)
             track = track?.copy(saving = false, error = appString(R.string.trk_save_failed))
             return
         }
+        userStopped = true
         pending.clear()
         recorder = null
         track = null
+        LiveSessionStore.clearTrack(this)
+        releaseWakeLock()
         Tracking.update(null)
         stopForeground(STOP_FOREGROUND_REMOVE)
         TrackNotifications.showFinished(this, id, live.name)
@@ -244,18 +340,56 @@ class TrackingService : Service(), LocationListener {
         stopSelf()
     }
 
+    private suspend fun saveSession(typeId: String, startAt: Long, stats: TrackStats): Long = graph.db.withTransaction {
+        if (pending.isNotEmpty()) graph.db.tracks().insert(pending.toList())
+        val sessionId = graph.sessions.save(
+            Session(
+                typeId = typeId,
+                startAt = startAt,
+                epochDay = 0,
+                durationSec = (stats.elapsedMs / 1000).toInt().coerceAtLeast(1),
+                distanceM = stats.meters,
+                elevationGainM = stats.elevationGain,
+                source = "gps",
+            ),
+            emptyList(),
+        )
+        graph.db.tracks().attachStaged(sessionId)
+        sessionId
+    }
+
+    /** Saves a checkpointed recording as it stood, with its staged points. Null if that failed. */
+    private suspend fun salvage(saved: LiveTrackCheckpoint): Long? = try {
+        val stats = TrackStats(
+            elapsedMs = saved.elapsedMs, movingSeconds = saved.movingSeconds,
+            meters = saved.meters, elevationGain = saved.elevationGain,
+        )
+        saveSession(saved.typeId, saved.startedAt, stats).also { LiveSessionStore.clearTrack(this) }
+    } catch (exception: Exception) {
+        if (exception is CancellationException) throw exception
+        Log.e(TAG, "Unable to save the interrupted GPS session", exception)
+        null
+    }
+
     private fun publish() {
         val live = track ?: return
         val current = recorder ?: return
         val now = SystemClock.elapsedRealtime()
         val accuracy = latestAccuracy?.takeIf { now - latestFixAt <= 8_000 }
+        val error = when {
+            gpsOff -> GPS_OFF
+            live.error == GPS_OFF -> null
+            else -> live.error
+        }
         val snapshot = live.copy(
             stats = current.stats(now), paused = current.paused, autoPause = current.autoPause,
-            accuracy = accuracy, locating = accuracy == null,
+            accuracy = accuracy, locating = accuracy == null, error = error,
         )
         track = snapshot
         Tracking.update(snapshot)
         coach?.update(snapshot, now, coachHaptics)
+        holdWakeLock(!snapshot.paused && !snapshot.saving, now)
+        checkpoint()
         val previous = notificationContent
         if (previous == null ||
             now / 1000 != lastNotificationAt / 1000 || previous.paused != snapshot.paused ||
@@ -268,24 +402,74 @@ class TrackingService : Service(), LocationListener {
         }
     }
 
+    /** Every few seconds, and at once when the pause state changes, so a kill loses almost nothing. */
+    private fun checkpoint(force: Boolean = false, now: Boolean = false) {
+        val live = track ?: return
+        val start = base ?: return
+        if (live.saving) return
+        val clock = SystemClock.elapsedRealtime()
+        val last = checkpointed
+        val changed = last == null || last.paused != live.paused || last.stats.autoPaused != live.stats.autoPaused ||
+            last.autoPause != live.autoPause
+        if (!force && !changed && clock - lastCheckpointAt < CHECKPOINT_MS) return
+        LiveSessionStore.saveTrack(this, live.stats.checkpoint(start.copy(autoPause = live.autoPause), live.paused, System.currentTimeMillis()), now)
+        checkpointed = live
+        lastCheckpointAt = clock
+    }
+
+    private fun checkpointFor(initial: LiveTrack) = LiveTrackCheckpoint(
+        typeId = initial.typeId, name = initial.name, startedAt = startedAt, savedAt = startedAt, miles = miles,
+        autoPause = initial.autoPause, trailId = initial.trailId, targetPaceSeconds = initial.targetPace?.seconds ?: 0,
+    )
+
+    /** A partial wake lock only while the clock runs: the 1 s loop, coach cues and route writes need the CPU. */
+    private fun holdWakeLock(needed: Boolean, now: Long) {
+        if (!needed) return releaseWakeLock()
+        val lock = wakeLock ?: getSystemService(PowerManager::class.java)
+            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Stryde:tracking")
+            ?.apply { setReferenceCounted(false) }
+            ?.also { wakeLock = it }
+            ?: return
+        // A bounded lock renewed while recording, so a hung service can never hold it for good.
+        if (!lock.isHeld || now - wakeRefreshedAt > 60_000L) {
+            lock.acquire(WAKE_LOCK_MS)
+            wakeRefreshedAt = now
+        }
+    }
+
+    private fun releaseWakeLock() {
+        if (wakeLock?.isHeld == true) wakeLock?.release()
+    }
+
     private fun failStart(message: String) {
         Tracking.reportError(message)
         track = null
+        releaseWakeLock()
         Tracking.update(null)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
+    /** Swiped away from recents: the recording carries on, but save its state now in case the OEM kills us. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        checkpoint(force = true, now = true)
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
+        // Destroyed without a stop: keep the checkpoint so a restart or the next launch resumes.
+        if (!userStopped) checkpoint(force = true, now = true)
         locations.removeUpdates(this)
         scope.cancel()
         coach?.close()
+        releaseWakeLock()
         Tracking.update(null)
         super.onDestroy()
     }
 
     companion object {
         internal const val START = "com.dailyactive.tracking.START"
+        internal const val RESUME = "com.dailyactive.tracking.RESUME"
         internal const val TOGGLE = "com.dailyactive.tracking.TOGGLE"
         internal const val AUTO_PAUSE = "com.dailyactive.tracking.AUTO_PAUSE"
         internal const val STOP = "com.dailyactive.tracking.STOP"
@@ -295,7 +479,11 @@ class TrackingService : Service(), LocationListener {
         internal const val MILES = "miles"
         internal const val TARGET_PACE = "targetPace"
         private const val TAG = "TrackingService"
+        private const val CHECKPOINT_MS = 5_000L
+        private const val WAKE_LOCK_MS = 10 * 60_000L
         const val TRAIL = "trailId"
         private val POINT_ERROR get() = appString(R.string.trk_points_waiting)
+        private val GPS_OFF get() = appString(R.string.bg_gps_off)
+        private val HELD_NOTE get() = appString(R.string.bg_resumed_paused)
     }
 }

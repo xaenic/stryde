@@ -71,6 +71,20 @@ object Tracking {
         }
     }
 
+    /**
+     * Resumes a recording saved before Android killed Stryde. Called while Stryde is in the
+     * foreground, so a plain startService is allowed and the service promotes itself.
+     */
+    fun resumeSaved(context: Context) {
+        if (current.value != null) return
+        try {
+            context.startService(Intent(context, TrackingService::class.java).setAction(TrackingService.RESUME))
+        } catch (_: IllegalStateException) {
+            // Started from the background after all: the notification still offers to resume.
+        } catch (_: SecurityException) {
+        }
+    }
+
     fun togglePause(context: Context) = command(context, TrackingService.TOGGLE)
     fun toggleAutoPause(context: Context) = command(context, TrackingService.AUTO_PAUSE)
     fun stop(context: Context) = command(context, TrackingService.STOP)

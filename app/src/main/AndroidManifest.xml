@@ -32,6 +32,9 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Background (platform/background/): resume recordings and the watch link after boot or update. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -124,6 +127,20 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-started interval workout timer with lock-screen controls and phase cues" />
         </service>
+        <service
+            android:name=".platform.background.WatchLinkService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Opt-in: keeps a loopback-only (127.0.0.1) link open so the user's Zepp OS watch app can sync workouts with Stryde while Stryde is closed" />
+        </service>
+        <receiver android:name=".platform.background.BackgroundBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Health Connect requires a privacy screen: the rationale action (Android 13 and older) and the alias (14+). -->
         <activity
             android:name=".health.HealthPrivacyActivity"

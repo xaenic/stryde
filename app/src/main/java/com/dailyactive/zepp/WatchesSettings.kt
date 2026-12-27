@@ -90,6 +90,8 @@ fun WatchesSettings(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodySmall, color = DA.muted,
             )
             TextButton({ haptics.tick(); scope.launch { bridge.newCode() } }) { Text(stringResource(R.string.zepp_new_code), color = DA.volt) }
+            Spacer(Modifier.height(6.dp))
+            com.dailyactive.platform.background.WatchLinkSwitch(Modifier.scaleUp("zepp-keep"))
         }
     }
 }

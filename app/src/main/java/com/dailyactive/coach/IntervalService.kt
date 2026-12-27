@@ -26,8 +26,12 @@ import com.dailyactive.R
 import com.dailyactive.data.Session
 import com.dailyactive.domain.IntervalPhase
 import com.dailyactive.domain.IntervalPlan
+import com.dailyactive.domain.IntervalCheckpoint
+import com.dailyactive.domain.IntervalResumePlan
 import com.dailyactive.domain.IntervalTimer
 import com.dailyactive.domain.PhaseKind
+import com.dailyactive.domain.planIntervalResume
+import com.dailyactive.platform.background.LiveSessionStore
 import com.dailyactive.platform.tracking.trackingClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -83,6 +87,16 @@ internal object IntervalPlaybackControl {
     fun command(context: Context, action: String) {
         context.startService(Intent(context, IntervalService::class.java).setAction(action))
     }
+
+    /** Picks up a timer saved before Android killed Stryde. Called while Stryde is in the foreground. */
+    fun resumeSaved(context: Context) {
+        if (current.value != null) return
+        try {
+            command(context, IntervalService.RESUME)
+        } catch (_: IllegalStateException) {
+            // Not in the foreground after all: the next launch tries again.
+        }
+    }
 }
 
 class IntervalService : Service() {
@@ -104,6 +118,9 @@ class IntervalService : Service() {
     private var started = false
     private var lastBeep = -1L
     private var wakeLock: PowerManager.WakeLock? = null
+    private var lastCheckpointAt = 0L
+    private var checkpointedPhase = -1
+    private var checkpointedPaused = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -111,6 +128,8 @@ class IntervalService : Service() {
         val clock = SystemClock.elapsedRealtime()
         when (intent?.action) {
             START -> if (workout == null) start(intent, clock) else Unit
+            // A null intent is Android restarting the service after it killed the process.
+            null, RESUME -> if (workout == null) resume(clock)
             TOGGLE -> timer?.let {
                 it.toggle(clock)
                 if (it.paused) {
@@ -125,12 +144,13 @@ class IntervalService : Service() {
             RETRY -> if (ended && snapshot?.error != null) save()
             END -> if (timer != null) {
                 timer = null
+                LiveSessionStore.clearInterval(this)
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
         }
         if (workout == null) stopSelf(startId)
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     private fun start(intent: Intent, clock: Long) {
@@ -144,20 +164,59 @@ class IntervalService : Service() {
         haptics = intent.getBooleanExtra("haptics", true)
         val schedule = IntervalTimer(plan, clock)
         val first = schedule.phases.first()
-        val opening = IntervalPlayback(plan, first, remainingMs = first.millis)
-        notifications.createNotificationChannel(NotificationChannel(CHANNEL, "Interval timer", NotificationManager.IMPORTANCE_LOW))
-        try {
-            val fgType = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-            ServiceCompat.startForeground(this, NOTIFICATION, notification(opening), fgType)
-        } catch (exception: RuntimeException) {
-            Log.w(TAG, "Could not start foreground timer", exception)
+        if (!enterForeground(IntervalPlayback(plan, first, remainingMs = first.millis))) {
             IntervalPlaybackControl.report(appString(R.string.coach_couldnt_start))
             return
         }
+        begin(plan, schedule, System.currentTimeMillis(), clock)
+    }
+
+    /** Rebuilds the timer from [LiveSessionStore] after a process death, on this process's clock. */
+    private fun resume(clock: Long) {
+        val saved = LiveSessionStore.loadInterval(this) ?: return
+        type = saved.typeId
+        prefs = CoachPreferences(
+            language = CoachLanguage.entries.firstOrNull { it.name == saved.language } ?: CoachLanguage.APP,
+            duck = saved.duck,
+        )
+        haptics = saved.haptics
+        when (val plan = planIntervalResume(saved, System.currentTimeMillis())) {
+            IntervalResumePlan.Discard -> LiveSessionStore.clearInterval(this)
+            is IntervalResumePlan.Finish -> {
+                workout = saved.plan
+                startAt = saved.startedAt
+                finishedMs = plan.workedMs
+                ended = true
+                enterForeground(IntervalPlayback(saved.plan, null)) // best effort: saving works without it
+                save()
+            }
+            is IntervalResumePlan.Continue -> {
+                val schedule = IntervalTimer.restore(saved.plan, plan.timer, clock)
+                val position = schedule.advance(clock)
+                val phase = schedule.phases.getOrNull(position.index)
+                if (!enterForeground(IntervalPlayback(saved.plan, phase, position.index, position.remainingMs, schedule.paused))) return
+                begin(saved.plan, schedule, saved.startedAt, clock)
+            }
+        }
+    }
+
+    private fun enterForeground(opening: IntervalPlayback): Boolean {
+        notifications.createNotificationChannel(NotificationChannel(CHANNEL, "Interval timer", NotificationManager.IMPORTANCE_LOW))
+        return try {
+            val fgType = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+            ServiceCompat.startForeground(this, NOTIFICATION, notification(opening), fgType)
+            true
+        } catch (exception: RuntimeException) {
+            Log.w(TAG, "Could not start foreground timer", exception)
+            false
+        }
+    }
+
+    private fun begin(plan: IntervalPlan, schedule: IntervalTimer, startedAt: Long, clock: Long) {
         timer = schedule
         workout = plan
-        startAt = System.currentTimeMillis()
-        holdWakeLock()
+        startAt = startedAt
+        if (!schedule.paused) holdWakeLock()
         speech = CoachSpeech(this)
         scope.launch { graph.settings.settings.collect { haptics = it.hapticsEnabled } }
         scope.launch { CoachStore(this@IntervalService).preferences.collect { prefs = it } }
@@ -185,6 +244,7 @@ class IntervalService : Service() {
             return
         }
         val next = IntervalPlayback(plan, phase, position.index, position.remainingMs, schedule.paused)
+        checkpoint(schedule, position.index, clock)
         val previous = snapshot
         if (previous?.phaseIndex != next.phaseIndex || !started) {
             started = true
@@ -233,6 +293,7 @@ class IntervalService : Service() {
                         emptyList(),
                     )
                 }
+                LiveSessionStore.clearInterval(this@IntervalService)
                 show(IntervalPlayback(plan, null, savedId = id))
                 stopForeground(STOP_FOREGROUND_DETACH)
                 stopSelf()
@@ -265,7 +326,29 @@ class IntervalService : Service() {
         if (wakeLock?.isHeld == true) wakeLock?.release()
     }
 
+    /** Every few seconds, and at once on a phase change or pause, so a kill loses almost nothing. */
+    private fun checkpoint(schedule: IntervalTimer, index: Int, clock: Long, now: Boolean = false) {
+        val plan = workout ?: return
+        if (!now && index == checkpointedPhase && schedule.paused == checkpointedPaused && clock - lastCheckpointAt < 5_000L) return
+        LiveSessionStore.saveInterval(
+            this,
+            IntervalCheckpoint(plan, type, startAt, System.currentTimeMillis(), schedule.state(clock), prefs.language.name, prefs.duck, haptics),
+            now,
+        )
+        checkpointedPhase = index
+        checkpointedPaused = schedule.paused
+        lastCheckpointAt = clock
+    }
+
+    /** Swiped away from recents: the timer keeps going, but save its state now in case the OEM kills us. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        timer?.let { checkpoint(it, checkpointedPhase, SystemClock.elapsedRealtime(), now = true) }
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
+        // Killed mid-workout (not ended or skipped to the end): keep a fresh checkpoint for the restart.
+        timer?.let { checkpoint(it, checkpointedPhase, SystemClock.elapsedRealtime(), now = true) }
         scope.cancel()
         releaseWakeLock()
         if (started) tones.close()
@@ -321,6 +404,7 @@ class IntervalService : Service() {
         internal const val SKIP = "com.dailyactive.intervals.SKIP"
         internal const val END = "com.dailyactive.intervals.END"
         internal const val RETRY = "com.dailyactive.intervals.RETRY"
+        internal const val RESUME = "com.dailyactive.intervals.RESUME"
         private const val TAG = "IntervalService"
         private const val CHANNEL = "interval_training"
         private const val NOTIFICATION = 320
