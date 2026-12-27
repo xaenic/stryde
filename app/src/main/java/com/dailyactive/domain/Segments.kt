@@ -324,8 +324,7 @@ fun averageGrade(elevationDeltaM: Double?, distanceM: Double): Double? =
 
 data class EffortTime(val id: Long, val seconds: Double, val startAt: Long)
 
-enum class Medal { Gold, Silver, Bronze }
-
+// Medal is shared with best efforts (BestEfforts.kt).
 fun medalFor(rank: Int): Medal? = when (rank) {
     1 -> Medal.Gold
     2 -> Medal.Silver
