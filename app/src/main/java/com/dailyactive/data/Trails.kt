@@ -42,8 +42,9 @@ interface TrailDao {
     @Query("SELECT * FROM saved_trail WHERE id = :id")
     fun observe(id: Long): Flow<SavedTrail?>
 
+    /** Returns the new trail's id, so a discovered trail can be followed straight away. */
     @Insert
-    suspend fun insert(trail: SavedTrail)
+    suspend fun insert(trail: SavedTrail): Long
 
     @Query("DELETE FROM saved_trail WHERE id = :id")
     suspend fun delete(id: Long)

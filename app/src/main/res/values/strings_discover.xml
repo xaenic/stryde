@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Discover trails</string>
+    <string name="discover_open">Discover</string>
+    <string name="discover_hiking">Hiking</string>
+    <string name="discover_running">Running</string>
+    <string name="discover_cycling">Cycling</string>
+    <string name="discover_rides">Rides</string>
+    <string name="discover_near_me">Near me</string>
+    <string name="discover_place_hint">Search a place, park or mountain</string>
+    <string name="discover_search">Search</string>
+    <string name="discover_radius">Within %1$s</string>
+    <string name="discover_intro_title">Trails from OpenStreetMap</string>
+    <string name="discover_intro_body">Find mapped hiking trails, running routes, bike routes and scenic roads near you or anywhere you search. Save one to follow it with GPS.</string>
+    <string name="discover_searching">Looking for trails…</string>
+    <string name="discover_found">%1$s trails</string>
+    <string name="discover_none">No mapped trails here yet. Try a bigger area, another activity or a nearby place.</string>
+    <string name="discover_rides_none">Few roads are tagged as scenic on OpenStreetMap, so rides are sparse. Try a bigger area, or import a route you planned elsewhere as GPX.</string>
+    <string name="discover_offline">You\'re offline. Searches you already made still open from the cache.</string>
+    <string name="discover_busy">The OpenStreetMap trail server is busy. Try again in a minute.</string>
+    <string name="discover_failed">Couldn\'t load trails. Try again.</string>
+    <string name="discover_retry">Try again</string>
+    <string name="discover_no_location">Turn on location or search for a place.</string>
+    <string name="discover_place_none">No place found with that name.</string>
+    <string name="discover_away">%1$s away</string>
+    <string name="discover_here">You\'re on it</string>
+    <string name="discover_unnamed_track">Running track</string>
+    <string name="discover_save">Save</string>
+    <string name="discover_saved">Saved</string>
+    <string name="discover_follow">Follow now</string>
+    <string name="discover_open_osm">Open on OpenStreetMap</string>
+    <string name="discover_saved_message">%1$s is in your trails.</string>
+    <string name="discover_save_failed">Couldn\'t save this trail.</string>
+    <string name="discover_gaps">Mapped in pieces, so the line has gaps.</string>
+    <string name="discover_other_apps_title">Trail on AllTrails, Strava, Wikiloc or Komoot?</string>
+    <string name="discover_other_apps_body">Those apps don\'t let other apps read their trails. Open the trail there, export or download it as a GPX file, then import it here.</string>
+    <string name="discover_import_gpx">Import a GPX file</string>
+    <string name="discover_attribution">Trail data © OpenStreetMap contributors (ODbL). Check conditions before you go: mapped trails can be closed or out of date.</string>
+</resources>

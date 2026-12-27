@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Tumuklas ng trail</string>
+    <string name="discover_open">Tumuklas</string>
+    <string name="discover_hiking">Hiking</string>
+    <string name="discover_running">Takbo</string>
+    <string name="discover_cycling">Bisikleta</string>
+    <string name="discover_rides">Ride</string>
+    <string name="discover_near_me">Malapit sa akin</string>
+    <string name="discover_place_hint">Maghanap ng lugar, parke o bundok</string>
+    <string name="discover_search">Hanapin</string>
+    <string name="discover_radius">Sa loob ng %1$s</string>
+    <string name="discover_intro_title">Mga trail mula sa OpenStreetMap</string>
+    <string name="discover_intro_body">Maghanap ng hiking trail, ruta para tumakbo, ruta ng bisikleta at magagandang daan malapit sa iyo o kahit saan mo hanapin. I-save ang isa para sundan ito gamit ang GPS.</string>
+    <string name="discover_searching">Naghahanap ng mga trail…</string>
+    <string name="discover_found">%1$s trail</string>
+    <string name="discover_none">Wala pang naka-map na trail dito. Subukan ang mas malawak na lugar, ibang activity o kalapit na lugar.</string>
+    <string name="discover_rides_none">Kaunti lang ang daang naka-tag na scenic sa OpenStreetMap, kaya kaunti ang ride. Subukan ang mas malawak na lugar, o i-import bilang GPX ang rutang pinlano mo sa ibang app.</string>
+    <string name="discover_offline">Offline ka. Bubukas pa rin mula sa cache ang mga hinanap mo na.</string>
+    <string name="discover_busy">Abala ang trail server ng OpenStreetMap. Subukan ulit pagkalipas ng isang minuto.</string>
+    <string name="discover_failed">Hindi ma-load ang mga trail. Subukan ulit.</string>
+    <string name="discover_retry">Subukan ulit</string>
+    <string name="discover_no_location">I-on ang location o maghanap ng lugar.</string>
+    <string name="discover_place_none">Walang nakitang lugar sa pangalang iyan.</string>
+    <string name="discover_away">%1$s ang layo</string>
+    <string name="discover_here">Nandito ka na</string>
+    <string name="discover_unnamed_track">Running track</string>
+    <string name="discover_save">I-save</string>
+    <string name="discover_saved">Naka-save</string>
+    <string name="discover_follow">Sundan ngayon</string>
+    <string name="discover_open_osm">Buksan sa OpenStreetMap</string>
+    <string name="discover_saved_message">Nasa mga trail mo na ang %1$s.</string>
+    <string name="discover_save_failed">Hindi ma-save ang trail na ito.</string>
+    <string name="discover_gaps">Naka-map nang paputol-putol, kaya may puwang ang linya.</string>
+    <string name="discover_other_apps_title">Trail mula sa AllTrails, Strava, Wikiloc o Komoot?</string>
+    <string name="discover_other_apps_body">Hindi pinapayagan ng mga app na iyon na basahin ng ibang app ang kanilang mga trail. Buksan ang trail doon, i-export o i-download bilang GPX file, saka i-import dito.</string>
+    <string name="discover_import_gpx">Mag-import ng GPX file</string>
+    <string name="discover_attribution">Datos ng trail © mga contributor ng OpenStreetMap (ODbL). Tingnan muna ang kondisyon bago umalis: puwedeng sarado o luma na ang naka-map na trail.</string>
+</resources>

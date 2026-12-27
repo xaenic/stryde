@@ -165,12 +165,23 @@ fun TrailsScreen(nav: Nav) {
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     MapPage(nav, stringResource(R.string.stats_favourite_trails), action = {
+        TextButton({ nav.to(Routes.DiscoverTrails()) }) { Text(stringResource(R.string.discover_open), color = DA.volt) }
         TextButton({ providerDialog = true }, enabled = downloading?.running != true) { Text(stringResource(R.string.trails_offline_maps)) }
     }) {
         val saved = trails
         when {
             saved == null -> MapMessage(stringResource(R.string.trails_loading_trails))
-            saved.isEmpty() -> MapMessage(stringResource(R.string.trails_empty_body))
+            saved.isEmpty() -> Column(
+                Modifier.fillMaxWidth().padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.trails_empty_body), color = DA.text2, style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.Button(
+                    { nav.to(Routes.DiscoverTrails()) },
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
+                ) { Text(stringResource(R.string.discover_title)) }
+            }
             else -> LazyColumn(
                 Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),

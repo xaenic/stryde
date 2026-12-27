@@ -129,6 +129,8 @@ object Routes {
     @Serializable data object RouteHeatmap
     @Serializable data object Trails
     @Serializable data class TrailTrack(val trailId: Long, val typeId: String)
+    /** OpenStreetMap trails near the user or a searched place (ui/discover/); [typeId] picks the starting category. */
+    @Serializable data class DiscoverTrails(val typeId: String? = null)
     @Serializable data class Cloud(val invite: String? = null)
 
     /** The Wrapped-style story of one year (ui/review/). */
@@ -294,6 +296,7 @@ fun AppNav() {
             composable<Routes.FullRouteMap> { com.dailyactive.ui.map.FullRouteMapScreen(nav, it.toRoute<Routes.FullRouteMap>().sessionId) }
             composable<Routes.RouteHeatmap> { com.dailyactive.ui.map.RouteHeatmapScreen(nav) }
             composable<Routes.Trails> { com.dailyactive.ui.trails.TrailsScreen(nav) }
+            composable<Routes.DiscoverTrails> { com.dailyactive.ui.discover.DiscoverTrailsScreen(nav, it.toRoute<Routes.DiscoverTrails>().typeId) }
             composable<Routes.TrailTrack> {
                 val route = it.toRoute<Routes.TrailTrack>()
                 TrackScreen(nav, Routes.Track(route.typeId), route.trailId)

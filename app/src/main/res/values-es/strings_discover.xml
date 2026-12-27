@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_title">Descubrir rutas</string>
+    <string name="discover_open">Descubrir</string>
+    <string name="discover_hiking">Senderismo</string>
+    <string name="discover_running">Correr</string>
+    <string name="discover_cycling">Ciclismo</string>
+    <string name="discover_rides">Paseos en moto</string>
+    <string name="discover_near_me">Cerca de mí</string>
+    <string name="discover_place_hint">Busca un lugar, parque o montaña</string>
+    <string name="discover_search">Buscar</string>
+    <string name="discover_radius">A menos de %1$s</string>
+    <string name="discover_intro_title">Rutas de OpenStreetMap</string>
+    <string name="discover_intro_body">Encuentra senderos, rutas para correr, rutas en bici y carreteras panorámicas cerca de ti o donde busques. Guarda una para seguirla con GPS.</string>
+    <string name="discover_searching">Buscando rutas…</string>
+    <string name="discover_found">%1$s rutas</string>
+    <string name="discover_none">Aún no hay rutas mapeadas aquí. Prueba un área más grande, otra actividad o un lugar cercano.</string>
+    <string name="discover_rides_none">Pocas carreteras están marcadas como panorámicas en OpenStreetMap, así que hay pocos paseos. Prueba un área más grande o importa como GPX una ruta que planeaste en otra app.</string>
+    <string name="discover_offline">Estás sin conexión. Las búsquedas que ya hiciste se abren desde la caché.</string>
+    <string name="discover_busy">El servidor de rutas de OpenStreetMap está ocupado. Inténtalo de nuevo en un minuto.</string>
+    <string name="discover_failed">No se pudieron cargar las rutas. Inténtalo de nuevo.</string>
+    <string name="discover_retry">Reintentar</string>
+    <string name="discover_no_location">Activa la ubicación o busca un lugar.</string>
+    <string name="discover_place_none">No se encontró ningún lugar con ese nombre.</string>
+    <string name="discover_away">a %1$s</string>
+    <string name="discover_here">Estás en ella</string>
+    <string name="discover_unnamed_track">Pista de atletismo</string>
+    <string name="discover_save">Guardar</string>
+    <string name="discover_saved">Guardada</string>
+    <string name="discover_follow">Seguir ahora</string>
+    <string name="discover_open_osm">Abrir en OpenStreetMap</string>
+    <string name="discover_saved_message">%1$s está en tus rutas.</string>
+    <string name="discover_save_failed">No se pudo guardar esta ruta.</string>
+    <string name="discover_gaps">Mapeada por partes, así que la línea tiene huecos.</string>
+    <string name="discover_other_apps_title">¿Una ruta de AllTrails, Strava, Wikiloc o Komoot?</string>
+    <string name="discover_other_apps_body">Esas apps no permiten que otras apps lean sus rutas. Abre la ruta allí, expórtala o descárgala como archivo GPX e impórtala aquí.</string>
+    <string name="discover_import_gpx">Importar un archivo GPX</string>
+    <string name="discover_attribution">Datos de rutas © colaboradores de OpenStreetMap (ODbL). Revisa las condiciones antes de salir: una ruta mapeada puede estar cerrada o desactualizada.</string>
+</resources>

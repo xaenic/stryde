@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.ui.res.stringResource
@@ -119,6 +120,11 @@ fun StatsScreen(nav: Nav) {
                     Icon(Icons.Rounded.Landscape, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.stats_favourite_trails))
+                }
+                OutlinedButton(onClick = { nav.to(Routes.DiscoverTrails()) }, border = BorderStroke(1.dp, DA.volt), modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Explore, contentDescription = null, modifier = Modifier.size(18.dp), tint = DA.volt)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.discover_title), color = DA.volt)
                 }
             }
         }
