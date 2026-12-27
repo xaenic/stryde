@@ -16,7 +16,10 @@ repo="xaenic/stryde"
 [ -z "$(git status --porcelain)" ] || { echo "Commit your changes first" >&2; exit 1; }
 
 export JAVA_HOME="${JAVA_HOME:-/c/Program Files/Android/Android Studio/jbr}"
-./gradlew --console=plain testDebugUnitTest assembleRelease :wear:assembleRelease
+# Windows sometimes holds a test's temp file a moment too long (antivirus), failing a DataStore
+# rename. Retry once so that glitch doesn't block a release; a real failure fails twice.
+./gradlew --console=plain testDebugUnitTest || ./gradlew --console=plain testDebugUnitTest --rerun-tasks
+./gradlew --console=plain assembleRelease :wear:assembleRelease
 
 code=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -1)
 name=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
