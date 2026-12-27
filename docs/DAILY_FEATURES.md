@@ -6,10 +6,6 @@ The daily Orca automation ("Stryde daily feature") ships one new feature per run
 
 Logging with photos, templates and quick log; GPS tracking with auto-pause; streaks, weekly and per-type goals, plan days; stats and charts; achievements, levels, challenges; weight; steps; widget and quick-settings tile; onboarding; backup and restore; share cards; Stryde Cloud and friends (needs Supabase); Health Connect import/export and heart rate; OpenStreetMap routes, heatmap, saved trails, offline areas; voice coach, pace targets, intervals; 2027 Year in Review; motorcycle garage, fuel, maintenance, gear wear; water, sleep, readiness, training load; themes, accents, English/Spanish/Filipino; Wear OS app, tile, complications; Amazfit Bip 6 (Zepp OS) app and phone bridge; in-app updates. Also already built (found 2026-12-27, were listed as ideas): streak freezes, History search and filters, elevation profile on session detail.
 
-## In progress (coordinator, 2026-12-28)
-
-Don't pick these: Segments (own leaderboard, DB 6→7), Route builder, Matched activities and Progress chart, Activity titles and per-activity best efforts.
-
 ## Ideas not built yet
 
 Pick from here or add your own. Prefer small, complete, offline features that help someone stay active in 2027.
@@ -33,3 +29,4 @@ Pick from here or add your own. Prefer small, complete, offline features that he
 - 2026-12-27 · 1.1.6 · UI polish and fade-free transitions (coordinator) · Screens slide (shared axis, predictive back), tabs slide by direction, sheets rise; Today grouped with one hero card and a Customize Today sheet; tabular figures, press-scale and haptics.
 - 2026-12-27 · 1.1.7 · Strava-style maps (coordinator) · Full-screen recording map with heading arrow, re-center and a stats sheet; Dark/Standard/Topo map styles; pace-coloured hero map, splits, elevation and pace charts linked to the map; route thumbnails in History and Home.
 - 2026-12-27 · 1.1.8 · Discover trails, route replay, discard (coordinator) · OpenStreetMap hiking, running, cycling and ride trails near you or a searched place, saved or followed in one tap; route replay with scrubbing and speeds; discard a recording; GPS filtering, smoothing and a signal badge.
+- 2026-12-28 · 1.3.0 · Strava-style pack (coordinator) · Segments with your own leaderboard and medals (DB 6→7); route builder on the map (Trails → Plan a route); matched activities on a session plus a Progress chart (this year vs last) on Stats; automatic titles like "Morning Run" and per-activity best efforts ranked with medals.
