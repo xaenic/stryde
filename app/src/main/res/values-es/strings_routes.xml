@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="routes_plan">Planear una ruta</string>
+    <string name="routes_edit_title">Editar ruta</string>
+    <string name="routes_edit">Editar ruta</string>
+    <string name="routes_map_description">Mapa para planear rutas. Toca para añadir un punto.</string>
+    <string name="routes_center_on_me">Centrar en mí</string>
+    <string name="routes_no_location">Tu ubicación no está disponible. Mueve el mapa a tu zona.</string>
+    <string name="routes_distance">Distancia</string>
+    <string name="routes_points">Puntos</string>
+    <string name="routes_time">Tiempo est.</string>
+    <string name="routes_hint_empty">Toca el mapa para añadir el primer punto. Las líneas unen los puntos en orden.</string>
+    <string name="routes_hint_edit">Toca otra vez para añadir el siguiente punto. Arrastra un punto para moverlo o tócalo para quitarlo.</string>
+    <string name="routes_undo">Deshacer</string>
+    <string name="routes_redo">Rehacer</string>
+    <string name="routes_close_loop">Cerrar circuito</string>
+    <string name="routes_out_and_back">Ida y vuelta</string>
+    <string name="routes_save">Guardar ruta</string>
+    <string name="routes_name_title">Ponle nombre a la ruta</string>
+    <string name="routes_discard_title">¿Descartar esta ruta?</string>
+    <string name="routes_discard_body">Se perderán los puntos que añadiste desde que la abriste.</string>
+    <string name="routes_discard">Descartar</string>
+    <string name="routes_keep_editing">Seguir editando</string>
+</resources>

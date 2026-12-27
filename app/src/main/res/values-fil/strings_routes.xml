@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="routes_plan">Magplano ng ruta</string>
+    <string name="routes_edit_title">I-edit ang ruta</string>
+    <string name="routes_edit">I-edit ang ruta</string>
+    <string name="routes_map_description">Mapa para magplano ng ruta. I-tap para magdagdag ng punto.</string>
+    <string name="routes_center_on_me">Igitna sa akin</string>
+    <string name="routes_no_location">Hindi makuha ang lokasyon mo. Ilipat na lang ang mapa sa lugar mo.</string>
+    <string name="routes_distance">Layo</string>
+    <string name="routes_points">Mga punto</string>
+    <string name="routes_time">Tantyang oras</string>
+    <string name="routes_hint_empty">I-tap ang mapa para idagdag ang unang punto. Pinagdudugtong ng linya ang mga punto ayon sa ayos.</string>
+    <string name="routes_hint_edit">I-tap ulit para idagdag ang susunod na punto. I-drag ang punto para ilipat, o i-tap para alisin.</string>
+    <string name="routes_undo">I-undo</string>
+    <string name="routes_redo">I-redo</string>
+    <string name="routes_close_loop">Isara ang loop</string>
+    <string name="routes_out_and_back">Balikan</string>
+    <string name="routes_save">I-save ang ruta</string>
+    <string name="routes_name_title">Pangalanan ang ruta</string>
+    <string name="routes_discard_title">Itapon ang rutang ito?</string>
+    <string name="routes_discard_body">Mawawala ang mga puntong idinagdag mo mula nang buksan ito.</string>
+    <string name="routes_discard">Itapon</string>
+    <string name="routes_keep_editing">Ituloy ang pag-edit</string>
+</resources>

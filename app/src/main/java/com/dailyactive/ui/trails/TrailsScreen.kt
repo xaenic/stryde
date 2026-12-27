@@ -163,9 +163,14 @@ fun TrailsScreen(nav: Nav) {
     val overview by overviewViewModel().state.collectAsStateWithLifecycle()
     var providerDialog by rememberSaveable { mutableStateOf(false) }
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val plannedFlow = remember(context) { com.dailyactive.ui.routes.plannedTrailIds(context) }
+    val planned by plannedFlow.collectAsStateWithLifecycle(emptySet())
 
     MapPage(nav, stringResource(R.string.stats_favourite_trails), action = {
         TextButton({ nav.to(Routes.DiscoverTrails()) }) { Text(stringResource(R.string.discover_open), color = DA.volt) }
+        androidx.compose.material3.IconButton({ nav.to(Routes.PlanRoute()) }) {
+            androidx.compose.material3.Icon(com.dailyactive.ui.routes.PlanRouteIcon, stringResource(R.string.routes_plan), tint = DA.volt)
+        }
         TextButton({ providerDialog = true }, enabled = downloading?.running != true) { Text(stringResource(R.string.trails_offline_maps)) }
     }) {
         val saved = trails
@@ -181,6 +186,7 @@ fun TrailsScreen(nav: Nav) {
                     { nav.to(Routes.DiscoverTrails()) },
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = DA.volt, contentColor = DA.voltInk),
                 ) { Text(stringResource(R.string.discover_title)) }
+                TextButton({ nav.to(Routes.PlanRoute()) }) { Text(stringResource(R.string.routes_plan)) }
             }
             else -> LazyColumn(
                 Modifier.weight(1f),
@@ -214,6 +220,9 @@ fun TrailsScreen(nav: Nav) {
                                     modifier = Modifier.pop(state?.running == true),
                                 ) { Text(stringResource(R.string.trails_follow_this_trail)) }
                                 TextButton({ deleteId = trail.id }, enabled = state?.running != true) { Text(stringResource(R.string.action_remove)) }
+                            }
+                            if (trail.id in planned) {
+                                TextButton({ nav.to(Routes.PlanRoute(trail.id)) }) { Text(stringResource(R.string.routes_edit)) }
                             }
                             TextButton(
                                 enabled = downloading?.running != true || state?.running == true,

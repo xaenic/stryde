@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="routes_plan">Plan a route</string>
+    <string name="routes_edit_title">Edit route</string>
+    <string name="routes_edit">Edit route</string>
+    <string name="routes_map_description">Route planner map. Tap to add a point.</string>
+    <string name="routes_center_on_me">Center on me</string>
+    <string name="routes_no_location">Your location isn\'t available. Move the map to your area instead.</string>
+    <string name="routes_distance">Distance</string>
+    <string name="routes_points">Points</string>
+    <string name="routes_time">Est. time</string>
+    <string name="routes_hint_empty">Tap the map to add your first point. Lines join the points in order.</string>
+    <string name="routes_hint_edit">Tap again to add the next point. Drag a point to move it, or tap it to remove it.</string>
+    <string name="routes_undo">Undo</string>
+    <string name="routes_redo">Redo</string>
+    <string name="routes_close_loop">Close loop</string>
+    <string name="routes_out_and_back">Out and back</string>
+    <string name="routes_save">Save route</string>
+    <string name="routes_name_title">Name this route</string>
+    <string name="routes_discard_title">Discard this route?</string>
+    <string name="routes_discard_body">The points you added since opening it will be lost.</string>
+    <string name="routes_discard">Discard</string>
+    <string name="routes_keep_editing">Keep editing</string>
+</resources>

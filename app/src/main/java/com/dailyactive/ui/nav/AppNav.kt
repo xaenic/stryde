@@ -161,6 +161,9 @@ object Routes {
 
     /** The tracking notification's Discard action: the recording screen with the confirmation open. */
     @Serializable data object TrackDiscard
+
+    /** Plan a route on the map (ui/routes/), or reopen the planned trail [trailId] to adjust it. */
+    @Serializable data class PlanRoute(val trailId: Long = 0)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -325,6 +328,7 @@ fun AppNav() {
             composable<Routes.TrackDiscard>(
                 deepLinks = listOf(navDeepLink { uriPattern = com.dailyactive.platform.tracking.TRACK_DISCARD_URI }),
             ) { com.dailyactive.ui.track.TrackDiscardEntry(nav) }
+            composable<Routes.PlanRoute> { com.dailyactive.ui.routes.RouteBuilderScreen(nav, it.toRoute<Routes.PlanRoute>().trailId) }
         }
 
         com.dailyactive.ui.theme.StatusBarScrim(Modifier.align(Alignment.TopCenter))
