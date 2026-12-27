@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="best_efforts_title">Mejores esfuerzos</string>
+    <string name="best_efforts_body">Tus tramos más rápidos en esta actividad, frente a los anteriores</string>
+    <string name="best_efforts_pr">RP</string>
+    <string name="best_efforts_rank">#%1$d</string>
+    <string name="best_efforts_gold">Récord personal</string>
+    <string name="best_efforts_silver">Segundo mejor</string>
+    <string name="best_efforts_bronze">Tercer mejor</string>
+    <string name="effort_400m">400 m</string>
+    <string name="effort_1k">1 km</string>
+    <string name="effort_mile">1 milla</string>
+    <string name="effort_5k">5 km</string>
+    <string name="effort_10k">10 km</string>
+    <string name="effort_half">Media maratón</string>
+    <string name="effort_marathon">Maratón</string>
+</resources>

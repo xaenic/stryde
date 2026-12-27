@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="best_efforts_title">Best efforts</string>
+    <string name="best_efforts_body">Your fastest stretches in this activity, against your earlier ones</string>
+    <string name="best_efforts_pr">PR</string>
+    <string name="best_efforts_rank">#%1$d</string>
+    <string name="best_efforts_gold">Personal record</string>
+    <string name="best_efforts_silver">Second best</string>
+    <string name="best_efforts_bronze">Third best</string>
+    <string name="effort_400m">400 m</string>
+    <string name="effort_1k">1K</string>
+    <string name="effort_mile">1 mile</string>
+    <string name="effort_5k">5K</string>
+    <string name="effort_10k">10K</string>
+    <string name="effort_half">Half marathon</string>
+    <string name="effort_marathon">Marathon</string>
+</resources>

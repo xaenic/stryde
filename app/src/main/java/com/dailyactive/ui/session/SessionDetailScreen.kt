@@ -182,6 +182,9 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                         nav.to(com.dailyactive.ui.nav.Routes.Records)
                     }
                 }
+                item("best-efforts") {
+                    com.dailyactive.ui.records.BestEffortsSection(s.id, miles, Modifier.padding(horizontal = 20.dp))
+                }
                 if (s.place.isNotBlank() || s.notes.isNotBlank() || s.tags.isNotBlank()) {
                     item("about") { About(item, tint, Modifier.padding(horizontal = 20.dp).scaleUp("detail-about")) }
                 }

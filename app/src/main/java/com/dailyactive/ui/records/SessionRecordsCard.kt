@@ -43,7 +43,11 @@ import com.dailyactive.ui.theme.scaleUp
 fun SessionRecordsCard(sessionId: Long, miles: Boolean, modifier: Modifier = Modifier, onOpenRecords: () -> Unit) {
     val book = recordBook() ?: return
     val kinds = visibleRecordKinds(miles)
-    val held = remember(book, sessionId, miles) { book.heldBy(sessionId).filter { it.kind in kinds } }
+    // A PR the Best efforts section already medals isn't repeated here.
+    val shownAsEfforts = bestEffortPrKinds(sessionId) ?: return
+    val held = remember(book, sessionId, miles, shownAsEfforts) {
+        book.heldBy(sessionId).filter { it.kind in kinds && it.kind !in shownAsEfforts }
+    }
     if (held.isEmpty()) return
     val style = MedalStyles.gold
     DACard(modifier.fillMaxWidth().scaleUp("detail-records-$sessionId"), onClick = onOpenRecords) {

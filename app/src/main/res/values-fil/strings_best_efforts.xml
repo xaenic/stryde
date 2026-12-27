@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="best_efforts_title">Pinakamabibilis na bahagi</string>
+    <string name="best_efforts_body">Ang pinakamabibilis mong bahagi sa aktibidad na ito, kumpara sa mga nauna</string>
+    <string name="best_efforts_pr">PR</string>
+    <string name="best_efforts_rank">#%1$d</string>
+    <string name="best_efforts_gold">Personal record</string>
+    <string name="best_efforts_silver">Ikalawang pinakamahusay</string>
+    <string name="best_efforts_bronze">Ikatlong pinakamahusay</string>
+    <string name="effort_400m">400 m</string>
+    <string name="effort_1k">1K</string>
+    <string name="effort_mile">1 milya</string>
+    <string name="effort_5k">5K</string>
+    <string name="effort_10k">10K</string>
+    <string name="effort_half">Half marathon</string>
+    <string name="effort_marathon">Marathon</string>
+</resources>
