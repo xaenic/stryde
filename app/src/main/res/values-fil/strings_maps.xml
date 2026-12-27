@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="maps_style">Istilo ng mapa</string>
+    <string name="maps_style_dark">Madilim</string>
+    <string name="maps_style_standard">Karaniwan</string>
+    <string name="maps_style_topo">Topo</string>
+    <string name="maps_style_body">Bagay ang Madilim sa mga kulay ng Stryde. Ipinapakita ng Topo ang mga contour line mula sa OpenTopoMap. Datos ng mapa © mga kontribyutor ng OpenStreetMap.</string>
+    <string name="maps_recenter">Igitna</string>
+    <string name="maps_show_stats">Stats lang ang ipakita</string>
+    <string name="maps_recording">NAGRE-RECORD</string>
+    <string name="maps_paused">NAKA-PAUSE</string>
+    <string name="maps_expand_stats">Magpakita ng higit pang stats</string>
+    <string name="maps_collapse_stats">Magpakita ng mas kaunting stats</string>
+    <string name="maps_time">Oras</string>
+    <string name="maps_speed">Bilis</string>
+    <string name="maps_avg_pace">Avg na pace</string>
+    <string name="maps_avg_speed">Avg na bilis</string>
+    <string name="maps_heart_rate">Tibok ng puso</string>
+    <string name="maps_bpm">%1$s bpm</string>
+    <string name="maps_hold_to_finish">Pindutin nang matagal para tapusin</string>
+    <string name="maps_scrub_hint">I-drag sa isang chart para makita ang puntong iyon sa mapa.</string>
+    <string name="maps_average">Avg %1$s</string>
+    <string name="maps_clear_marker">Alisin ang marker sa mapa</string>
+    <string name="maps_speed_eyebrow">BILIS</string>
+    <string name="maps_elev_eyebrow">TAAS</string>
+    <string name="maps_expand_map">Palakihin ang mapa</string>
+</resources>

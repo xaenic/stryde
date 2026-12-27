@@ -136,6 +136,12 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
     var leaving by remember { mutableStateOf(false) }
     var templateDialog by remember { mutableStateOf(false) }
     var trailPoints by remember(id) { mutableStateOf<List<TrackPoint>?>(null) }
+    val trackDao = graph.db.tracks()
+    val routePoints by remember(trackDao, id) { trackDao.observe(id) }.collectAsStateWithLifecycle(null)
+    val analysis = com.dailyactive.ui.map.rememberRouteAnalysis(routePoints, overview.settings.useMiles)
+    var scrub by androidx.compose.runtime.saveable.rememberSaveable(id) { mutableStateOf<Double?>(null) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val hasRoute = routePoints?.any { it.segmentMeters > 0 } == true
 
     val item = state.item
     // Deleted from the edit screen underneath: there's nothing left to show.
@@ -156,10 +162,20 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
             val tint = type?.tint ?: DA.muted
             LazyColumn(
                 Modifier.fillMaxSize(),
+                state = listState,
                 contentPadding = PaddingValues(bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                item("hero") { Hero(item, type, miles) }
+                item("hero") {
+                    if (hasRoute) {
+                        Column {
+                            com.dailyactive.ui.session.SessionHeroMap(analysis, scrub) {
+                                nav.to(com.dailyactive.ui.nav.Routes.FullRouteMap(s.id))
+                            }
+                            Hero(item, type, miles, withMap = true)
+                        }
+                    } else Hero(item, type, miles)
+                }
                 item("stats") { StatsGrid(item, miles, tint, Modifier.padding(horizontal = 20.dp)) }
                 item("records") {
                     com.dailyactive.ui.records.SessionRecordsCard(s.id, miles, Modifier.padding(horizontal = 20.dp)) {
@@ -192,10 +208,15 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                         }
                     }
                 }
-                item("extras") {
-                    RouteCard(s.id, onFullScreen = { nav.to(com.dailyactive.ui.nav.Routes.FullRouteMap(s.id)) }) { points ->
-                        if (points.any { it.segmentMeters > 0 }) {
-                            TextButton({ trailPoints = points }) { Text(stringResource(R.string.session_save_trail)) }
+                if (analysis != null) item("extras") {
+                    com.dailyactive.ui.map.RouteAnalysisCard(
+                        analysis, com.dailyactive.ui.map.ridesType(s.typeId), scrub, { scrub = it },
+                        Modifier.padding(horizontal = 20.dp),
+                    ) {
+                        com.dailyactive.ui.track.RouteHeader(analysis, { nav.to(com.dailyactive.ui.nav.Routes.FullRouteMap(s.id)) }) { points ->
+                            if (points.any { it.segmentMeters > 0 }) {
+                                TextButton({ trailPoints = points }) { Text(stringResource(R.string.session_save_trail)) }
+                            }
                         }
                     }
                 }
@@ -216,6 +237,8 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                     )
                 }
             }
+            // Scrubbing a chart with the hero map scrolled away: a pinned route shows where that is.
+            com.dailyactive.ui.session.StickyScrubMap(analysis, scrub, listState.firstVisibleItemIndex > 0)
             trailPoints?.let { points -> SaveTrailDialog(s, points) { trailPoints = null } }
             if (templateDialog) {
                 TemplateNameDialog(
@@ -251,7 +274,7 @@ fun SessionExtras(sessionId: Long) {
 }
 
 @Composable
-private fun Hero(item: SessionWithPhotos, type: ActivityType?, miles: Boolean) {
+private fun Hero(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, withMap: Boolean = false) {
     val s = item.session
     val tint = type?.tint ?: DA.muted
     val start = Instant.ofEpochMilli(s.startAt).atZone(ZoneId.systemDefault())
@@ -261,17 +284,21 @@ private fun Hero(item: SessionWithPhotos, type: ActivityType?, miles: Boolean) {
         ),
     ) {
         // Oversized, faint watermark of the type's icon behind the header.
-        Icon(
+        if (!withMap) Icon(
             iconFor(type?.icon ?: "bolt"), null, tint = tint.copy(alpha = 0.10f),
             modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 24.dp).size(220.dp)
                 .scaleUp("detail-hero-mark"),
         )
-        Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 64.dp, bottom = 12.dp).slideUp("detail-hero")) {
-            Box(
-                Modifier.size(88.dp).scaleUp("detail-hero-icon").clip(CircleShape).background(tint.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center,
-            ) { Icon(iconFor(type?.icon ?: "bolt"), type?.name, tint = tint, modifier = Modifier.size(52.dp)) }
-            Spacer(Modifier.height(16.dp))
+        val top = if (withMap) Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 12.dp)
+        else Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 64.dp, bottom = 12.dp)
+        Column(top.slideUp("detail-hero")) {
+            if (!withMap) {
+                Box(
+                    Modifier.size(88.dp).scaleUp("detail-hero-icon").clip(CircleShape).background(tint.copy(alpha = 0.18f)),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(iconFor(type?.icon ?: "bolt"), type?.name, tint = tint, modifier = Modifier.size(52.dp)) }
+                Spacer(Modifier.height(16.dp))
+            }
             Text(start.format(com.dailyactive.ui.i18n.localDate("EEEE d MMMM yyyy · HH:mm")).uppercase(), style = Eyebrow.copy(color = tint))
             Spacer(Modifier.height(4.dp))
             Text(type?.name ?: stringResource(R.string.home_activity), style = MaterialTheme.typography.displaySmall)

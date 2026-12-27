@@ -361,6 +361,7 @@ fun SessionRow(item: SessionWithPhotos, type: ActivityType?, miles: Boolean, mod
                 Text(formatDuration(s.durationSec), style = MaterialTheme.typography.titleSmall.tabular(), fontWeight = FontWeight.Bold)
                 s.distanceM?.let { Text(formatDistance(it, miles), style = MaterialTheme.typography.bodySmall.tabular(), color = type?.tint ?: DA.text2) }
             }
+            com.dailyactive.ui.map.RouteThumbnail(s.id, s.startAt, Modifier.padding(start = 12.dp))
         }
     }
 }
