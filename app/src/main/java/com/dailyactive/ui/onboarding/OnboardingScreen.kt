@@ -39,6 +39,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -165,6 +167,8 @@ fun OnboardingScreen(
 
     Box(
         modifier.fillMaxSize()
+            // Opaque from the first frame: the landscape rises into place, and nothing may show behind it.
+            .background(DA.bg)
             // Swallow taps so nothing underneath reacts while onboarding is up.
             .pointerInput(Unit) { detectTapGestures { } },
     ) {
@@ -184,7 +188,13 @@ fun OnboardingScreen(
                     },
                 ) { Text(stringResource(R.string.action_skip), color = DA.text2) }
             }
-            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1) { page ->
+            HorizontalPager(
+                pager, Modifier.weight(1f).fillMaxWidth(),
+                beyondViewportPageCount = 1,
+                // One page per swipe, however hard the fling, and no swiping past activities until one is picked.
+                flingBehavior = PagerDefaults.flingBehavior(pager, pagerSnapDistance = PagerSnapDistance.atMost(1)),
+                userScrollEnabled = canGoOn,
+            ) { page ->
                 Column(
                     Modifier.fillMaxSize().graphicsLayer { pageMotion(pager, page) }.padding(horizontal = 28.dp),
                 ) {

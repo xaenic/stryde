@@ -52,12 +52,17 @@ class MainActivity : ComponentActivity() {
                 var intro by remember { mutableStateOf(!Intro.played) }
                 com.dailyactive.ui.theme.SystemBarsFollowTheme(forceDark = intro)
                 Box(Modifier.fillMaxSize().appBackground()) {
-                    CompositionLocalProvider(LocalLogRequest provides logRequest) {
-                        AppNav()
+                    // Today is only built once DataStore says onboarding is done. Before that it
+                    // would flash under the tour and take the swipes meant for it.
+                    if (loaded?.onboardingDone == true) {
+                        CompositionLocalProvider(LocalLogRequest provides logRequest) {
+                            AppNav()
+                        }
                     }
                     OnboardingHost(introPlaying = intro)
-                    if (!intro) com.dailyactive.ui.update.UpdatePrompt()
-                    if (!intro) com.dailyactive.platform.background.BatteryPrompt()
+                    // Prompts wait until the welcome tour is over, so they never cover it.
+                    if (!intro && loaded?.onboardingDone == true) com.dailyactive.ui.update.UpdatePrompt()
+                    if (!intro && loaded?.onboardingDone == true) com.dailyactive.platform.background.BatteryPrompt()
                     if (intro) SplashOverlay(onDone = { intro = false })
                 }
             }

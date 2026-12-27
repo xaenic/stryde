@@ -3,7 +3,6 @@ package com.dailyactive.ui.onboarding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,9 +24,9 @@ import com.dailyactive.ui.theme.ms
 import kotlinx.coroutines.launch
 
 /**
- * Shows onboarding over the app while `AppSettings.onboardingDone` is false (first launch, or
- * "Show the welcome tour again" in Settings), then fades it away into Home once finished.
- * Sits between AppNav and the splash in MainActivity.
+ * Shows onboarding while `AppSettings.onboardingDone` is false (first launch, or "Show the welcome
+ * tour again" in Settings), then lifts it away to reveal Today once finished. MainActivity only
+ * builds AppNav once onboarding is done, so nothing underneath shows or takes gestures meanwhile.
  */
 @Composable
 fun OnboardingHost(introPlaying: Boolean) {
@@ -35,12 +34,13 @@ fun OnboardingHost(introPlaying: Boolean) {
     // Null until DataStore has answered, so returning users never see a frame of onboarding.
     val settings by graph.settings.settings.collectAsStateWithLifecycle<AppSettings?>(null)
     val types by graph.types.all.collectAsStateWithLifecycle(null)
-    var visible by rememberSaveable { mutableStateOf(false) }
+    // True while the finished tour lifts away over Today; onboardingDone is already saved by then.
+    var exiting by rememberSaveable { mutableStateOf(false) }
     val done = settings?.onboardingDone
-    LaunchedEffect(done) { if (done == false) visible = true }
 
     val current = settings
-    if (!visible || current == null) return
+    // Decided in the same frame DataStore answers, so Today never shows first for a frame.
+    if (current == null || (done == true && !exiting)) return
 
     // Whether the splash was still up when onboarding appeared, so the mark continues from it.
     val fromSplash = remember { introPlaying }
@@ -66,9 +66,10 @@ fun OnboardingHost(introPlaying: Boolean) {
         fromSplash = fromSplash,
         onFinish = {
             scope.launch {
+                exiting = true
                 finish(graph, draft, builtIns)
                 if (speed > 0f) exit.animateTo(1f, tween(speed.ms(420), easing = MoveEasing))
-                visible = false
+                exiting = false
             }
         },
         modifier = Modifier.graphicsLayer {
