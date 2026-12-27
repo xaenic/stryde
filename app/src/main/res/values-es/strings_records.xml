@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="records_title">Récords personales</string>
+    <string name="records_button">Récords de siempre</string>
+    <string name="records_entry_body">Esfuerzos más rápidos, salidas más largas y mayores subidas</string>
+    <string name="records_intro">Tus mejores marcas de todos los años en Stryde. Toca un récord para abrir la sesión que lo logró.</string>
+    <string name="records_empty_title">Aún no hay récords</string>
+    <string name="records_empty_body">Registra algunas sesiones y aquí aparecerán tus esfuerzos más rápidos, tus salidas más largas y tus mayores subidas.</string>
+    <string name="records_estimated">Según el ritmo de la sesión</string>
+    <plurals name="records_session_count">
+        <item quantity="one">%1$d sesión</item>
+        <item quantity="many">%1$d sesiones</item>
+        <item quantity="other">%1$d sesiones</item>
+    </plurals>
+    <string name="record_fastest_1k">1 km más rápido</string>
+    <string name="record_fastest_mile">Milla más rápida</string>
+    <string name="record_fastest_5k">5 km más rápidos</string>
+    <string name="record_fastest_10k">10 km más rápidos</string>
+    <string name="record_fastest_half">Media maratón más rápida</string>
+    <string name="record_fastest_marathon">Maratón más rápido</string>
+    <string name="record_longest_distance">Distancia más larga</string>
+    <string name="record_longest_duration">Duración más larga</string>
+    <string name="record_most_elevation">Mayor desnivel</string>
+    <string name="record_new_pr">Nuevo récord</string>
+    <string name="record_celebrate_body">%1$s · %2$s</string>
+    <plurals name="record_celebrate_more">
+        <item quantity="one">+%1$d récord más</item>
+        <item quantity="many">+%1$d récords más</item>
+        <item quantity="other">+%1$d récords más</item>
+    </plurals>
+</resources>

@@ -160,6 +160,8 @@ object Routes {
 
     /** A new-session form dated [epochDay], from a History calendar day (ui/yearcalendar/). */
     @Serializable data class LogOnDate(val epochDay: Long)
+    /** All-time personal records by activity type (ui/records/). */
+    @Serializable data object Records
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -325,6 +327,7 @@ fun AppNav() {
             composable<Routes.Hydration> { com.dailyactive.ui.recovery.HydrationScreen(nav) }
             composable<Routes.Sleep> { com.dailyactive.ui.recovery.SleepScreen(nav) }
             composable<Routes.Recovery> { com.dailyactive.ui.recovery.RecoveryScreen(nav) }
+            composable<Routes.Records> { com.dailyactive.ui.records.RecordsScreen(nav) }
         }
 
         com.dailyactive.ui.theme.StatusBarScrim(Modifier.align(Alignment.TopCenter))

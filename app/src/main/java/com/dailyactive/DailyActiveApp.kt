@@ -37,6 +37,7 @@ class AppGraph(app: Application) {
     val wear = com.dailyactive.wear.WearSync(app, this)
     val hydration = com.dailyactive.data.HydrationRepository(app, db)
     val sleep = com.dailyactive.data.SleepRepository(db)
+    val records by lazy { com.dailyactive.records.PersonalRecordsStore(db, sessions, types, settings, gamification) }
 }
 
 class DailyActiveApp : Application() {

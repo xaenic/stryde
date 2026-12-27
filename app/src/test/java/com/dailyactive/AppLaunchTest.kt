@@ -503,6 +503,71 @@ class AppLaunchTest {
         }
     }
 
+    /** A faster run is celebrated on save; Stats opens Records, and a record opens its session's "New PR". */
+    @Test fun recordsOpenFromStatsAndCelebrateANewPr() {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, name = "Tester", animationSpeed = 0f) }
+            val zone = ZoneId.systemDefault()
+            fun start(daysAgo: Long) = LocalDate.now().minusDays(daysAgo).atTime(7, 0).atZone(zone).toInstant().toEpochMilli()
+            graph.sessions.save(Session(typeId = "jogging", startAt = start(3), epochDay = 0, durationSec = 30 * 60, distanceM = 5000.0), emptyList())
+            graph.sessions.save(Session(typeId = "hiking", startAt = start(2), epochDay = 0, durationSec = 90 * 60, distanceM = 8000.0, elevationGainM = 420.0), emptyList())
+            val before = graph.records.snapshot()
+            val id = graph.sessions.save(Session(typeId = "jogging", startAt = start(1), epochDay = 0, durationSec = 25 * 60, distanceM = 5000.0), emptyList())
+            graph.records.checkSaved(id, before)
+            val pr = graph.gamification.celebrations.value.filterIsInstance<com.dailyactive.data.Celebration.NewRecords>().singleOrNull()
+            assertTrue("no PR celebration queued", pr != null && pr.sessionId == id && pr.records.any { it.kind == com.dailyactive.domain.PrKind.Fastest5k })
+            // Saving it again isn't a second PR.
+            graph.gamification.dismiss(pr!!.key)
+            graph.records.checkSaved(id, graph.records.snapshot())
+            assertTrue("PR celebrated twice", graph.gamification.celebrations.value.none { it is com.dailyactive.data.Celebration.NewRecords })
+            graph.gamification.celebrate(pr)
+        }
+        compose.mainClock.autoAdvance = false
+        try { ActivityScenario.launch(MainActivity::class.java).use {
+            fun awaitText(label: String) = try {
+                compose.waitUntil(5_000) {
+                    advance(32)
+                    compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()
+                }
+            } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+                throw AssertionError("'$label' not shown; on screen: ${visibleTexts().take(40)}", e)
+            }
+            advance(3_000)
+            // The save's celebration uses the shared overlay, after the badges the seeded history earned.
+            repeat(20) {
+                if (compose.onAllNodesWithText("NEW PR").fetchSemanticsNodes().isNotEmpty()) return@repeat
+                compose.onAllNodesWithText("Next (", substring = true).fetchSemanticsNodes().takeIf { it.isNotEmpty() }
+                    ?.let { compose.onAllNodesWithText("Next (", substring = true)[0].performClick() }
+                advance(600)
+            }
+            awaitText("NEW PR")
+            awaitText("25:00 · Jogging")
+            dismissCelebrations()
+            compose.onAllNodesWithText("Stats")[0].performClick()
+            advance(1_500)
+            dismissCelebrations()
+            awaitText("All-time records")
+            compose.onAllNodesWithText("All-time records")[0].performSemanticsAction(SemanticsActions.OnClick)
+            advance(1_500)
+            awaitText("Fastest 5 km")
+            // Types are grouped in type order: hiking first, then jogging further down.
+            compose.onAllNodes(hasScrollToKeyAction())[0].performScrollToKey("r-jogging-Fastest5k")
+            advance(500)
+            awaitText("25:00")
+            compose.onAllNodesWithText("25:00")[0].performClick()
+            advance(1_500)
+            compose.waitUntil(5_000) { advance(32); compose.onAllNodes(hasScrollToKeyAction()).fetchSemanticsNodes().isNotEmpty() }
+            compose.onAllNodes(hasScrollToKeyAction())[0].performScrollToKey("records")
+            advance(500)
+            awaitText("NEW PR")
+            compose.onAllNodesWithText("Fastest 5 km")[0].assertExists()
+        } } finally {
+            runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
+        }
+    }
+
     /** Settings → Health Connect opens even though this "phone" has no Health Connect to talk to. */
     @Test fun healthConnectScreenOpens() {
         runBlocking {

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="records_title">Personal records</string>
+    <string name="records_button">All-time records</string>
+    <string name="records_entry_body">Fastest efforts, longest outings and biggest climbs</string>
+    <string name="records_intro">Your bests across every year in Stryde. Tap a record to open the session that set it.</string>
+    <string name="records_empty_title">No records yet</string>
+    <string name="records_empty_body">Log a few sessions and your fastest efforts, longest outings and biggest climbs show up here.</string>
+    <string name="records_estimated">From session pace</string>
+    <plurals name="records_session_count">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <string name="record_fastest_1k">Fastest 1 km</string>
+    <string name="record_fastest_mile">Fastest mile</string>
+    <string name="record_fastest_5k">Fastest 5 km</string>
+    <string name="record_fastest_10k">Fastest 10 km</string>
+    <string name="record_fastest_half">Fastest half marathon</string>
+    <string name="record_fastest_marathon">Fastest marathon</string>
+    <string name="record_longest_distance">Longest distance</string>
+    <string name="record_longest_duration">Longest duration</string>
+    <string name="record_most_elevation">Most elevation</string>
+    <string name="record_new_pr">New PR</string>
+    <string name="record_celebrate_body">%1$s · %2$s</string>
+    <plurals name="record_celebrate_more">
+        <item quantity="one">+%1$d more record</item>
+        <item quantity="other">+%1$d more records</item>
+    </plurals>
+</resources>

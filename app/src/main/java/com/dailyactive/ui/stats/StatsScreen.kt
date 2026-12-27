@@ -96,6 +96,7 @@ fun StatsScreen(nav: Nav) {
                 OutlinedButton(onClick = { nav.to(Routes.Trails) }) { Text(stringResource(R.string.stats_favourite_trails)) }
             }
         }
+        item("records-entry") { com.dailyactive.ui.records.RecordsEntryCard(Modifier.scaleUp("records-entry")) { nav.to(Routes.Records) } }
         item("years") {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
