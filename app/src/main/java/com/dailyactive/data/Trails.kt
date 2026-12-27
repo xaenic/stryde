@@ -49,6 +49,10 @@ interface TrailDao {
     @Query("DELETE FROM saved_trail WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** Saves an edited planned route over the trail it was opened from (ui/routes/). */
+    @androidx.room.Update
+    suspend fun update(trail: SavedTrail)
+
     @Query("""
         SELECT track_point.sessionId, session.epochDay, session.typeId,
             track_point.lat, track_point.lon, track_point.segmentMeters
