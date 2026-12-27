@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="progress_title">Progress</string>
+    <string name="progress_entry_body">This year against last year, week by week</string>
+    <string name="progress_metric_distance">Distance</string>
+    <string name="progress_metric_time">Time</string>
+    <string name="progress_metric_elevation">Elevation</string>
+    <string name="progress_metric_sessions">Sessions</string>
+    <string name="progress_all_types">All activities</string>
+    <string name="progress_pick_metric">Show</string>
+    <string name="progress_pick_type">Activity</string>
+    <string name="progress_year_to_date">%1$d to date</string>
+    <string name="progress_vs_last_year">vs %1$s by this date in %2$d</string>
+    <string name="progress_nothing_last_year">Nothing logged by this date in %1$d</string>
+    <string name="progress_by_week">Running total by week</string>
+    <string name="progress_last_year_total">All of %1$d</string>
+    <string name="progress_this_week">This week so far</string>
+    <string name="progress_empty_title">Nothing to compare yet</string>
+    <string name="progress_empty_body">Log activities and your running total for this year and last shows up here.</string>
+    <plurals name="progress_sessions_count">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+</resources>

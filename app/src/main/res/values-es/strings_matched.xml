@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="matched_title">Actividades coincidentes</string>
+    <string name="matched_rank">Tu %1$s más rápida de %2$d</string>
+    <string name="matched_rank_first">Tu más rápida de %1$d</string>
+    <string name="matched_see_all">Ver las %1$d</string>
+    <string name="matched_this_one">Esta</string>
+    <string name="matched_intro">Sesiones del mismo tipo por la misma ruta: mismo inicio, mismo final y casi la misma distancia. Toca una para abrirla.</string>
+    <string name="matched_empty_title">Aún no hay coincidencias</string>
+    <string name="matched_empty_body">Vuelve a grabar esta ruta con GPS y cada intento aparecerá aquí.</string>
+</resources>

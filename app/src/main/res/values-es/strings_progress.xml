@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="progress_title">Progreso</string>
+    <string name="progress_entry_body">Este año frente al anterior, semana a semana</string>
+    <string name="progress_metric_distance">Distancia</string>
+    <string name="progress_metric_time">Tiempo</string>
+    <string name="progress_metric_elevation">Desnivel</string>
+    <string name="progress_metric_sessions">Sesiones</string>
+    <string name="progress_all_types">Todas las actividades</string>
+    <string name="progress_pick_metric">Mostrar</string>
+    <string name="progress_pick_type">Actividad</string>
+    <string name="progress_year_to_date">%1$d hasta hoy</string>
+    <string name="progress_vs_last_year">frente a %1$s a esta fecha en %2$d</string>
+    <string name="progress_nothing_last_year">Nada registrado a esta fecha en %1$d</string>
+    <string name="progress_by_week">Total acumulado por semana</string>
+    <string name="progress_last_year_total">Todo %1$d</string>
+    <string name="progress_this_week">Esta semana hasta ahora</string>
+    <string name="progress_empty_title">Aún no hay nada que comparar</string>
+    <string name="progress_empty_body">Registra actividades y aquí verás tu total acumulado de este año y del anterior.</string>
+    <plurals name="progress_sessions_count">
+        <item quantity="one">%1$d sesión</item>
+        <item quantity="other">%1$d sesiones</item>
+    </plurals>
+</resources>
