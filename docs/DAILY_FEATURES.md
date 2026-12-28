@@ -17,6 +17,10 @@ Pick from here or add your own. Prefer small, complete, offline features that he
 - Weather on sessions (offline-safe: optional, cached)
 - Activity notes with templates and checklists (a gear checklist before a hike)
 
+## In progress (coordinator, 2026-12-28)
+
+Don't pick these; four workers are building them: elevation profile, splits and pace charts on a session; race your past self live (ghost); safety (share location by SMS, back-by check-in, emergency card); map pins and photo spots (DB 7→8).
+
 ## Shipped by the automation
 
 <!-- One line per run: date, version, feature, commit. Newest last. -->
