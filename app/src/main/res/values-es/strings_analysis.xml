@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis_title">Análisis</string>
+    <string name="analysis_open">Parciales y gráficos</string>
+    <string name="analysis_open_body">Altitud, parciales y ritmo, punto a punto</string>
+    <string name="analysis_gain">Subida</string>
+    <string name="analysis_loss">Bajada</string>
+    <string name="analysis_highest">Máxima</string>
+    <string name="analysis_lowest">Mínima</string>
+    <string name="analysis_grade">Pendiente %1$s</string>
+    <string name="analysis_scrub_hint">Desliza por un gráfico para ver ese punto en el mapa.</string>
+    <string name="analysis_time_eyebrow">TIEMPO</string>
+    <string name="analysis_no_altitude">Esta grabación no tiene altitud, así que no hay perfil de elevación.</string>
+    <string name="analysis_too_short">Esta ruta es demasiado corta para analizarla.</string>
+    <string name="analysis_loading">Analizando la ruta…</string>
+</resources>

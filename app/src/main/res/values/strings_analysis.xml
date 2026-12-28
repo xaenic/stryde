@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis_title">Analysis</string>
+    <string name="analysis_open">Splits &amp; charts</string>
+    <string name="analysis_open_body">Elevation, splits and pace, point by point</string>
+    <string name="analysis_gain">Gain</string>
+    <string name="analysis_loss">Loss</string>
+    <string name="analysis_highest">Highest</string>
+    <string name="analysis_lowest">Lowest</string>
+    <string name="analysis_grade">%1$s grade</string>
+    <string name="analysis_scrub_hint">Drag along a chart to see that point on the map.</string>
+    <string name="analysis_time_eyebrow">TIME</string>
+    <string name="analysis_no_altitude">This recording has no altitude, so there is no elevation profile.</string>
+    <string name="analysis_too_short">This route is too short to analyse.</string>
+    <string name="analysis_loading">Analysing the route…</string>
+</resources>

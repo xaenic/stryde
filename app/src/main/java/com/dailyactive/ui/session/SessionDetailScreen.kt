@@ -213,8 +213,8 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                     }
                 }
                 if (analysis != null) item("extras") {
-                    com.dailyactive.ui.map.RouteAnalysisCard(
-                        analysis, com.dailyactive.ui.map.ridesType(s.typeId), scrub, { scrub = it },
+                    com.dailyactive.ui.analysis.SessionAnalysisSection(
+                        analysis, { nav.to(com.dailyactive.ui.nav.Routes.SessionAnalysis(s.id)) },
                         Modifier.padding(horizontal = 20.dp),
                     ) {
                         com.dailyactive.ui.track.RouteHeader(analysis, { nav.to(com.dailyactive.ui.nav.Routes.FullRouteMap(s.id)) }) { points ->

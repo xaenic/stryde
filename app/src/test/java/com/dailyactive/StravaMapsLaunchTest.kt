@@ -139,8 +139,10 @@ class StravaMapsLaunchTest {
             awaitText("Drag across a chart", substring = true)
             clickDescription("Back")
             scrollToKey("extras")
+            click("Splits & charts")
+            awaitText("Drag along a chart", substring = true)
+            scrollToKey("analysis-splits")
             awaitText("Splits")
-            awaitText("Drag across a chart", substring = true)
         }
     }
 
