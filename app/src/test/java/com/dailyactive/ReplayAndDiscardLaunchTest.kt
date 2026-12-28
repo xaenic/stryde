@@ -162,6 +162,8 @@ class ReplayAndDiscardLaunchTest {
             graph.db.tracks().insert(listOf(
                 TrackPoint(lat = 14.0, lon = 121.0, altitude = null, accuracy = 5.0, time = 0, segmentMeters = 0.0, segmentSeconds = 0.0, smoothedAltitude = null),
             ))
+            // A pin dropped during the recording goes with it.
+            graph.pins.drop(com.dailyactive.domain.PinKind.WATER, "", RouteCoordinate(14.0, 121.0), null)
         }
         val sessionsBefore = runBlocking { graph.sessions.all.first() }.size
         Tracking.update(
@@ -202,6 +204,7 @@ class ReplayAndDiscardLaunchTest {
         assertNull(Tracking.live.value)
         assertNull(LiveSessionStore.loadTrack(context))
         assertEquals(sessionsBefore, runBlocking { graph.sessions.all.first() }.size)
+        assertTrue(runBlocking { graph.db.pins().observeStaged().first() }.isEmpty())
     }
 
     @Test fun aJustFinishedRecordingCanStillBeDiscarded() {

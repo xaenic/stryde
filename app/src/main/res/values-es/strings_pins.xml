@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Map pins (waypoints) -->
+    <string name="pins_title">Marcadores</string>
+    <string name="pins_kind_viewpoint">Mirador</string>
+    <string name="pins_kind_water">Agua</string>
+    <string name="pins_kind_hazard">Peligro</string>
+    <string name="pins_kind_rest">Descanso</string>
+    <string name="pins_kind_photo">Foto</string>
+    <string name="pins_kind_parking">Aparcamiento</string>
+    <string name="pins_kind_other">Otro</string>
+    <string name="pins_drop_eyebrow">Marca este lugar</string>
+    <string name="pins_drop_title">Poner un marcador</string>
+    <string name="pins_drop_body">Toca un tipo para ponerlo donde estás. Funciona sin conexión y en pausa.</string>
+    <string name="pins_note_hint">Añade una nota (opcional)</string>
+    <string name="pins_edit_title">Editar marcador</string>
+    <string name="pins_edit">Editar marcador</string>
+    <string name="pins_delete">Eliminar marcador</string>
+    <string name="pins_delete_title">¿Eliminar este marcador?</string>
+    <string name="pins_delete_body">Desaparece del mapa y del GPX de esta sesión.</string>
+    <string name="pins_no_note">Sin nota</string>
+    <string name="pins_from_earlier">De una caminata anterior</string>
+</resources>

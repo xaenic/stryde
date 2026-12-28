@@ -37,6 +37,8 @@ data class BackupData(
     val water: List<WaterEntry> = emptyList(),
     val sleep: List<SleepEntry> = emptyList(),
     val trails: List<SavedTrail> = emptyList(),
+    /** Map pins of the sessions above. Added without a schema bump: older files simply have none. */
+    val pins: List<com.dailyactive.data.Pin> = emptyList(),
 ) {
     /**
      * A version 1 file has no garage or wellness sections, so they are absent rather than empty:

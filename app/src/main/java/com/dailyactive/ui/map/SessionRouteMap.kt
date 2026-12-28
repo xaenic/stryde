@@ -41,6 +41,7 @@ import com.dailyactive.ui.nav.Nav
 import com.dailyactive.ui.overviewViewModel
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.slideUp
+import com.dailyactive.ui.pins.tap
 
 internal fun ridesType(typeId: String?) = typeId in setOf("motorcycle", "cycling")
 
@@ -65,29 +66,38 @@ fun FullRouteMapScreen(nav: Nav, sessionId: Long) {
     val ride = ridesType(session?.session?.typeId)
     val analysis = rememberRouteAnalysis(points, miles)
     var scrub by rememberSaveable(sessionId) { mutableStateOf<Double?>(null) }
-    MapPage(nav, stringResource(R.string.map_route_map), action = { MapStyleButton() }) {
-        val route = points
-        when {
-            route == null -> MapMessage(stringResource(R.string.map_loading_route))
-            route.isEmpty() -> MapMessage(stringResource(R.string.map_no_route))
-            analysis == null -> MapMessage(stringResource(R.string.map_loading_route))
-            else -> {
-                AnalysisMap(
-                    analysis, scrub,
-                    Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp).clip(RoundedCornerShape(16.dp)),
-                    interactive = true,
-                )
-                val panel = (LocalConfiguration.current.screenHeightDp * 0.42f).dp
-                Column(
-                    Modifier.fillMaxWidth().heightIn(max = panel).verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 10.dp).slideUp("full-map-charts"),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    PaceLegend(analysis, ride)
-                    RouteCharts(analysis, ride, scrub) { scrub = it }
+    val photoPaths = remember(session?.photos) { session?.photos.orEmpty().sortedBy { it.sortOrder }.map { it.path } }
+    val pinSet = com.dailyactive.ui.pins.rememberSessionPinSet(sessionId, points, photoPaths)
+    val pinSheet = com.dailyactive.ui.pins.rememberPinSheet()
+    val viewer = com.dailyactive.ui.session.rememberPhotoViewer()
+    Box(Modifier.fillMaxSize()) {
+        MapPage(nav, stringResource(R.string.map_route_map), action = { MapStyleButton() }) {
+            val route = points
+            when {
+                route == null -> MapMessage(stringResource(R.string.map_loading_route))
+                route.isEmpty() -> MapMessage(stringResource(R.string.map_no_route))
+                analysis == null -> MapMessage(stringResource(R.string.map_loading_route))
+                else -> {
+                    AnalysisMap(
+                        analysis, scrub,
+                        Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp).clip(RoundedCornerShape(16.dp)),
+                        interactive = true,
+                        pins = pinSet.mapPins, onPinTap = { pinSet.tap(it, pinSheet, viewer) },
+                    )
+                    val panel = (LocalConfiguration.current.screenHeightDp * 0.42f).dp
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = panel).verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 10.dp).slideUp("full-map-charts"),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        PaceLegend(analysis, ride)
+                        RouteCharts(analysis, ride, scrub) { scrub = it }
+                    }
                 }
             }
         }
+        com.dailyactive.ui.pins.SessionPinSheet(pinSheet)
+        com.dailyactive.ui.session.PhotoViewer(viewer)
     }
 }
 

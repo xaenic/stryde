@@ -149,6 +149,7 @@ class TrackingService : Service(), LocationListener {
         begin(initial, TrackRecorder(SystemClock.elapsedRealtime(), initial.autoPause, smoothed = true)) {
             if (leftover != null) salvage(leftover)
             graph.db.tracks().clearStaged()
+            graph.db.pins().clearStaged()
         }
     }
 
@@ -163,7 +164,7 @@ class TrackingService : Service(), LocationListener {
         when (val plan = planTrackResume(saved, System.currentTimeMillis())) {
             TrackResumePlan.Discard -> {
                 LiveSessionStore.clearTrack(this)
-                scope.launch { runCatching { graph.db.tracks().clearStaged() } }
+                scope.launch { runCatching { graph.db.tracks().clearStaged(); graph.db.pins().clearStaged() } }
             }
             is TrackResumePlan.Finish -> saveInterrupted(saved, initial)
             is TrackResumePlan.Continue -> {
@@ -457,6 +458,7 @@ class TrackingService : Service(), LocationListener {
             emptyList(),
         )
         graph.db.tracks().attachStaged(sessionId)
+        graph.db.pins().attachStaged(sessionId)
         sessionId
     }
 

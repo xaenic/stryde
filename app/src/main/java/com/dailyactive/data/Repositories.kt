@@ -70,6 +70,7 @@ class SessionRepository(
                 vehicleId = db.garage().vehicleFor(id),
                 gearIds = db.garage().gearFor(id),
                 healthLinkIds = trash.healthLinks(id),
+                pins = db.pins().forSession(id),
             ).also { db.sessions().delete(id) }
         } ?: return null
         onSessionsChanged()
@@ -88,6 +89,7 @@ class SessionRepository(
             deleted.vehicleId?.let { trash.vehicleExists(it) }?.let { db.garage().linkVehicle(SessionVehicle(id, it)) }
             if (deleted.gearIds.isNotEmpty()) db.garage().linkGear(trash.existingGear(deleted.gearIds).map { SessionGear(id, it) })
             if (deleted.healthLinkIds.isNotEmpty()) trash.relinkHealth(deleted.healthLinkIds, id)
+            if (deleted.pins.isNotEmpty()) db.pins().insertAll(deleted.pins.map { it.copy(id = 0, sessionId = id) })
             id
         }
         onSessionsChanged()

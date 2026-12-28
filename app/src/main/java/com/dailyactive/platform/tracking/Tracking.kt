@@ -128,6 +128,7 @@ object Tracking {
     internal suspend fun discardStored(context: Context) {
         LiveSessionStore.clearTrack(context)
         graph(context).db.tracks().clearStaged()
+        graph(context).db.pins().clearStaged()
         TrackNotifications.dismissInterrupted(context)
     }
 

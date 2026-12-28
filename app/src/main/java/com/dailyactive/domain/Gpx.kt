@@ -17,8 +17,24 @@ import org.xml.sax.helpers.DefaultHandler
 /** One GPX point. [timeMs] is epoch millis, null when the file has no time for it (routes rarely do). */
 data class GpxPoint(val lat: Double, val lon: Double, val ele: Double? = null, val timeMs: Long? = null)
 
+/** A <wpt>: a named spot, which Stryde imports as a map pin. Text fields are as the file wrote them. */
+data class GpxWaypoint(
+    val lat: Double,
+    val lon: Double,
+    val ele: Double? = null,
+    val timeMs: Long? = null,
+    val name: String? = null,
+    val desc: String? = null,
+    val cmt: String? = null,
+    val sym: String? = null,
+    val type: String? = null,
+)
+
+/** Waypoints past this are dropped: a file with thousands is a POI dump, not one outing. */
+const val GPX_MAX_WAYPOINTS = 2_000
+
 /** A parsed file: each segment is one unbroken line (a trkseg, or a whole rte). */
-data class GpxFile(val name: String?, val segments: List<List<GpxPoint>>) {
+data class GpxFile(val name: String?, val segments: List<List<GpxPoint>>, val waypoints: List<GpxWaypoint> = emptyList()) {
     val points get() = segments.sumOf { it.size }
 }
 
@@ -35,7 +51,7 @@ sealed class GpxError(message: String) : Exception(message) {
 const val GPX_MAX_POINTS = 300_000
 
 /**
- * Stream-parses GPX 1.0 or 1.1 (tracks and routes; waypoints are ignored) without loading the
+ * Stream-parses GPX 1.0 or 1.1 (tracks, routes and waypoints) without loading the
  * whole document. Points with impossible coordinates are skipped rather than failing the file.
  * [cancelled] is polled while reading so a closed screen can abandon a big import.
  */
@@ -61,7 +77,7 @@ fun parseGpx(input: InputStream, maxPoints: Int = GPX_MAX_POINTS, cancelled: () 
         throw GpxError.Malformed(e.message)
     }
     if (!handler.sawGpx) throw GpxError.Malformed("not a GPX file")
-    val file = GpxFile(handler.trackName ?: handler.fileName, handler.segments.filter { it.isNotEmpty() })
+    val file = GpxFile(handler.trackName ?: handler.fileName, handler.segments.filter { it.isNotEmpty() }, handler.waypoints)
     if (file.segments.isEmpty()) throw GpxError.Empty
     return file
 }
@@ -74,6 +90,7 @@ private class GpxHandler(private val maxPoints: Int, private val cancelled: () -
     var fileName: String? = null
     var trackName: String? = null
     val segments = mutableListOf<List<GpxPoint>>()
+    val waypoints = mutableListOf<GpxWaypoint>()
 
     private val path = ArrayList<String>()
     private val text = StringBuilder()
@@ -84,6 +101,8 @@ private class GpxHandler(private val maxPoints: Int, private val cancelled: () -
     private var time: Long? = null
     private var inPoint = false
     private var count = 0
+    private var inWaypoint = false
+    private val waypointText = mutableMapOf<String, String>()
 
     override fun startElement(uri: String?, localName: String?, qName: String, attributes: Attributes) {
         if ((count and 1023) == 0 && cancelled()) throw StopParsing(java.util.concurrent.CancellationException("cancelled"))
@@ -96,8 +115,12 @@ private class GpxHandler(private val maxPoints: Int, private val cancelled: () -
         text.setLength(0)
         when (name) {
             "trkseg", "rte" -> current = mutableListOf()
-            "trkpt", "rtept" -> {
+            "trkpt", "rtept", "wpt" -> {
                 inPoint = true
+                if (name == "wpt") {
+                    inWaypoint = true
+                    waypointText.clear()
+                }
                 lat = attributes.number("lat")
                 lon = attributes.number("lon")
                 ele = null
@@ -118,6 +141,17 @@ private class GpxHandler(private val maxPoints: Int, private val cancelled: () -
         when {
             name == "ele" && inPoint -> ele = value.toDoubleOrNull()?.takeIf { it.isFinite() }
             name == "time" && inPoint -> time = parseGpxTime(value)
+            inWaypoint && parent == "wpt" && name in WAYPOINT_TEXT -> if (value.isNotEmpty()) waypointText[name] = value
+            name == "wpt" -> {
+                inPoint = false
+                inWaypoint = false
+                if (lat in -90.0..90.0 && lon in -180.0..180.0 && waypoints.size < GPX_MAX_WAYPOINTS) {
+                    waypoints += GpxWaypoint(
+                        lat, lon, ele, time, waypointText["name"], waypointText["desc"], waypointText["cmt"],
+                        waypointText["sym"], waypointText["type"],
+                    )
+                }
+            }
             name == "trkpt" || name == "rtept" -> {
                 inPoint = false
                 if (lat in -90.0..90.0 && lon in -180.0..180.0) {
@@ -147,6 +181,9 @@ private class GpxHandler(private val maxPoints: Int, private val cancelled: () -
     }
 
     private fun local(qName: String) = qName.substringAfter(':').lowercase(Locale.ROOT)
+    private companion object {
+        val WAYPOINT_TEXT = setOf("name", "desc", "cmt", "sym", "type")
+    }
     private fun Attributes.number(name: String) = getValue(name)?.trim()?.toDoubleOrNull() ?: Double.NaN
 }
 
@@ -241,15 +278,36 @@ data class GpxOutPoint(val lat: Double, val lon: Double, val ele: Double?, val t
 
 private val gpxTime = DateTimeFormatter.ISO_INSTANT
 
-/** Writes a GPX 1.1 track. Streams to [out], so a long recording never sits in memory twice. */
-fun writeGpx(out: Appendable, name: String, type: String?, startMs: Long?, points: Iterable<GpxOutPoint>) {
+/**
+ * Writes a GPX 1.1 track, with [waypoints] (map pins) as <wpt>. Streams to [out], so a long
+ * recording never sits in memory twice.
+ */
+fun writeGpx(
+    out: Appendable,
+    name: String,
+    type: String?,
+    startMs: Long?,
+    points: Iterable<GpxOutPoint>,
+    waypoints: List<GpxWaypoint> = emptyList(),
+) {
     out.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
     out.append("<gpx version=\"1.1\" creator=\"Stryde\" xmlns=\"http://www.topografix.com/GPX/1/1\" ")
     out.append("xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" ")
     out.append("xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">\n")
     out.append("  <metadata>\n    <name>").append(xmlEscape(name)).append("</name>\n")
     startMs?.let { out.append("    <time>").append(gpxTime.format(Instant.ofEpochMilli(it))).append("</time>\n") }
-    out.append("  </metadata>\n  <trk>\n    <name>").append(xmlEscape(name)).append("</name>\n")
+    out.append("  </metadata>\n")
+    // GPX 1.1 puts every wpt before the first rte or trk.
+    for (w in waypoints) {
+        out.append("  <wpt lat=\"").append(coordinate(w.lat)).append("\" lon=\"").append(coordinate(w.lon)).append("\">\n")
+        w.ele?.takeIf { it.isFinite() }?.let { out.append("    <ele>").append(String.format(Locale.ROOT, "%.1f", it)).append("</ele>\n") }
+        w.timeMs?.takeIf { it > 0 }?.let { out.append("    <time>").append(gpxTime.format(Instant.ofEpochMilli(it))).append("</time>\n") }
+        listOf("name" to w.name, "cmt" to w.cmt, "desc" to w.desc, "sym" to w.sym, "type" to w.type).forEach { (tag, value) ->
+            if (!value.isNullOrBlank()) out.append("    <").append(tag).append(">").append(xmlEscape(value)).append("</").append(tag).append(">\n")
+        }
+        out.append("  </wpt>\n")
+    }
+    out.append("  <trk>\n    <name>").append(xmlEscape(name)).append("</name>\n")
     type?.let { out.append("    <type>").append(xmlEscape(it)).append("</type>\n") }
     var open = false
     for (p in points) {

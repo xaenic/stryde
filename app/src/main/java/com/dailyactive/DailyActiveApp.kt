@@ -39,6 +39,7 @@ class AppGraph(app: Application) {
     val sleep = com.dailyactive.data.SleepRepository(db)
     val records by lazy { com.dailyactive.records.PersonalRecordsStore(db, sessions, types, settings, gamification) }
     val segments = com.dailyactive.data.SegmentRepository(app, db, scope)
+    val pins = com.dailyactive.data.PinRepository(db)
 }
 
 class DailyActiveApp : Application() {

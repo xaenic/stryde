@@ -142,6 +142,9 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
     var scrub by androidx.compose.runtime.saveable.rememberSaveable(id) { mutableStateOf<Double?>(null) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val hasRoute = routePoints?.any { it.segmentMeters > 0 } == true
+    val photoPaths = remember(state.item?.photos) { state.item?.photos.orEmpty().sortedBy { it.sortOrder }.map { it.path } }
+    val pinSet = com.dailyactive.ui.pins.rememberSessionPinSet(id, routePoints, photoPaths)
+    val pinSheet = com.dailyactive.ui.pins.rememberPinSheet()
 
     val item = state.item
     // Deleted from the edit screen underneath: there's nothing left to show.
@@ -169,7 +172,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                 item("hero") {
                     if (hasRoute) {
                         Column {
-                            com.dailyactive.ui.session.SessionHeroMap(analysis, scrub, onReplay = { nav.to(com.dailyactive.ui.nav.Routes.RouteReplay(s.id)) }) {
+                            com.dailyactive.ui.session.SessionHeroMap(analysis, scrub, onReplay = { nav.to(com.dailyactive.ui.nav.Routes.RouteReplay(s.id)) }, pins = pinSet.mapPins) {
                                 nav.to(com.dailyactive.ui.nav.Routes.FullRouteMap(s.id))
                             }
                             Hero(item, type, miles, withMap = true)
@@ -212,6 +215,9 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                         }
                     }
                 }
+                if (pinSet.pins.isNotEmpty()) item("pins") {
+                    com.dailyactive.ui.pins.SessionPinsSection(pinSet.pins, pinSheet, Modifier.padding(horizontal = 20.dp))
+                }
                 if (analysis != null) item("extras") {
                     com.dailyactive.ui.map.RouteAnalysisCard(
                         analysis, com.dailyactive.ui.map.ridesType(s.typeId), scrub, { scrub = it },
@@ -249,6 +255,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
             // Scrubbing a chart with the hero map scrolled away: a pinned route shows where that is.
             com.dailyactive.ui.session.StickyScrubMap(analysis, scrub, listState.firstVisibleItemIndex > 0)
             trailPoints?.let { points -> SaveTrailDialog(s, points) { trailPoints = null } }
+            com.dailyactive.ui.pins.SessionPinSheet(pinSheet)
             if (templateDialog) {
                 TemplateNameDialog(
                     initial = graph.templates.from(s, type?.name ?: stringResource(R.string.home_activity)).name,
