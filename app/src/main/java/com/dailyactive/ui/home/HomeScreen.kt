@@ -160,6 +160,7 @@ fun HomeScreen(nav: Nav) {
                     val m = Modifier.scaleUp(card.id)
                     when (card) {
                         HomeCard.Intervals -> com.dailyactive.ui.intervals.IntervalEntry(nav)
+                        HomeCard.Stretch -> com.dailyactive.ui.stretch.StretchEntry(nav)
                         HomeCard.Quick -> QuickLog(state.enabledTypes, onLog = { haptics.press(); nav.logSession(it.id) })
                         HomeCard.Templates -> TemplatesRow(templates, nav)
                         HomeCard.Timeline -> TodayTimelineCard(state, nav, m)

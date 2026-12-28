@@ -65,7 +65,7 @@ class HomeLayoutTest {
         assertEquals(setOf(HomeCard.Tip), layout.hidden)
         // The user's order holds; the new cards slot in after their default predecessor.
         assertEquals(listOf(HomeCard.Steps, HomeCard.Timeline, HomeCard.Readiness, HomeCard.Water, HomeCard.Sleep), layout.inGroup(HomeGroup.Today))
-        assertEquals(listOf(HomeCard.Intervals, HomeCard.Quick, HomeCard.Templates), layout.inGroup(HomeGroup.Shortcuts))
+        assertEquals(listOf(HomeCard.Intervals, HomeCard.Quick, HomeCard.Templates, HomeCard.Stretch), layout.inGroup(HomeGroup.Shortcuts))
         // Duplicates and spaces don't break anything.
         assertEquals(HomeLayout.Default, HomeLayout.decode(" intervals ,intervals", null))
     }

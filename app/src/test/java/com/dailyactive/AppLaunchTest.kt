@@ -729,4 +729,77 @@ class AppLaunchTest {
             runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
         }
     }
+
+    @Test fun stretchRoutinePlaysAndLogsWithMotionOn() = stretchTour(1f)
+
+    @Test fun stretchRoutinePlaysAndLogsWithMotionOff() = stretchTour(0f)
+
+    /** Today's Stretch card: pick a routine and hold length, play, skip, pause, end and log it. */
+    private fun stretchTour(speed: Float) {
+        graph.cloud.acceptConfiguration(com.dailyactive.cloud.CloudConfig(enabled = false))
+        runBlocking {
+            graph.types.ensureBuiltIns()
+            graph.settings.update { it.copy(onboardingDone = true, animationSpeed = speed) }
+        }
+        compose.mainClock.autoAdvance = false
+        try { ActivityScenario.launch(MainActivity::class.java).use {
+            fun awaitText(label: String, substring: Boolean = false) = try {
+                compose.waitUntil(10_000) {
+                    advance(32)
+                    compose.onAllNodesWithText(label, substring = substring).fetchSemanticsNodes().isNotEmpty()
+                }
+            } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+                throw AssertionError("'$label' not shown; on screen: ${visibleTexts().take(40)}", e)
+            }
+            fun click(label: String, substring: Boolean = false) {
+                awaitText(label, substring)
+                compose.onAllNodesWithText(label, substring = substring)[0].performSemanticsAction(SemanticsActions.OnClick)
+                advance(1_500)
+            }
+            fun clickIcon(description: String) {
+                compose.onAllNodesWithContentDescription(description)[0].performSemanticsAction(SemanticsActions.OnClick)
+                advance(600)
+            }
+            fun scrollToStretchKey(key: String) {
+                compose.waitUntil(10_000) {
+                    advance(32)
+                    val lists = compose.onAllNodes(hasScrollToKeyAction())
+                    (0 until lists.fetchSemanticsNodes().size).any { runCatching { lists[it].performScrollToKey(key) }.isSuccess }
+                }
+                advance(600)
+            }
+            advance(3_000)
+            dismissCelebrations()
+            scrollToStretchKey("stretch")
+            click("Stretch and mobility")
+            awaitText("Start routine")
+            // Nothing logged today, so the morning routine is suggested; pick another and the long holds.
+            awaitText("SUGGESTED")
+            awaitText("Morning mobility")
+            scrollToStretchKey("routine-after-run")
+            click("Post-run legs")
+            scrollToStretchKey("hero")
+            click("Long")
+            scrollToStretchKey("step-after-run-calf")
+            awaitText("45 s each side")
+            scrollToStretchKey("hero")
+            click("Start routine")
+            awaitText("GET INTO POSITION")
+            awaitText("Calf stretch")
+            awaitText("Left side")
+            // The player runs on the wall clock, so skip instead of waiting out the hold.
+            clickIcon("Skip")
+            awaitText("SWITCH SIDES")
+            awaitText("Right side")
+            click("Pause")
+            awaitText("PAUSED")
+            click("Resume")
+            click("End")
+            awaitText("Nice stretch")
+            click("Log it")
+            awaitText("Log activity")
+        } } finally {
+            runBlocking { graph.settings.update { com.dailyactive.data.AppSettings() } }
+        }
+    }
 }

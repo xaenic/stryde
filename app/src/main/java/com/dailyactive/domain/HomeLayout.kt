@@ -13,6 +13,7 @@ enum class HomeCard(val id: String, val group: HomeGroup) {
     Intervals("intervals", HomeGroup.Shortcuts),
     Quick("quick", HomeGroup.Shortcuts),
     Templates("templates", HomeGroup.Shortcuts),
+    Stretch("stretch", HomeGroup.Shortcuts),
     Timeline("today", HomeGroup.Today),
     Steps("steps", HomeGroup.Today),
     Readiness("readiness", HomeGroup.Today),

@@ -172,6 +172,8 @@ object Routes {
     @Serializable data object Segments
     @Serializable data class Segment(val id: Long)
     @Serializable data class CreateSegment(val sessionId: Long)
+    /** Guided stretching and mobility routines with a timer (ui/stretch/). */
+    @Serializable data object Stretch
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -220,6 +222,7 @@ class Nav(private val controller: NavHostController) {
     fun activityTypes() = controller.navigate(Routes.ActivityTypes)
     fun editActivityType(id: String = "") = controller.navigate(Routes.EditActivityType(id))
     fun intervals() = controller.navigate(Routes.Intervals) { launchSingleTop = true }
+    fun stretch() = controller.navigate(Routes.Stretch) { launchSingleTop = true }
     fun track(typeId: String?) = controller.navigate(Routes.Track(typeId)) { launchSingleTop = true }
 
     fun finishTracking(id: Long) {
@@ -300,6 +303,7 @@ fun AppNav() {
             composable<Routes.SessionDetail> { SessionDetailScreen(nav, it.toRoute<Routes.SessionDetail>().id) }
             composable<Routes.LogPrefill> { LogSessionScreen(nav, Routes.LogSession(), prefill = it.toRoute<Routes.LogPrefill>()) }
             composable<Routes.Timer> { TimerScreen(nav) }
+            composable<Routes.Stretch> { com.dailyactive.ui.stretch.StretchScreen(nav) }
             composable<Routes.Templates> { TemplatesScreen(nav) }
             composable<Routes.ActivityTypes> { ActivityTypesScreen(nav) }
             composable<Routes.EditActivityType> { EditActivityTypeScreen(nav, it.toRoute<Routes.EditActivityType>().id) }

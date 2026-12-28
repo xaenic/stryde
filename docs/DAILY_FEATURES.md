@@ -14,7 +14,6 @@ Pick from here or add your own. Prefer small, complete, offline features that he
 - Weekly summary notification on Sunday evening
 - Smart reminders that learn your usual workout time
 - Monthly challenge you set for yourself (for example 100 km in March)
-- Stretching and mobility routines with a timer
 - Weather on sessions (offline-safe: optional, cached)
 - Activity notes with templates and checklists (a gear checklist before a hike)
 
@@ -30,3 +29,4 @@ Pick from here or add your own. Prefer small, complete, offline features that he
 - 2026-12-27 · 1.1.7 · Strava-style maps (coordinator) · Full-screen recording map with heading arrow, re-center and a stats sheet; Dark/Standard/Topo map styles; pace-coloured hero map, splits, elevation and pace charts linked to the map; route thumbnails in History and Home.
 - 2026-12-27 · 1.1.8 · Discover trails, route replay, discard (coordinator) · OpenStreetMap hiking, running, cycling and ride trails near you or a searched place, saved or followed in one tap; route replay with scrubbing and speeds; discard a recording; GPS filtering, smoothing and a signal badge.
 - 2026-12-28 · 1.3.0 · Strava-style pack (coordinator) · Segments with your own leaderboard and medals (DB 6→7); route builder on the map (Trails → Plan a route); matched activities on a session plus a Progress chart (this year vs last) on Stats; automatic titles like "Morning Run" and per-activity best efforts ranked with medals.
+- 2026-12-28 · 1.3.1 · Stretching and mobility routines · A Stretch card on Today opens four guided routines (post-run legs, morning mobility, hips and lower back, after a ride) with quick/standard/long holds, a countdown ring per side, skip/back/pause, haptic cues, the screen kept awake, and Log it to save the time.

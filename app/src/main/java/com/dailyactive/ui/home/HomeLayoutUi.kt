@@ -84,6 +84,7 @@ val HomeGroup.label: Int get() = when (this) {
 @get:StringRes
 val HomeCard.label: Int get() = when (this) {
     HomeCard.Intervals -> R.string.home_card_intervals
+    HomeCard.Stretch -> R.string.home_card_stretch
     HomeCard.Quick -> R.string.home_card_quick
     HomeCard.Templates -> R.string.home_card_templates
     HomeCard.Timeline -> R.string.home_card_today
