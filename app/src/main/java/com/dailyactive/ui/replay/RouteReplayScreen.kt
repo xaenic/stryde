@@ -199,6 +199,7 @@ private fun ReplayPlayer(
                 MarkerKind.START -> true
                 MarkerKind.FINISH -> finished
                 MarkerKind.SPLIT -> (it.label.toIntOrNull() ?: Int.MAX_VALUE) <= passed
+                MarkerKind.GHOST -> true
             }
         }
     }

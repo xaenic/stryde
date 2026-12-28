@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ghost_race_past">Competir con una actividad anterior</string>
+    <string name="ghost_race_auto">Tu mejor marca en esta ruta</string>
+    <string name="ghost_race_auto_body">Se ofrece cuando empiezas donde ya estuviste</string>
+    <string name="ghost_race_none">No competir</string>
+    <string name="ghost_race_session">%1$s · %2$s</string>
+    <string name="ghost_options_racing">Compites con %1$s</string>
+    <string name="ghost_picker_body">Tu tiempo se compara con este en cada punto de su ruta, y un punto fantasma muestra dónde iba.</string>
+    <string name="ghost_picker_empty">Aún no hay rutas grabadas de este tipo. Graba una y compite con ella la próxima vez.</string>
+    <string name="ghost_picker_loading">Buscando rutas anteriores…</string>
+    <string name="ghost_ahead">%1$s por delante</string>
+    <string name="ghost_behind">%1$s por detrás</string>
+    <string name="ghost_level">Igual que tu mejor marca</string>
+    <string name="ghost_off_route">Fuera de ruta</string>
+    <string name="ghost_paused">Carrera en pausa</string>
+    <string name="ghost_waiting">La carrera empieza al inicio de la ruta</string>
+    <string name="ghost_finished_ahead">La superaste por %1$s</string>
+    <string name="ghost_finished_behind">Terminaste %1$s por detrás</string>
+    <string name="ghost_offer">¿Competir con tu mejor marca aquí?</string>
+    <string name="ghost_offer_time">Mejor %1$s</string>
+    <string name="ghost_offer_accept">Competir</string>
+    <string name="ghost_offer_dismiss">Ahora no</string>
+    <string name="ghost_result_beat">Superaste tu mejor marca por %1$s</string>
+    <string name="ghost_result_behind">%1$s por detrás de tu mejor marca</string>
+    <string name="ghost_result_level">Igualaste tu mejor marca al segundo</string>
+    <string name="ghost_result_partial_ahead">%1$s por delante de tu mejor marca tras %2$s</string>
+    <string name="ghost_result_partial_behind">%1$s por detrás de tu mejor marca tras %2$s</string>
+    <string name="ghost_say_ahead">Vas por delante de tu mejor marca por %1$s</string>
+    <string name="ghost_say_behind">Vas por detrás de tu mejor marca por %1$s</string>
+    <string name="ghost_say_level">Vas igual que tu mejor marca</string>
+</resources>

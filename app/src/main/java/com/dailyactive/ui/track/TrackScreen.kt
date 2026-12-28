@@ -152,7 +152,10 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
     val offersPace = type != null && type.id !in setOf("motorcycle", "cycling")
     val target = if (offersPace && targetEnabled) parseTarget(targetText, miles) else null
     fun start() {
-        type?.let { Tracking.start(context, it.id, it.name, autoPause, miles, trailId = trail?.id, target = target) }
+        type?.let {
+            com.dailyactive.ui.ghost.GhostRace.arm(context)
+            Tracking.start(context, it.id, it.name, autoPause, miles, trailId = trail?.id, target = target)
+        }
     }
 
     DiscardRecordingHost(nav, track)
@@ -206,11 +209,13 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                         summary = listOfNotNull(
                             stringResource(if (autoPause) R.string.track_options_auto_pause_on else R.string.track_options_auto_pause_off),
                             if (offersPace && targetEnabled) stringResource(R.string.track_options_pace, targetText) else null,
+                            com.dailyactive.ui.ghost.ghostOptionsSummary(),
                         ).joinToString(" · "),
                     ) {
                         AutoPauseCard(autoPause, true) { autoPause = !autoPause }
                         com.dailyactive.ui.garage.TrackGaragePicker(type?.id)
                         if (offersPace) PaceTargetCard(targetEnabled, targetText, miles, { targetEnabled = it }, { targetText = it.take(5) })
+                        com.dailyactive.ui.ghost.GhostStartOption(type?.id)
                     }
                 }
                 error?.let { item("startup-error") { Text(it, color = DA.bad) } }
@@ -223,6 +228,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                 }
                 item("timer") { ActivityDial(track, miles) }
                 item("stats") { TrackTiles(track, miles) }
+                item("ghost") { com.dailyactive.ui.ghost.GhostPill() }
                 if (track.targetPace != null) item("pace-band") { LivePaceBand(track) }
                 item("auto-pause") {
                     AutoPauseCard(track.autoPause, !track.saving) { Tracking.toggleAutoPause(context) }

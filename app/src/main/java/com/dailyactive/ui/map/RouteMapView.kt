@@ -69,7 +69,7 @@ internal data class MapTrace(
     val speeds: List<Int> = emptyList(),
 )
 
-internal enum class MarkerKind { START, FINISH, SPLIT }
+internal enum class MarkerKind { START, FINISH, SPLIT, GHOST }
 
 internal data class MapMarker(val coordinate: RouteCoordinate, val kind: MarkerKind, val label: String = "")
 
@@ -468,6 +468,12 @@ private class RouteOverlay(
                 val x = projection.getLongPixelXFromLongitude(at.lon, true).toFloat()
                 val y = projection.getLongPixelYFromLatitude(at.lat).toFloat()
                 canvas.drawText(marker.label, x, y - (text.descent() + text.ascent()) / 2, text)
+            }
+            // Your past self in a race: a pale disc ringed in sky, under the live position.
+            MarkerKind.GHOST -> {
+                dot(canvas, projection, at, DA.sky.copy(alpha = 0.22f).toArgb(), 16f)
+                dot(canvas, projection, at, DA.sky.toArgb(), 9f)
+                dot(canvas, projection, at, DA.ivory.copy(alpha = 0.9f).toArgb(), 6.5f)
             }
         }
     }

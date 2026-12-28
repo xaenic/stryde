@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ghost_race_past">Makipagkarera sa nakaraang aktibidad</string>
+    <string name="ghost_race_auto">Ang pinakamabilis mo sa rutang ito</string>
+    <string name="ghost_race_auto_body">Iaalok kapag nagsimula ka kung saan ka na nanggaling</string>
+    <string name="ghost_race_none">Huwag makipagkarera</string>
+    <string name="ghost_race_session">%1$s · %2$s</string>
+    <string name="ghost_options_racing">Kalaban ang %1$s</string>
+    <string name="ghost_picker_body">Ikinukumpara ang oras mo rito sa bawat punto ng ruta nito, at may ghost na tuldok na nagpapakita kung nasaan ito.</string>
+    <string name="ghost_picker_empty">Wala pang naitalang ruta ng ganitong uri. Magtala ng isa, saka ito kalabanin sa susunod.</string>
+    <string name="ghost_picker_loading">Hinahanap ang mga nakaraang ruta…</string>
+    <string name="ghost_ahead">%1$s na nauuna</string>
+    <string name="ghost_behind">%1$s na nahuhuli</string>
+    <string name="ghost_level">Kapantay ng pinakamabilis mo</string>
+    <string name="ghost_off_route">Wala sa ruta</string>
+    <string name="ghost_paused">Nakahinto ang karera</string>
+    <string name="ghost_waiting">Magsisimula ang karera sa simula ng ruta</string>
+    <string name="ghost_finished_ahead">Tinalo mo ng %1$s</string>
+    <string name="ghost_finished_behind">Natapos nang %1$s na nahuhuli</string>
+    <string name="ghost_offer">Kalabanin ang pinakamabilis mo rito?</string>
+    <string name="ghost_offer_time">Pinakamabilis %1$s</string>
+    <string name="ghost_offer_accept">Karera</string>
+    <string name="ghost_offer_dismiss">Hindi muna</string>
+    <string name="ghost_result_beat">Tinalo mo ang pinakamabilis mo ng %1$s</string>
+    <string name="ghost_result_behind">%1$s na nahuli sa pinakamabilis mo</string>
+    <string name="ghost_result_level">Kapantay ng pinakamabilis mo hanggang segundo</string>
+    <string name="ghost_result_partial_ahead">%1$s na nauuna sa pinakamabilis mo pagkatapos ng %2$s</string>
+    <string name="ghost_result_partial_behind">%1$s na nahuhuli sa pinakamabilis mo pagkatapos ng %2$s</string>
+    <string name="ghost_say_ahead">Nauuna ka sa pinakamabilis mo ng %1$s</string>
+    <string name="ghost_say_behind">Nahuhuli ka sa pinakamabilis mo ng %1$s</string>
+    <string name="ghost_say_level">Kapantay mo ang pinakamabilis mo</string>
+</resources>

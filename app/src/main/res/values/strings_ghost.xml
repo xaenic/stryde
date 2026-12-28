@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ghost_race_past">Race a past activity</string>
+    <string name="ghost_race_auto">Your best on this route</string>
+    <string name="ghost_race_auto_body">Offered when you start where you\'ve been before</string>
+    <string name="ghost_race_none">Don\'t race</string>
+    <string name="ghost_race_session">%1$s · %2$s</string>
+    <string name="ghost_options_racing">Racing %1$s</string>
+    <string name="ghost_picker_body">Your time is compared with this one at every point of its route, and a ghost dot shows where it was.</string>
+    <string name="ghost_picker_empty">No recorded routes of this type yet. Record one, then race it next time.</string>
+    <string name="ghost_picker_loading">Looking for past routes…</string>
+    <string name="ghost_ahead">%1$s ahead</string>
+    <string name="ghost_behind">%1$s behind</string>
+    <string name="ghost_level">Level with your best</string>
+    <string name="ghost_off_route">Off route</string>
+    <string name="ghost_paused">Race paused</string>
+    <string name="ghost_waiting">Race starts at the route\'s start</string>
+    <string name="ghost_finished_ahead">Beat it by %1$s</string>
+    <string name="ghost_finished_behind">Finished %1$s behind</string>
+    <string name="ghost_offer">Race your best here?</string>
+    <string name="ghost_offer_time">Best %1$s</string>
+    <string name="ghost_offer_accept">Race</string>
+    <string name="ghost_offer_dismiss">Not now</string>
+    <string name="ghost_result_beat">Beat your best by %1$s</string>
+    <string name="ghost_result_behind">%1$s behind your best</string>
+    <string name="ghost_result_level">Matched your best to the second</string>
+    <string name="ghost_result_partial_ahead">%1$s ahead of your best after %2$s</string>
+    <string name="ghost_result_partial_behind">%1$s behind your best after %2$s</string>
+    <string name="ghost_say_ahead">You\'re ahead of your best by %1$s</string>
+    <string name="ghost_say_behind">You\'re behind your best by %1$s</string>
+    <string name="ghost_say_level">You\'re level with your best</string>
+</resources>
