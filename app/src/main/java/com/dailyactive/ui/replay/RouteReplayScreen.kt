@@ -181,6 +181,7 @@ private fun ReplayPlayer(analysis: RouteAnalysis, timeline: ReplayTimeline, ride
                 MarkerKind.START -> true
                 MarkerKind.FINISH -> finished
                 MarkerKind.SPLIT -> (it.label.toIntOrNull() ?: Int.MAX_VALUE) <= passed
+                MarkerKind.GHOST -> true
             }
         }
     }

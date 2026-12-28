@@ -186,6 +186,7 @@ fun SessionDetailScreen(nav: Nav, id: Long) {
                     com.dailyactive.ui.records.BestEffortsSection(s.id, miles, Modifier.padding(horizontal = 20.dp))
                 }
                 item("matched") { com.dailyactive.ui.matched.MatchedActivitiesSection(nav, s.id, miles, Modifier.padding(horizontal = 20.dp)) }
+                item("ghost-result") { com.dailyactive.ui.ghost.GhostResultLine(s.id, miles, Modifier.padding(horizontal = 20.dp)) }
                 if (s.place.isNotBlank() || s.notes.isNotBlank() || s.tags.isNotBlank()) {
                     item("about") { About(item, tint, Modifier.padding(horizontal = 20.dp).scaleUp("detail-about")) }
                 }

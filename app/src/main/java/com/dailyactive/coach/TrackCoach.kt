@@ -27,6 +27,9 @@ internal class TrackCoach(private val context: Context, private val miles: Boole
     private var wakeLock: PowerManager.WakeLock? = null
     private var renewWakeAt = 0L
 
+    // The race against a past session runs beside the recording; its gap joins each split cue.
+    init { com.dailyactive.ui.ghost.GhostRace.start(context) }
+
     fun configure(next: CoachPreferences, track: LiveTrack?) {
         if (next.voice && speech == null) speech = CoachSpeech(context)
         if (!next.voice && settings.voice) speech?.silence()
@@ -60,6 +63,8 @@ internal class TrackCoach(private val context: Context, private val miles: Boole
                 buildList {
                     if (pauseChanged) add(words.text(if (autoPausedNow) R.string.coach_say_auto_paused else R.string.coach_say_resumed))
                     if (split != null && voice) add(words.split(split, miles, chosen.stats))
+                    if (split != null && voice) com.dailyactive.domain.ghostSpokenGap(com.dailyactive.ui.ghost.GhostRace.live.value?.reading)
+                        ?.let { add(words.ghost(it)) }
                     when (alert) {
                         PaceBand.FAST -> add(words.text(R.string.coach_say_too_fast))
                         PaceBand.SLOW -> add(words.text(R.string.coach_say_too_slow))
@@ -125,6 +130,13 @@ internal class CoachWords(context: Context, tag: String) {
             ?: text(R.string.coach_say_unavailable)
 
     private fun perUnit(miles: Boolean) = text(if (miles) R.string.coach_say_per_mile else R.string.coach_say_per_kilometer)
+
+    /** "You're ahead of your best by 20 seconds", from a race gap (positive = behind). */
+    fun ghost(gapSec: Int): String = when {
+        gapSec < 0 -> text(R.string.ghost_say_ahead, duration(-gapSec))
+        gapSec > 0 -> text(R.string.ghost_say_behind, duration(gapSec))
+        else -> text(R.string.ghost_say_level)
+    }
 
     fun split(split: CoachSplit, miles: Boolean, stats: Set<CoachStat>) = buildList {
         val totals = split.totals

@@ -119,7 +119,11 @@ internal fun LiveRecordingScreen(
     val points by remember(dao) { dao.observeStaged() }.collectAsStateWithLifecycle(emptyList())
     val route = guide?.route.orEmpty()
     val live = remember(points) { MapTrace(points.map { it.routeVertex() }, TraceStyle.LINE) }
-    val traces = remember(route, live) { if (route.isEmpty()) listOf(live) else listOf(MapTrace(route, TraceStyle.GUIDE), live) }
+    val ghost = com.dailyactive.ui.ghost.rememberGhostMap()
+    // A followed trail draws its own guide; otherwise the ghost's route is the line to follow.
+    val guideTrace = remember(route, ghost.trace) { if (route.isNotEmpty()) MapTrace(route, TraceStyle.GUIDE) else ghost.trace }
+    val traces = remember(guideTrace, live) { listOfNotNull(guideTrace, live) }
+    val ghostMarkers = remember(ghost.marker) { listOfNotNull(ghost.marker) }
     val heading = remember(points) { liveHeading(points.takeLast(HEADING_POINTS).map { it.sample() }) }
     val guideBounds = remember(route) { routeBounds(route.map { it.coordinate }) }
     val firstPosition = points.firstOrNull()?.let { RouteCoordinate(it.lat, it.lon) }
@@ -132,7 +136,7 @@ internal fun LiveRecordingScreen(
     Box(Modifier.fillMaxSize().background(DA.bg)) {
         RasterMap(
             traces, bounds, Modifier.fillMaxSize(),
-            position = track.position, follow = follow, heading = heading,
+            position = track.position, follow = follow, heading = heading, markers = ghostMarkers,
             zoomButtons = false, onUserMove = { follow = false },
             chrome = PaddingValues(bottom = with(density) { peekPx.toDp() }),
             look = com.dailyactive.ui.map.rememberPositionLook(track.typeId),
@@ -168,6 +172,8 @@ private fun TopBar(nav: Nav, track: LiveTrack, onShowStats: () -> Unit) {
         }
         GpsSignalBadge(track, Modifier.padding(top = 6.dp, start = 4.dp).slideUp("gps-signal"))
         MotionOffer(track, Modifier.padding(top = 8.dp))
+        com.dailyactive.ui.ghost.GhostPill(Modifier.padding(top = 6.dp, start = 4.dp))
+        com.dailyactive.ui.ghost.GhostOffer(Modifier.padding(top = 8.dp))
         if (track.position == null) {
             Text(
                 stringResource(R.string.map_waiting_for_gps),
