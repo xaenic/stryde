@@ -174,6 +174,8 @@ object Routes {
     @Serializable data class CreateSegment(val sessionId: Long)
     /** Guided stretching and mobility routines with a timer (ui/stretch/). */
     @Serializable data object Stretch
+    /** A GPS session's elevation profile, splits and pace chart (ui/analysis/). */
+    @Serializable data class SessionAnalysis(val sessionId: Long)
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -304,6 +306,7 @@ fun AppNav() {
             composable<Routes.LogPrefill> { LogSessionScreen(nav, Routes.LogSession(), prefill = it.toRoute<Routes.LogPrefill>()) }
             composable<Routes.Timer> { TimerScreen(nav) }
             composable<Routes.Stretch> { com.dailyactive.ui.stretch.StretchScreen(nav) }
+            composable<Routes.SessionAnalysis> { com.dailyactive.ui.analysis.SessionAnalysisScreen(nav, it.toRoute<Routes.SessionAnalysis>().sessionId) }
             composable<Routes.Templates> { TemplatesScreen(nav) }
             composable<Routes.ActivityTypes> { ActivityTypesScreen(nav) }
             composable<Routes.EditActivityType> { EditActivityTypeScreen(nav, it.toRoute<Routes.EditActivityType>().id) }

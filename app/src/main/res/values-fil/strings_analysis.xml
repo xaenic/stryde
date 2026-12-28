@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis_title">Pagsusuri</string>
+    <string name="analysis_open">Mga split at chart</string>
+    <string name="analysis_open_body">Taas, mga split at pace, bawat punto</string>
+    <string name="analysis_gain">Akyat</string>
+    <string name="analysis_loss">Baba</string>
+    <string name="analysis_highest">Pinakamataas</string>
+    <string name="analysis_lowest">Pinakamababa</string>
+    <string name="analysis_grade">%1$s na tarik</string>
+    <string name="analysis_scrub_hint">I-drag sa isang chart para makita ang puntong iyon sa mapa.</string>
+    <string name="analysis_time_eyebrow">ORAS</string>
+    <string name="analysis_no_altitude">Walang taas sa recording na ito, kaya walang elevation profile.</string>
+    <string name="analysis_too_short">Masyadong maikli ang rutang ito para suriin.</string>
+    <string name="analysis_loading">Sinusuri ang ruta…</string>
+</resources>
