@@ -91,6 +91,9 @@ class SessionAnalysisLaunchTest {
             scrollToKey("analysis-pace")
             awaitText("Avg", substring = true)
             clickDescription("Back")
+            // Back restores the detail list where it was; bring the row into view again.
+            advance(1_500)
+            scrollToKey("extras")
             awaitText("Splits & charts")
         }
     }
