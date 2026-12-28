@@ -165,6 +165,7 @@ private fun TopBar(nav: Nav, track: LiveTrack, onShowStats: () -> Unit) {
             Spacer(Modifier.weight(1f))
             MapStyleButton()
             IconButton(onShowStats, colors = glass) { Icon(Icons.Rounded.QueryStats, stringResource(R.string.maps_show_stats)) }
+            com.dailyactive.ui.safety.SafetyMenuButton(glass)
         }
         GpsSignalBadge(track, Modifier.padding(top = 6.dp, start = 4.dp).slideUp("gps-signal"))
         MotionOffer(track, Modifier.padding(top = 8.dp))

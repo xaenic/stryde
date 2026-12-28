@@ -408,6 +408,7 @@ class TrackingService : Service(), LocationListener {
         stopForeground(STOP_FOREGROUND_REMOVE)
         // At once, so a restart a moment from now has nothing to resume.
         LiveSessionStore.clearTrack(this)
+        com.dailyactive.safety.SafetyCheckIn.disarm(this)
         val app = applicationContext
         // Waits for any point write in flight, so nothing is staged again after the clear.
         graph.scope.launch { operations.withLock { Tracking.discardStored(app) } }
@@ -438,6 +439,7 @@ class TrackingService : Service(), LocationListener {
         Tracking.update(null)
         stopForeground(STOP_FOREGROUND_REMOVE)
         TrackNotifications.showFinished(this, id, live.name)
+        com.dailyactive.safety.SafetyCheckIn.disarm(this)
         Tracking.finished(id)
         stopSelf()
     }

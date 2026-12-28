@@ -174,6 +174,9 @@ object Routes {
     @Serializable data class CreateSegment(val sessionId: Long)
     /** Guided stretching and mobility routines with a timer (ui/stretch/). */
     @Serializable data object Stretch
+
+    /** Settings → Safety: contacts, check-in and emergency info. */
+    @Serializable data object Safety
 }
 
 private data class Tab(val route: Any, val cls: KClass<*>, @androidx.annotation.StringRes val label: Int, val icon: ImageVector)
@@ -346,6 +349,7 @@ fun AppNav() {
             composable<Routes.PlanRoute> { com.dailyactive.ui.routes.RouteBuilderScreen(nav, it.toRoute<Routes.PlanRoute>().trailId) }
             composable<Routes.Matched> { com.dailyactive.ui.matched.MatchedScreen(nav, it.toRoute<Routes.Matched>().sessionId) }
             composable<Routes.Progress> { com.dailyactive.ui.progress.ProgressScreen(nav) }
+            composable<Routes.Safety> { com.dailyactive.ui.safety.SafetyScreen(nav) }
         }
 
         com.dailyactive.ui.theme.StatusBarScrim(Modifier.align(Alignment.TopCenter))
