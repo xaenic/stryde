@@ -93,6 +93,7 @@ import com.dailyactive.ui.theme.LocalSpeed
 import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.slideUp
 import com.dailyactive.ui.components.tabular
+import com.dailyactive.ui.pins.tap
 
 /**
  * A Relive-style flyby of a recorded route: the pace-coloured line draws itself along the real
@@ -109,15 +110,24 @@ fun RouteReplayScreen(nav: Nav, sessionId: Long) {
     val miles = overview.settings.useMiles
     val analysis = rememberRouteAnalysis(points, miles)
     val timeline = remember(analysis) { analysis?.let { a -> ReplayTimeline(a.profile.samples, a.points.map { it.time }) } }
+    val photoPaths = remember(session?.photos) { session?.photos.orEmpty().sortedBy { it.sortOrder }.map { it.path } }
+    val pinSet = com.dailyactive.ui.pins.rememberSessionPinSet(sessionId, points, photoPaths)
+    val pinSheet = com.dailyactive.ui.pins.rememberPinSheet()
+    val viewer = com.dailyactive.ui.session.rememberPhotoViewer()
     Box(Modifier.fillMaxSize().background(DA.bg)) {
         val route = points
         when {
             route == null || (route.isNotEmpty() && (analysis == null || timeline == null)) ->
                 MapMessage(stringResource(R.string.map_loading_route))
             analysis == null || timeline == null || timeline.isEmpty -> MapMessage(stringResource(R.string.map_no_route))
-            else -> ReplayPlayer(analysis, timeline, ridesType(session?.session?.typeId), miles, session?.session?.typeId)
+            else -> ReplayPlayer(
+                analysis, timeline, ridesType(session?.session?.typeId), miles, session?.session?.typeId,
+                pinSet.mapPins, { pinSet.tap(it, pinSheet, viewer) },
+            )
         }
         TopBar(nav)
+        com.dailyactive.ui.pins.ReadOnlyPinSheet(pinSheet)
+        com.dailyactive.ui.session.PhotoViewer(viewer)
     }
 }
 
@@ -140,7 +150,15 @@ private fun TopBar(nav: Nav) {
 }
 
 @Composable
-private fun ReplayPlayer(analysis: RouteAnalysis, timeline: ReplayTimeline, ride: Boolean, miles: Boolean, typeId: String?) {
+private fun ReplayPlayer(
+    analysis: RouteAnalysis,
+    timeline: ReplayTimeline,
+    ride: Boolean,
+    miles: Boolean,
+    typeId: String?,
+    pins: List<com.dailyactive.ui.pins.MapPin> = emptyList(),
+    onPinTap: ((com.dailyactive.ui.pins.MapPin) -> Unit)? = null,
+) {
     val look = com.dailyactive.ui.map.rememberPositionLook(typeId)
     val motion = LocalSpeed.current > 0f
     var progress by rememberSaveable { mutableStateOf(0.0) }
@@ -198,6 +216,7 @@ private fun ReplayPlayer(analysis: RouteAnalysis, timeline: ReplayTimeline, ride
                 fallback = { ReplayOutline(analysis, frame, motion, Modifier.fillMaxSize()) },
                 chrome = PaddingValues(bottom = with(density) { panelPx.toDp() }),
                 look = look,
+                pins = pins, onPinTap = onPinTap,
             )
         }
         Column(

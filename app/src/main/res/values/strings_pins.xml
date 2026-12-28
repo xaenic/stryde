@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Map pins (waypoints) -->
+    <string name="pins_title">Pins</string>
+    <string name="pins_kind_viewpoint">Viewpoint</string>
+    <string name="pins_kind_water">Water</string>
+    <string name="pins_kind_hazard">Hazard</string>
+    <string name="pins_kind_rest">Rest</string>
+    <string name="pins_kind_photo">Photo</string>
+    <string name="pins_kind_parking">Parking</string>
+    <string name="pins_kind_other">Other</string>
+    <string name="pins_drop_eyebrow">Mark this spot</string>
+    <string name="pins_drop_title">Drop a pin</string>
+    <string name="pins_drop_body">Tap a kind to drop it where you are. Works offline and while paused.</string>
+    <string name="pins_note_hint">Add a note (optional)</string>
+    <string name="pins_edit_title">Edit pin</string>
+    <string name="pins_edit">Edit pin</string>
+    <string name="pins_delete">Delete pin</string>
+    <string name="pins_delete_title">Delete this pin?</string>
+    <string name="pins_delete_body">It comes off the map and out of this session’s GPX.</string>
+    <string name="pins_no_note">No note</string>
+    <string name="pins_from_earlier">From an earlier hike</string>
+</resources>

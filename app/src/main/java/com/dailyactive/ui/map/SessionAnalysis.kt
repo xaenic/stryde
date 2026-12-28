@@ -132,12 +132,15 @@ internal fun AnalysisMap(
     scrubMeters: Double?,
     modifier: Modifier,
     interactive: Boolean,
+    pins: List<com.dailyactive.ui.pins.MapPin> = emptyList(),
+    onPinTap: ((com.dailyactive.ui.pins.MapPin) -> Unit)? = null,
 ) {
     val highlight = remember(analysis, scrubMeters) { scrubMeters?.let { analysis.profile.coordinateAt(it) } }
     RasterMap(
         analysis.traces, analysis.bounds, modifier,
         interactive = interactive, network = true, markers = analysis.markers, highlight = highlight,
         fallback = { OutlineCanvas(analysis, scrubMeters, Modifier.fillMaxSize()) },
+        pins = pins, onPinTap = onPinTap,
     )
 }
 

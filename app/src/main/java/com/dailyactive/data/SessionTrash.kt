@@ -16,6 +16,8 @@ data class DeletedSession(
     val gearIds: List<Long> = emptyList(),
     /** health_link rows that pointed at the session. */
     val healthLinkIds: List<Long> = emptyList(),
+    /** Map pins dropped during it. */
+    val pins: List<Pin> = emptyList(),
 )
 
 @Dao

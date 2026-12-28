@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Map pins (waypoints) -->
+    <string name="pins_title">Mga pin</string>
+    <string name="pins_kind_viewpoint">Tanawin</string>
+    <string name="pins_kind_water">Tubig</string>
+    <string name="pins_kind_hazard">Panganib</string>
+    <string name="pins_kind_rest">Pahingahan</string>
+    <string name="pins_kind_photo">Litrato</string>
+    <string name="pins_kind_parking">Paradahan</string>
+    <string name="pins_kind_other">Iba pa</string>
+    <string name="pins_drop_eyebrow">Markahan ang lugar na ito</string>
+    <string name="pins_drop_title">Maglagay ng pin</string>
+    <string name="pins_drop_body">Pumili ng uri para ilagay ito kung nasaan ka. Gumagana kahit offline o naka-pause.</string>
+    <string name="pins_note_hint">Magdagdag ng tala (opsyonal)</string>
+    <string name="pins_edit_title">I-edit ang pin</string>
+    <string name="pins_edit">I-edit ang pin</string>
+    <string name="pins_delete">Burahin ang pin</string>
+    <string name="pins_delete_title">Burahin ang pin na ito?</string>
+    <string name="pins_delete_body">Mawawala ito sa mapa at sa GPX ng session na ito.</string>
+    <string name="pins_no_note">Walang tala</string>
+    <string name="pins_from_earlier">Mula sa naunang hike</string>
+</resources>

@@ -11,8 +11,8 @@ import androidx.room.RoomDatabase
  * drop data. Only a downgrade (installing an older APK) may wipe the database.
  */
 @Database(
-    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class, com.dailyactive.cloud.CloudRevision::class, SavedTrail::class, com.dailyactive.health.HealthLink::class, Vehicle::class, FuelFillEntity::class, ServiceItem::class, ServiceRecord::class, Gear::class, SessionVehicle::class, SessionGear::class, WaterEntry::class, SleepEntry::class, Segment::class, SegmentEffort::class],
-    version = 7,
+    entities = [ActivityType::class, Session::class, Photo::class, Template::class, AchievementUnlock::class, JoinedChallenge::class, TypeWeeklyGoal::class, PlannedDay::class, GameMark::class, TrackPoint::class, WeightEntry::class, com.dailyactive.cloud.CloudRevision::class, SavedTrail::class, com.dailyactive.health.HealthLink::class, Vehicle::class, FuelFillEntity::class, ServiceItem::class, ServiceRecord::class, Gear::class, SessionVehicle::class, SessionGear::class, WaterEntry::class, SleepEntry::class, Segment::class, SegmentEffort::class, Pin::class],
+    version = 8,
     exportSchema = true,
     // 4: health_link (Health Connect sync). New table only, so Room migrates 3 -> 4 automatically;
     // 1 -> 2 (cloud) and 2 -> 3 (trails) are the manual migrations added in build().
@@ -38,6 +38,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun sleep(): SleepDao
     abstract fun sessionTrash(): SessionTrashDao
     abstract fun segments(): SegmentDao
+    abstract fun pins(): PinDao
 
     companion object {
         fun build(context: Context): AppDatabase =
@@ -47,6 +48,7 @@ abstract class AppDatabase : RoomDatabase() {
                 .addMigrations(GarageMigration)
                 .addMigrations(RecoveryMigration)
                 .addMigrations(SegmentMigration)
+                .addMigrations(PinMigration)
                 .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                 .build()
     }

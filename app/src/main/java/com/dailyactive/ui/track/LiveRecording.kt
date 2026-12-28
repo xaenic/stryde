@@ -95,6 +95,7 @@ import com.dailyactive.ui.theme.ms
 import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.slideUp
 import kotlinx.coroutines.launch
+import com.dailyactive.ui.pins.tap
 
 /** How many of the newest points the heading looks at; enough to cover the arrow's 8 m minimum. */
 private const val HEADING_POINTS = 24
@@ -128,6 +129,8 @@ internal fun LiveRecordingScreen(
     var expanded by rememberSaveable { mutableStateOf(false) }
     var peekPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
+    val pinSet = com.dailyactive.ui.pins.rememberLivePinSet(route)
+    val pinSheet = com.dailyactive.ui.pins.rememberPinSheet()
 
     Box(Modifier.fillMaxSize().background(DA.bg)) {
         RasterMap(
@@ -136,6 +139,7 @@ internal fun LiveRecordingScreen(
             zoomButtons = false, onUserMove = { follow = false },
             chrome = PaddingValues(bottom = with(density) { peekPx.toDp() }),
             look = com.dailyactive.ui.map.rememberPositionLook(track.typeId),
+            pins = pinSet.mapPins, onPinTap = { pinSet.tap(it, pinSheet, null) },
         )
         TopBar(nav, track, onShowStats)
         StatsSheet(
@@ -152,6 +156,7 @@ internal fun LiveRecordingScreen(
             peek = { PrimaryStats(track, miles); Controls(track) },
             more = { MoreStats(track, guide, miles, heartRate) },
         )
+        com.dailyactive.ui.pins.LivePinSheet(pinSheet)
     }
 }
 
@@ -163,6 +168,7 @@ private fun TopBar(nav: Nav, track: LiveTrack, onShowStats: () -> Unit) {
             IconButton({ nav.back() }, colors = glass) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
             StatusPill(track, Modifier.weight(1f, fill = false))
             Spacer(Modifier.weight(1f))
+            com.dailyactive.ui.pins.DropPinButton(track)
             MapStyleButton()
             IconButton(onShowStats, colors = glass) { Icon(Icons.Rounded.QueryStats, stringResource(R.string.maps_show_stats)) }
         }

@@ -209,10 +209,12 @@ fun TrailsScreen(nav: Nav) {
                             }
                             TrailEstimateRow(estimate)
                             val traces = remember(card) { listOf(card.trace) }
+                            val trailPins = com.dailyactive.ui.pins.rememberTrailPinSet(card.trace.vertices)
                             RasterMap(
                                 traces, card.bounds,
                                 Modifier.fillMaxWidth().height(124.dp).clip(RoundedCornerShape(12.dp)),
                                 interactive = false,
+                                pins = trailPins.mapPins,
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 TextButton(

@@ -72,6 +72,8 @@ suspend fun importGpxSession(
                 },
             )
         }
+        // The file's waypoints become the session's map pins.
+        if (file.waypoints.isNotEmpty()) db.pins().insertAll(file.waypoints.importedPins(id, startAt))
         id
     }
 }

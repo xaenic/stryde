@@ -7,6 +7,10 @@ import com.dailyactive.domain.GpxError
 import com.dailyactive.domain.GpxFile
 import com.dailyactive.domain.GpxOutPoint
 import com.dailyactive.domain.GpxPoint
+import com.dailyactive.domain.GpxWaypoint
+import com.dailyactive.domain.PinKind
+import com.dailyactive.domain.pinKind
+import com.dailyactive.domain.pinNote
 import com.dailyactive.domain.csvCell
 import com.dailyactive.domain.exportFileName
 import com.dailyactive.domain.legs
@@ -161,5 +165,60 @@ class GpxTest {
         assertTrue(header, "\"Distancia (mi)\"" in header && "\"Elevation gain (ft)\"" in header)
         assertEquals("\"1970-01-01 00:00\",\"Senderismo\",\"60\",\"1\",\"328\",\"300\",\"\",\"\",\"\",\"'-cold-\",\"Cerro\",\"gpx\"", row)
         assertFalse(sessionsCsv(emptyList(), emptyMap()).contains("\r\n\""))
+    }
+
+    @Test fun readsWaypointsWithTheirTextElevationAndTime() {
+        val file = parse(
+            """<?xml version="1.0" encoding="UTF-8"?>
+            <gpx version="1.1" creator="Other app" xmlns="http://www.topografix.com/GPX/1/1">
+              <metadata><name>Ridge</name></metadata>
+              <wpt lat="14.5" lon="121.25"><ele>412.5</ele><time>2027-01-09T06:00:00Z</time>
+                <name>Spring</name><desc>Cold &amp; clear</desc><sym>Drinking Water</sym></wpt>
+              <wpt lat="14.6" lon="121.3"><name>Lunch rock</name></wpt>
+              <wpt lat="95" lon="121.3"><name>Impossible</name></wpt>
+              <trk><name>Ridge walk</name><trkseg>
+                <trkpt lat="14.5" lon="121.25"/><trkpt lat="14.51" lon="121.25"/>
+              </trkseg></trk>
+            </gpx>""",
+        )
+        assertEquals("Ridge walk", file.name)
+        assertEquals(2, file.waypoints.size)
+        val spring = file.waypoints[0]
+        assertEquals(GpxWaypoint(14.5, 121.25, 412.5, 1_799_474_400_000, "Spring", "Cold & clear", null, "Drinking Water", null), spring)
+        assertEquals(PinKind.WATER, spring.pinKind())
+        assertEquals("Cold & clear", spring.pinNote())
+        assertEquals(PinKind.OTHER, file.waypoints[1].pinKind())
+        assertEquals("Lunch rock", file.waypoints[1].pinNote())
+        // Waypoints don't count as route points.
+        assertEquals(2, file.points)
+    }
+
+    @Test fun aFileWithOnlyWaypointsIsStillEmpty() {
+        assertThrows(GpxError.Empty::class.java) {
+            parse("""<gpx version="1.1"><wpt lat="1" lon="1"><name>Only a spot</name></wpt></gpx>""")
+        }
+    }
+
+    @Test fun pinsAreWrittenAsWaypointsBeforeTheTrackAndReadBack() {
+        val out = StringBuilder()
+        val pins = listOf(
+            GpxWaypoint(14.0, 121.0, 88.0, 1_799_474_400_000, name = "Viewpoint", desc = "Sunrise <here>", sym = "Scenic Area", type = "viewpoint"),
+            GpxWaypoint(14.001, 121.0, null, 1_799_474_460_000, name = "Water", sym = "Drinking Water", type = "water"),
+        )
+        writeGpx(
+            out, "Ridge", "Hiking", 1_799_474_400_000,
+            listOf(GpxOutPoint(14.0, 121.0, 100.0, 1_799_474_400_000, false), GpxOutPoint(14.001, 121.0, 101.0, 1_799_474_460_000, true)),
+            pins,
+        )
+        val xml = out.toString()
+        assertTrue(xml, xml.indexOf("<wpt") in 0 until xml.indexOf("<trk>"))
+        val back = parse(xml)
+        assertEquals(pins, back.waypoints.map { it.copy(cmt = null) })
+        assertEquals(listOf(PinKind.VIEWPOINT, PinKind.WATER), back.waypoints.map { it.pinKind() })
+        assertEquals(listOf("Sunrise <here>", ""), back.waypoints.map { it.pinNote() })
+        assertEquals(listOf(2), back.segments.map { it.size })
+        // Without pins the file is exactly what it was before pins existed.
+        val plain = StringBuilder().also { writeGpx(it, "Ridge", null, null, listOf(GpxOutPoint(14.0, 121.0, null, null, false))) }
+        assertFalse(plain.toString().contains("<wpt"))
     }
 }

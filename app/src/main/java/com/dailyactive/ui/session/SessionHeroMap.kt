@@ -48,10 +48,16 @@ import com.dailyactive.ui.theme.scaleUp
  * page scrolls over it); a tap opens the full-screen map. [analysis] is null while it's computed.
  */
 @Composable
-internal fun SessionHeroMap(analysis: RouteAnalysis?, scrub: Double?, onReplay: (() -> Unit)? = null, onExpand: () -> Unit) {
+internal fun SessionHeroMap(
+    analysis: RouteAnalysis?,
+    scrub: Double?,
+    onReplay: (() -> Unit)? = null,
+    pins: List<com.dailyactive.ui.pins.MapPin> = emptyList(),
+    onExpand: () -> Unit,
+) {
     val expand = stringResource(R.string.maps_expand_map)
     Box(Modifier.fillMaxWidth().height(340.dp).background(DA.surface2)) {
-        if (analysis != null) AnalysisMap(analysis, scrub, Modifier.fillMaxSize(), interactive = false)
+        if (analysis != null) AnalysisMap(analysis, scrub, Modifier.fillMaxSize(), interactive = false, pins = pins)
         // Fade into the page so the title below reads as part of the same hero.
         Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(56.dp)

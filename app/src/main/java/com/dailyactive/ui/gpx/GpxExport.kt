@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.dailyactive.DailyActiveApp
 import com.dailyactive.R
 import com.dailyactive.data.gpxPoints
+import com.dailyactive.data.gpxWaypoints
 import com.dailyactive.domain.exportFileName
 import com.dailyactive.domain.writeGpx
 import com.dailyactive.ui.i18n.appString
@@ -44,8 +45,9 @@ suspend fun shareSessionGpx(context: Context, sessionId: Long): Boolean {
         val type = graph.types.all.first().firstOrNull { it.id == session.typeId }?.name
         val date = Instant.ofEpochMilli(session.startAt).atZone(ZoneId.systemDefault()).toLocalDate()
         val title = session.place.ifBlank { listOfNotNull(type, date.toString()).joinToString(" ") }
+        val pins = graph.db.pins().forSession(sessionId).gpxWaypoints { appString(com.dailyactive.ui.pins.pinLabelRes(it)) }
         sharedFile(context, exportFileName("stryde ${type.orEmpty()} $date", "gpx")).apply {
-            bufferedWriter(Charsets.UTF_8).use { writeGpx(it, title, type, session.startAt, points.gpxPoints()) }
+            bufferedWriter(Charsets.UTF_8).use { writeGpx(it, title, type, session.startAt, points.gpxPoints(), pins) }
         }
     } ?: return false
     withContext(Dispatchers.Main) { shareFile(context, file, "application/gpx+xml", appString(R.string.gpx_share_gpx)) }

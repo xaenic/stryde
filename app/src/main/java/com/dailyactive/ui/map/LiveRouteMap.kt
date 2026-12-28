@@ -37,6 +37,7 @@ import com.dailyactive.ui.appGraph
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.slideUp
+import com.dailyactive.ui.pins.tap
 
 @Composable
 internal fun observeTrail(id: Long?): SavedTrail? {
@@ -86,6 +87,8 @@ internal fun LiveRouteMap(track: LiveTrack?, guide: TrailGuide?, miles: Boolean)
     val firstPosition = points.firstOrNull()?.let { RouteCoordinate(it.lat, it.lon) }
     val bounds = remember(guideBounds, firstPosition) { guideBounds ?: routeBounds(listOfNotNull(firstPosition)) }
     var follow by rememberSaveable { mutableStateOf(true) }
+    val pinSet = com.dailyactive.ui.pins.rememberTrailPinSet(route)
+    val pinSheet = com.dailyactive.ui.pins.rememberPinSheet()
 
     Column(Modifier.fillMaxWidth().slideUp("live-route"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -105,7 +108,9 @@ internal fun LiveRouteMap(track: LiveTrack?, guide: TrailGuide?, miles: Boolean)
             traces, bounds, Modifier.fillMaxWidth().height(350.dp).clip(RoundedCornerShape(16.dp)),
             position = track?.position, follow = follow,
             look = rememberPositionLook(track?.typeId),
+            pins = pinSet.mapPins, onPinTap = { pinSet.tap(it, pinSheet, null) },
         )
+        com.dailyactive.ui.pins.LivePinSheet(pinSheet)
         guide?.let {
             Text(it.name, style = MaterialTheme.typography.titleMedium, color = DA.volt)
             val current = it.progress

@@ -114,6 +114,8 @@ internal fun RasterMap(
     onUserMove: (() -> Unit)? = null,
     chrome: PaddingValues = PaddingValues(0.dp),
     look: PositionLook? = null,
+    pins: List<com.dailyactive.ui.pins.MapPin> = emptyList(),
+    onPinTap: ((com.dailyactive.ui.pins.MapPin) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val urls = remember(context) { tileUrls(context.applicationContext) }
@@ -125,8 +127,8 @@ internal fun RasterMap(
         val mapLook = style ?: saved
         if (url != null && mapLook != null) key(url, mapLook) {
             MapSurface(
-                url, mapLook, MapState(traces, bounds, position, follow, heading, markers, highlight, look),
-                interactive, network, zoomButtons, fallback, onUserMove, chrome,
+                url, mapLook, MapState(traces, bounds, position, follow, heading, markers, highlight, look, pins),
+                interactive, network, zoomButtons, fallback, onUserMove, chrome, onPinTap,
             )
         } else if (fallback != null) {
             fallback()
@@ -143,6 +145,7 @@ private data class MapState(
     val markers: List<MapMarker>,
     val highlight: RouteCoordinate?,
     val look: PositionLook?,
+    val pins: List<com.dailyactive.ui.pins.MapPin> = emptyList(),
 )
 
 @Composable
@@ -156,8 +159,10 @@ private fun MapSurface(
     fallback: (@Composable () -> Unit)?,
     onUserMove: (() -> Unit)?,
     chrome: PaddingValues,
+    onPinTap: ((com.dailyactive.ui.pins.MapPin) -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
+    val pinTapped by rememberUpdatedState(onPinTap)
     var tilesVisible by remember { mutableStateOf(false) }
     var view by remember { mutableStateOf<RouteMapWidget?>(null) }
     val moved by rememberUpdatedState(onUserMove)
@@ -174,7 +179,9 @@ private fun MapSurface(
             modifier = Modifier.fillMaxSize(),
             factory = {
                 val source = RasterSource(it.applicationContext, url, style)
-                RouteMapWidget(it, source, interactive, network, zoomButtons, { moved?.invoke() }) { visible -> tilesVisible = visible }
+                RouteMapWidget(it, source, interactive, network, zoomButtons, { moved?.invoke() }, { visible -> tilesVisible = visible }) { pin ->
+                    pinTapped?.let { tap -> tap(pin); true } ?: false
+                }
                     .also { map ->
                         if (style == MapStyle.DARK) map.tint(darkTileMatrix(dark, light))
                         view = map
@@ -212,9 +219,10 @@ private class RouteMapWidget(
     zoomButtons: Boolean,
     private val onUserMove: () -> Unit,
     onTilesVisible: (Boolean) -> Unit,
+    onPinTap: (com.dailyactive.ui.pins.MapPin) -> Boolean = { false },
 ) : MapView(context, RouteTileProvider(context, source)) {
     private val density = resources.displayMetrics.density
-    private val overlay = RouteOverlay(density)
+    private val overlay = RouteOverlay(density, onPinTap)
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
     private var downY = 0f
@@ -295,13 +303,14 @@ private class RouteMapWidget(
         follow = state.follow
         val redraw = overlay.traces !== state.traces || overlay.position != state.position ||
             overlay.heading != state.heading || overlay.markers !== state.markers || overlay.highlight != state.highlight ||
-            overlay.look !== state.look
+            overlay.look !== state.look || overlay.pinLayer.pins !== state.pins
         overlay.traces = state.traces
         overlay.position = state.position
         overlay.heading = state.heading
         overlay.markers = state.markers
         overlay.highlight = state.highlight
         overlay.look = state.look
+        overlay.pinLayer.pins = state.pins
         if (refit || recenter) positionCamera(refit, glide = true)
         if (redraw) invalidate()
     }
@@ -328,7 +337,11 @@ private class RouteMapWidget(
     }
 }
 
-private class RouteOverlay(private val density: Float) : Overlay() {
+private class RouteOverlay(
+    private val density: Float,
+    private val onPinTap: (com.dailyactive.ui.pins.MapPin) -> Boolean = { false },
+) : Overlay() {
+    val pinLayer = com.dailyactive.ui.pins.PinLayer(density)
     var traces: List<MapTrace> = emptyList()
     var position: RouteCoordinate? = null
     var heading: Double? = null
@@ -368,7 +381,14 @@ private class RouteOverlay(private val density: Float) : Overlay() {
             dot(canvas, projection, it, DA.ivory.toArgb(), 8f)
             dot(canvas, projection, it, DA.bg.toArgb(), 4f)
         }
+        // Under "you are here", so a pin just dropped doesn't hide the arrow.
+        pinLayer.draw(canvas, projection)
         position?.let { drawPosition(canvas, projection, it, heading) }
+    }
+
+    override fun onSingleTapConfirmed(e: MotionEvent, mapView: MapView): Boolean {
+        val pin = pinLayer.hit(e.x, e.y, mapView.projection) ?: return false
+        return onPinTap(pin)
     }
 
     private fun drawPosition(canvas: Canvas, projection: Projection, at: RouteCoordinate, heading: Double?) {

@@ -43,6 +43,7 @@ class Backup(private val graph: AppGraph) {
                 water = db.water().observeAll().first(),
                 sleep = db.sleep().observeAll().first(),
                 trails = db.trails().observeAll().first(),
+                pins = db.pins().all(),
             )
         }
     }
@@ -194,5 +195,15 @@ class Backup(private val graph: AppGraph) {
             db.trails().insert(it.copy(id = 0))
             0L
         }
+        restorePins(backup, sessionIds)
+    }
+
+    /** Pins follow their session; one already there (same session, time and kind) isn't doubled. */
+    private suspend fun restorePins(backup: BackupData, sessionIds: Map<Long, Long>) {
+        val dao = graph.db.pins()
+        val incoming = backup.pins.filter { it.lat in -90.0..90.0 && it.lon in -180.0..180.0 }.mapNotNull { pin -> pin.sessionId?.let(sessionIds::get)?.let { pin.copy(id = 0, sessionId = it) } }
+        val known = incoming.mapTo(mutableSetOf()) { it.sessionId }.flatMap { dao.forSession(it!!) }
+            .mapTo(mutableSetOf()) { Triple(it.sessionId, it.atMillis, it.kind) }
+        dao.insertAll(incoming.filter { known.add(Triple(it.sessionId, it.atMillis, it.kind)) })
     }
 }
