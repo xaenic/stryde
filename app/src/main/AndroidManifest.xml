@@ -171,5 +171,13 @@
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/stryde/refresh" />
             </intent-filter>
         </service>
+        <!-- Safety (safety/): the "Are you OK?" notification opens this to hand the message to an SMS app. -->
+        <activity
+            android:name=".safety.SafetyShareActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

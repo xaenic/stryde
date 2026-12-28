@@ -137,6 +137,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
     val types = overview.types.filter { it.tracksDistance && (it.enabled || it.id == route.typeId) }
     var chosen by rememberSaveable(route.typeId) { mutableStateOf(route.typeId) }
     var autoPause by rememberSaveable { mutableStateOf(true) }
+    var backBy by rememberSaveable { mutableStateOf<Int?>(null) }
     val type = types.firstOrNull { it.id == chosen } ?: types.firstOrNull()
     val track = live
     val miles = overview.settings.useMiles
@@ -155,6 +156,7 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
         type?.let {
             com.dailyactive.ui.ghost.GhostRace.arm(context)
             Tracking.start(context, it.id, it.name, autoPause, miles, trailId = trail?.id, target = target)
+            com.dailyactive.safety.SafetyCheckIn.arm(context, backBy?.let { minute -> com.dailyactive.domain.timeOfMinute(minute) })
         }
     }
 
@@ -210,12 +212,14 @@ fun TrackScreen(nav: Nav, route: Routes.Track, trailId: Long?) {
                             stringResource(if (autoPause) R.string.track_options_auto_pause_on else R.string.track_options_auto_pause_off),
                             if (offersPace && targetEnabled) stringResource(R.string.track_options_pace, targetText) else null,
                             com.dailyactive.ui.ghost.ghostOptionsSummary(),
+                            backBy?.let { stringResource(R.string.safety_options_back_by, com.dailyactive.ui.safety.backByLabel(it)) },
                         ).joinToString(" · "),
                     ) {
                         AutoPauseCard(autoPause, true) { autoPause = !autoPause }
                         com.dailyactive.ui.garage.TrackGaragePicker(type?.id)
                         if (offersPace) PaceTargetCard(targetEnabled, targetText, miles, { targetEnabled = it }, { targetText = it.take(5) })
                         com.dailyactive.ui.ghost.GhostStartOption(type?.id)
+                        com.dailyactive.ui.safety.BackByOption(backBy) { backBy = it }
                     }
                 }
                 error?.let { item("startup-error") { Text(it, color = DA.bad) } }

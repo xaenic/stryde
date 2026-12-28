@@ -161,6 +161,7 @@ fun SettingsScreen(nav: Nav) {
         item("wellness") { WellnessSettings(s, nav, Modifier.scaleUp("g-wellness")) }
         item("recovery") { com.dailyactive.ui.recovery.RecoverySettings(nav, Modifier.scaleUp("g-recovery")) }
         item("watches") { com.dailyactive.zepp.WatchesSettings(Modifier.scaleUp("g-watches")) }
+        item("safety") { com.dailyactive.ui.safety.SafetySettingsEntry(nav, Modifier.scaleUp("g-safety")) }
         item("background") { com.dailyactive.platform.background.BackgroundSettings(Modifier.scaleUp("g-background")) }
         item("health") { com.dailyactive.ui.health.HealthConnectSettings(nav, Modifier.scaleUp("g-health")) }
         item("garage") { com.dailyactive.ui.garage.GarageSettingsEntry(nav, Modifier.scaleUp("g-garage")) }

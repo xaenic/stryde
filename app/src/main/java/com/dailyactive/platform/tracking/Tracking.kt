@@ -119,6 +119,7 @@ object Tracking {
         } catch (_: RuntimeException) {
             // Not allowed to start it from here (background limits): clean up without the service.
             LiveSessionStore.clearTrack(app)
+            com.dailyactive.safety.SafetyCheckIn.disarm(app)
             update(null)
             graph(app).scope.launch { discardStored(app) }
         }
