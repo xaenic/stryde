@@ -41,4 +41,21 @@
         <item quantity="one">\u0020· huling import: %1$s workout</item>
         <item quantity="other">\u0020· huling import: %1$s na workout</item>
     </plurals>
+    <string name="rem_weekly_summary">Lingguhang buod</string>
+    <string name="rem_weekly_hint">Tuwing Linggo: ang iyong linggo sa isang tingin</string>
+    <string name="rem_weekly_title">Ang linggo mo sa Stryde</string>
+    <string name="rem_weekly_title_goal">Naabot ang lingguhang layunin 🎉</string>
+    <string name="rem_weekly_title_empty">Bagong linggo bukas</string>
+    <string name="rem_weekly_body_empty">Walang naitalang aktibidad ngayong linggo. Isang maikling lakad sa Lunes ang magpapasimula ulit sa iyo.</string>
+    <string name="rem_weekly_days">%1$s/%2$s aktibong araw</string>
+    <string name="rem_weekly_minutes">%1$s aktibong min</string>
+    <string name="rem_weekly_more">%1$s min na mas marami kaysa noong nakaraang linggo</string>
+    <string name="rem_weekly_less">%1$s min na mas kaunti kaysa noong nakaraang linggo</string>
+    <string name="rem_weekly_same">Kapareho ng aktibong oras noong nakaraang linggo</string>
+    <string name="rem_weekly_first">Ang una mong aktibong linggo matapos ang ilang panahon. Ituloy mo lang.</string>
+    <string name="rem_weekly_top">Pinakamahabang oras: %1$s</string>
+    <plurals name="rem_weekly_sessions">
+        <item quantity="one">%1$s session</item>
+        <item quantity="other">%1$s na session</item>
+    </plurals>
 </resources>

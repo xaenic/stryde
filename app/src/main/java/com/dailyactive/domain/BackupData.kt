@@ -65,6 +65,7 @@ fun decodeBackup(json: String): BackupData =
                 (it.distanceM == null || it.distanceM.isFinite() && it.distanceM >= 0)
         }) { "Invalid session data." }
         require(backup.settings.dailyReminderMinute in 0..1439 && backup.settings.streakReminderMinute in 0..1439 &&
+            backup.settings.weeklySummaryMinute in 0..1439 &&
             backup.settings.animationSpeed in 0f..1.5f && backup.settings.activeDayMinutes > 0 &&
             backup.settings.weeklyGoalDays in 1..7 && backup.settings.weeklyGoalMinutes > 0 &&
             backup.settings.yearGoalDays in 1..366 && backup.settings.yearGoalKm > 0 &&

@@ -41,4 +41,21 @@
         <item quantity="one">\u0020· last import: %1$s workout</item>
         <item quantity="other">\u0020· last import: %1$s workouts</item>
     </plurals>
+    <string name="rem_weekly_summary">Weekly summary</string>
+    <string name="rem_weekly_hint">Sundays: your week at a glance</string>
+    <string name="rem_weekly_title">Your week in Stryde</string>
+    <string name="rem_weekly_title_goal">Weekly goal reached 🎉</string>
+    <string name="rem_weekly_title_empty">A fresh week starts tomorrow</string>
+    <string name="rem_weekly_body_empty">No activity logged this week. A short walk on Monday gets you going again.</string>
+    <string name="rem_weekly_days">%1$s/%2$s active days</string>
+    <string name="rem_weekly_minutes">%1$s active min</string>
+    <string name="rem_weekly_more">%1$s min more than last week</string>
+    <string name="rem_weekly_less">%1$s min less than last week</string>
+    <string name="rem_weekly_same">Same active time as last week</string>
+    <string name="rem_weekly_first">Your first active week in a while. Keep it going.</string>
+    <string name="rem_weekly_top">Most time: %1$s</string>
+    <plurals name="rem_weekly_sessions">
+        <item quantity="one">%1$s session</item>
+        <item quantity="other">%1$s sessions</item>
+    </plurals>
 </resources>

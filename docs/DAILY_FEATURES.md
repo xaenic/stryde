@@ -11,7 +11,6 @@ Logging with photos, templates and quick log; GPS tracking with auto-pause; stre
 Pick from here or add your own. Prefer small, complete, offline features that help someone stay active in 2027.
 
 - Home-screen widget for water and readiness
-- Weekly summary notification on Sunday evening
 - Smart reminders that learn your usual workout time
 - Monthly challenge you set for yourself (for example 100 km in March)
 - Weather on sessions (offline-safe: optional, cached)
@@ -31,3 +30,4 @@ Pick from here or add your own. Prefer small, complete, offline features that he
 - 2026-12-28 · 1.3.0 · Strava-style pack (coordinator) · Segments with your own leaderboard and medals (DB 6→7); route builder on the map (Trails → Plan a route); matched activities on a session plus a Progress chart (this year vs last) on Stats; automatic titles like "Morning Run" and per-activity best efforts ranked with medals.
 - 2026-12-28 · 1.3.1 · Stretching and mobility routines · A Stretch card on Today opens four guided routines (post-run legs, morning mobility, hips and lower back, after a ride) with quick/standard/long holds, a countdown ring per side, skip/back/pause, haptic cues, the screen kept awake, and Log it to save the time.
 - 2026-12-28 · 1.4.0 · Strava/AllTrails pack 2 (coordinator) · Analysis screen with a scrubbable elevation profile, splits and pace chart; race your past self live (ahead/behind pill, ghost dot); safety contacts, share location by text, back-by check-in and an emergency card; map pins and photo spots on sessions, trails and GPX (DB 7→8).
+- 2026-12-29 · VERSION · Weekly summary notification · Settings → Reminders has a Weekly summary (off by default, Sundays at 19:00, time adjustable): active days vs goal, active minutes, sessions, distance, the change from last week and your top activity; tapping it opens the app.

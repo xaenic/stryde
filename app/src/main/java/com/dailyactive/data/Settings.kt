@@ -30,6 +30,9 @@ data class AppSettings(
     val dailyReminderMinute: Int = 9 * 60,
     val streakReminderEnabled: Boolean = false,
     val streakReminderMinute: Int = 19 * 60 + 30,
+    /** Sunday-evening recap of the week; off until the user turns it on. */
+    val weeklySummaryEnabled: Boolean = false,
+    val weeklySummaryMinute: Int = 19 * 60,
     /** False until the first-launch onboarding is finished. */
     val onboardingDone: Boolean = false,
     val stepGoal: Int = 8_000,
@@ -57,6 +60,8 @@ class SettingsRepository(private val context: Context) {
         val dailyReminderMinute = intPreferencesKey("daily_reminder_minute")
         val streakReminderEnabled = booleanPreferencesKey("streak_reminder_enabled")
         val streakReminderMinute = intPreferencesKey("streak_reminder_minute")
+        val weeklySummaryEnabled = booleanPreferencesKey("weekly_summary_enabled")
+        val weeklySummaryMinute = intPreferencesKey("weekly_summary_minute")
         val onboardingDone = booleanPreferencesKey("onboarding_done")
         val stepGoal = intPreferencesKey("step_goal")
         val haptics = booleanPreferencesKey("haptics_enabled")
@@ -81,6 +86,8 @@ class SettingsRepository(private val context: Context) {
             dailyReminderMinute = this[K.dailyReminderMinute] ?: d.dailyReminderMinute,
             streakReminderEnabled = this[K.streakReminderEnabled] ?: d.streakReminderEnabled,
             streakReminderMinute = this[K.streakReminderMinute] ?: d.streakReminderMinute,
+            weeklySummaryEnabled = this[K.weeklySummaryEnabled] ?: d.weeklySummaryEnabled,
+            weeklySummaryMinute = this[K.weeklySummaryMinute] ?: d.weeklySummaryMinute,
             onboardingDone = this[K.onboardingDone] ?: d.onboardingDone,
             stepGoal = this[K.stepGoal] ?: d.stepGoal,
             hapticsEnabled = this[K.haptics] ?: d.hapticsEnabled,
@@ -105,6 +112,8 @@ class SettingsRepository(private val context: Context) {
             p[K.dailyReminderMinute] = s.dailyReminderMinute
             p[K.streakReminderEnabled] = s.streakReminderEnabled
             p[K.streakReminderMinute] = s.streakReminderMinute
+            p[K.weeklySummaryEnabled] = s.weeklySummaryEnabled
+            p[K.weeklySummaryMinute] = s.weeklySummaryMinute
             p[K.onboardingDone] = s.onboardingDone
             p[K.stepGoal] = s.stepGoal
             p[K.haptics] = s.hapticsEnabled

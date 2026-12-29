@@ -66,6 +66,7 @@ fun RemindersSettings(settings: AppSettings) {
                 when (kind) {
                     ReminderKind.Daily -> it.copy(dailyReminderEnabled = enabled)
                     ReminderKind.Streak -> it.copy(streakReminderEnabled = enabled)
+                    ReminderKind.Weekly -> it.copy(weeklySummaryEnabled = enabled)
                 }
             }
         }
@@ -97,7 +98,14 @@ fun RemindersSettings(settings: AppSettings) {
                 showRationale = true
             }
         }
-        if (!allowed && (denied || settings.dailyReminderEnabled || settings.streakReminderEnabled)) {
+        ReminderRow(ReminderKind.Weekly, settings.weeklySummaryEnabled, settings.weeklySummaryMinute, stringResource(R.string.rem_weekly_hint)) { kind, on ->
+            if (!on || allowed) setEnabled(kind, on)
+            else {
+                pending = kind
+                showRationale = true
+            }
+        }
+        if (!allowed && (denied || settings.dailyReminderEnabled || settings.streakReminderEnabled || settings.weeklySummaryEnabled)) {
             TextButton(onClick = ::notificationSettings) { Text(stringResource(R.string.rec_open_notification_settings)) }
         }
     }
@@ -126,7 +134,13 @@ fun RemindersSettings(settings: AppSettings) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReminderRow(kind: ReminderKind, enabled: Boolean, minute: Int, onToggle: (ReminderKind, Boolean) -> Unit) {
+private fun ReminderRow(
+    kind: ReminderKind,
+    enabled: Boolean,
+    minute: Int,
+    hint: String? = null,
+    onToggle: (ReminderKind, Boolean) -> Unit,
+) {
     val context = LocalContext.current
     val graph = appGraph()
     val scope = rememberCoroutineScope()
@@ -138,6 +152,9 @@ private fun ReminderRow(kind: ReminderKind, enabled: Boolean, minute: Int, onTog
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(kind.labelRes), style = MaterialTheme.typography.titleSmall)
+            if (hint != null) {
+                Text(hint, style = MaterialTheme.typography.bodySmall, color = DA.muted)
+            }
             TextButton(onClick = { picking = true }) { Text(label) }
         }
         Switch(
@@ -163,6 +180,7 @@ private fun ReminderRow(kind: ReminderKind, enabled: Boolean, minute: Int, onTog
                             when (kind) {
                                 ReminderKind.Daily -> it.copy(dailyReminderMinute = selected)
                                 ReminderKind.Streak -> it.copy(streakReminderMinute = selected)
+                                ReminderKind.Weekly -> it.copy(weeklySummaryMinute = selected)
                             }
                         }
                     }
