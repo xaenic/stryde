@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chal_create_title">Crea tu propio reto</string>
+    <string name="chal_create_body">Elige una meta para cualquier mes, como 100 km en marzo.</string>
+    <string name="chal_sheet_eyebrow">TU RETO</string>
+    <string name="chal_sheet_title">Crea tu propio reto</string>
+    <string name="chal_goal">Meta</string>
+    <string name="chal_month">Mes</string>
+    <string name="chal_activity">Actividad</string>
+    <string name="chal_target">Objetivo</string>
+    <string name="chal_metric_days">Días activos</string>
+    <string name="chal_metric_distance">Distancia</string>
+    <string name="chal_metric_sessions">Sesiones</string>
+    <string name="chal_metric_minutes">Minutos activos</string>
+    <string name="chal_unit_days">días</string>
+    <string name="chal_unit_sessions">sesiones</string>
+    <string name="chal_unit_minutes">min</string>
+    <string name="chal_any_type">Cualquier actividad</string>
+    <string name="chal_suggested">Sugerido según tus últimos %1$d días, con un poco más.</string>
+    <string name="chal_suggested_new">Un comienzo amable. Cámbialo a tu gusto.</string>
+    <string name="chal_name">Nombre (opcional)</string>
+    <string name="chal_start">Empezar reto</string>
+    <string name="chal_error_target">Escribe un objetivo mayor que cero.</string>
+    <string name="chal_error_big">Eso es más de %1$s para un mes.</string>
+    <string name="chal_error_ended">Ese mes ya terminó.</string>
+    <string name="chal_delete_title">¿Eliminar este reto?</string>
+    <string name="chal_delete_body">Tus sesiones se quedan. Solo se elimina el reto.</string>
+    <string name="chal_yours">Tuyo</string>
+    <string name="chal_every_type">Cuenta cualquier actividad.</string>
+    <string name="chal_type_only">Solo %1$s.</string>
+    <string name="chal_per_day">%1$s al día para terminar a tiempo</string>
+    <string name="chal_auto_distance">%1$s %2$s en %3$s</string>
+    <string name="chal_auto_with_type">%1$s: %2$s</string>
+    <plurals name="chal_auto_days">
+        <item quantity="one">%1$d día activo en %2$s</item>
+        <item quantity="many">%1$d días activos en %2$s</item>
+        <item quantity="other">%1$d días activos en %2$s</item>
+    </plurals>
+    <plurals name="chal_auto_sessions">
+        <item quantity="one">%1$d sesión en %2$s</item>
+        <item quantity="many">%1$d sesiones en %2$s</item>
+        <item quantity="other">%1$d sesiones en %2$s</item>
+    </plurals>
+    <plurals name="chal_auto_minutes">
+        <item quantity="one">%1$d minuto activo en %2$s</item>
+        <item quantity="many">%1$d minutos activos en %2$s</item>
+        <item quantity="other">%1$d minutos activos en %2$s</item>
+    </plurals>
+</resources>

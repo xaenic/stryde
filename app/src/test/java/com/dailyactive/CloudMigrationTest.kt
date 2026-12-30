@@ -52,6 +52,7 @@ class CloudMigrationTest {
             .addMigrations(com.dailyactive.data.RecoveryMigration)
             .addMigrations(com.dailyactive.data.SegmentMigration)
             .addMigrations(com.dailyactive.data.PinMigration)
+            .addMigrations(com.dailyactive.data.CustomChallengeMigration)
             .build()
         try {
             val restored = checkNotNull(db.sessions().get(42))

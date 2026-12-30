@@ -39,6 +39,11 @@ data class BackupData(
     val trails: List<SavedTrail> = emptyList(),
     /** Map pins of the sessions above. Added without a schema bump: older files simply have none. */
     val pins: List<com.dailyactive.data.Pin> = emptyList(),
+    /**
+     * Challenges the user set. Null in files from before they existed, so replacing from one of
+     * those keeps the ones here. Rows this version can't read are skipped on import.
+     */
+    val customChallenges: List<com.dailyactive.data.CustomChallenge>? = null,
 ) {
     /**
      * A version 1 file has no garage or wellness sections, so they are absent rather than empty:

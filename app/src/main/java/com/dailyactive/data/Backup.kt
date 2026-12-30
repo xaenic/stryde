@@ -8,6 +8,8 @@ import com.dailyactive.domain.BackupData
 import com.dailyactive.domain.ImportMode
 import com.dailyactive.domain.decodeBackup
 import com.dailyactive.domain.encodeBackup
+import com.dailyactive.domain.isValid
+import com.dailyactive.domain.sameAs
 import com.dailyactive.domain.mergeRows
 import com.dailyactive.domain.planSessionMerge
 import com.dailyactive.platform.refreshPlatform
@@ -44,6 +46,7 @@ class Backup(private val graph: AppGraph) {
                 sleep = db.sleep().observeAll().first(),
                 trails = db.trails().observeAll().first(),
                 pins = db.pins().all(),
+                customChallenges = db.challenges().allCustom(),
             )
         }
     }
@@ -83,6 +86,7 @@ class Backup(private val graph: AppGraph) {
                     backup.sessions.associate { it.id to it.id }
                 } else restoreSessions(existing.map { it.session }, backup.sessions)
                 if (keptLinks != null) relink(keptLinks, backup.sessions) else restoreExtras(backup, sessionIds)
+                restoreCustomChallenges(backup, replace)
 
                 if (replace) {
                     graph.settings.update { backup.settings }
@@ -196,6 +200,19 @@ class Backup(private val graph: AppGraph) {
             0L
         }
         restorePins(backup, sessionIds)
+    }
+
+    private suspend fun restoreCustomChallenges(backup: BackupData, replace: Boolean) {
+        val incoming = backup.customChallenges ?: return
+        val dao = graph.db.challenges()
+        if (replace) dao.clearCustom()
+        val known = dao.allCustom().toMutableList()
+        for (row in incoming.filter { it.isValid() }) {
+            if (known.any { it.sameAs(row) }) continue
+            val fresh = row.copy(id = 0)
+            dao.insertCustom(fresh)
+            known += fresh
+        }
     }
 
     /** Pins follow their session; one already there (same session, time and kind) isn't doubled. */

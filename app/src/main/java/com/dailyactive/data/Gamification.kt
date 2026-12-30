@@ -3,6 +3,7 @@ package com.dailyactive.data
 import com.dailyactive.domain.Achievement
 import com.dailyactive.domain.AchievementProgress
 import com.dailyactive.domain.Challenge
+import com.dailyactive.domain.ChallengeDraft
 import com.dailyactive.domain.ChallengeStatus
 import com.dailyactive.domain.FreezeStreak
 import com.dailyactive.domain.LevelInfo
@@ -20,8 +21,10 @@ import com.dailyactive.domain.challengeProgress
 import com.dailyactive.domain.challengeStatus
 import com.dailyactive.domain.crossedMilestone
 import com.dailyactive.domain.currentStreakWithFreezes
+import com.dailyactive.domain.customChallenge
 import com.dailyactive.domain.levelFor
 import com.dailyactive.domain.presetChallenges
+import com.dailyactive.domain.toRow
 import com.dailyactive.domain.typeGoalProgress
 import com.dailyactive.domain.weekProgress
 import com.dailyactive.domain.weekStart
@@ -133,9 +136,15 @@ class Gamification(
 
     private val extras = combine(
         db.achievements().observeAll(), db.challenges().observeAll(), db.goals().observeTypeGoals(), db.goals().observePlan(),
-    ) { unlocks, joined, typeGoals, plan -> Extras(unlocks.associate { it.id to it.unlockedAt }, joined.map { it.id }.toSet(), typeGoals, plan) }
+        db.challenges().observeCustom(),
+    ) { unlocks, joined, typeGoals, plan, custom ->
+        Extras(unlocks.associate { it.id to it.unlockedAt }, joined.map { it.id }.toSet(), typeGoals, plan, custom)
+    }
 
-    private data class Extras(val unlocks: Map<String, Long>, val joined: Set<String>, val typeGoals: List<TypeWeeklyGoal>, val plan: List<PlannedDay>)
+    private data class Extras(
+        val unlocks: Map<String, Long>, val joined: Set<String>, val typeGoals: List<TypeWeeklyGoal>, val plan: List<PlannedDay>,
+        val custom: List<CustomChallenge>,
+    )
 
     val state: StateFlow<GameState> = combine(derived, extras) { d, x ->
         val statuses = d.progress.map { AchievementStatus(it, x.unlocks[it.achievement.id]) }
@@ -148,9 +157,10 @@ class Gamification(
             today = d.today,
             achievements = statuses,
             level = levelFor(d.activityXp + badgeBonusXp(tiers)),
-            challenges = presetChallenges(year).map { c ->
+            // The user's own come first (newest first) and are always joined.
+            challenges = (x.custom.mapNotNull { customChallenge(it, d.types) } + presetChallenges(year)).map { c ->
                 val p = challengeProgress(c, d.sessions, d.types, d.active)
-                ChallengeState(c, p, challengeStatus(c, p, d.today), challengeDaysLeft(c, d.today), c.id in x.joined)
+                ChallengeState(c, p, challengeStatus(c, p, d.today), challengeDaysLeft(c, d.today), c.custom || c.id in x.joined)
             },
             typeGoalSettings = goalSettings,
             typeGoals = typeGoalProgress(enabledGoals, d.sessions, d.today),
@@ -233,6 +243,12 @@ class Gamification(
 
     suspend fun join(id: String) = db.challenges().join(JoinedChallenge(id))
     suspend fun leave(id: String) = db.challenges().leave(id)
+
+    /** Saves the user's own challenge. A blank [title] is replaced by [fallbackTitle]. */
+    suspend fun create(draft: ChallengeDraft, fallbackTitle: String): Long =
+        db.challenges().insertCustom(draft.toRow(draft.title.ifBlank { fallbackTitle }))
+
+    suspend fun deleteCustom(id: Long) = db.challenges().deleteCustom(id)
 
     /** [perWeek] of 0 removes the goal. */
     suspend fun setTypeGoal(typeId: String, perWeek: Int) =

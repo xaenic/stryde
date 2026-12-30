@@ -29,7 +29,11 @@ data class Challenge(
     val start: LocalDate,
     val end: LocalDate,
     val typeId: String? = null,
-)
+    /** Set for one the user made themselves (domain/CustomChallenges.kt): its row id. */
+    val customId: Long? = null,
+) {
+    val custom get() = customId != null
+}
 
 enum class ChallengeStatus { Upcoming, Live, Completed, Ended }
 

@@ -69,7 +69,7 @@ class RecoveryMigrationTest {
             assertEquals(330, db.water().totalOn(0))
             SleepRepository(db).save(bedAt = 0, wakeAt = 7 * 3_600_000L, quality = null)
             assertEquals(1, db.sleep().observeAll().first().size)
-            assertEquals(8, db.openHelper.readableDatabase.version)
+            assertEquals(9, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
         }

@@ -42,7 +42,7 @@ class PinMigrationTest {
         seed(context, 7)
         val db = AppDatabase.build(context)
         try {
-            assertEquals(8, db.openHelper.readableDatabase.version)
+            assertEquals(9, db.openHelper.readableDatabase.version)
             assertEquals("Kept through the upgrade", db.sessions().observe(1).first()!!.session.notes)
             assertEquals(22, db.tracks().observe(1).first().size)
             assertTrue(db.pins().all().isEmpty())

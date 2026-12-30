@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chal_create_title">Gumawa ng sariling hamon</string>
+    <string name="chal_create_body">Pumili ng target para sa anumang buwan, gaya ng 100 km sa Marso.</string>
+    <string name="chal_sheet_eyebrow">IYONG HAMON</string>
+    <string name="chal_sheet_title">Gumawa ng sariling hamon</string>
+    <string name="chal_goal">Layunin</string>
+    <string name="chal_month">Buwan</string>
+    <string name="chal_activity">Aktibidad</string>
+    <string name="chal_target">Target</string>
+    <string name="chal_metric_days">Aktibong araw</string>
+    <string name="chal_metric_distance">Layo</string>
+    <string name="chal_metric_sessions">Mga session</string>
+    <string name="chal_metric_minutes">Aktibong minuto</string>
+    <string name="chal_unit_days">araw</string>
+    <string name="chal_unit_sessions">session</string>
+    <string name="chal_unit_minutes">min</string>
+    <string name="chal_any_type">Anumang aktibidad</string>
+    <string name="chal_suggested">Mungkahi mula sa huling %1$d araw mo, may kaunting dagdag.</string>
+    <string name="chal_suggested_new">Magaan na simula. Baguhin ayon sa gusto mo.</string>
+    <string name="chal_name">Pangalan (opsyonal)</string>
+    <string name="chal_start">Simulan ang hamon</string>
+    <string name="chal_error_target">Maglagay ng target na higit sa zero.</string>
+    <string name="chal_error_big">Higit iyan sa %1$s para sa isang buwan.</string>
+    <string name="chal_error_ended">Tapos na ang buwang iyan.</string>
+    <string name="chal_delete_title">Burahin ang hamong ito?</string>
+    <string name="chal_delete_body">Mananatili ang mga session mo. Ang hamon lang ang mawawala.</string>
+    <string name="chal_yours">Iyo</string>
+    <string name="chal_every_type">Bilang ang anumang aktibidad.</string>
+    <string name="chal_type_only">%1$s lang.</string>
+    <string name="chal_per_day">%1$s bawat araw para matapos sa oras</string>
+    <string name="chal_auto_distance">%1$s %2$s sa %3$s</string>
+    <string name="chal_auto_with_type">%1$s: %2$s</string>
+    <plurals name="chal_auto_days">
+        <item quantity="one">%1$d aktibong araw sa %2$s</item>
+        <item quantity="other">%1$d aktibong araw sa %2$s</item>
+    </plurals>
+    <plurals name="chal_auto_sessions">
+        <item quantity="one">%1$d session sa %2$s</item>
+        <item quantity="other">%1$d session sa %2$s</item>
+    </plurals>
+    <plurals name="chal_auto_minutes">
+        <item quantity="one">%1$d aktibong minuto sa %2$s</item>
+        <item quantity="other">%1$d aktibong minuto sa %2$s</item>
+    </plurals>
+</resources>

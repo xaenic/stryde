@@ -43,7 +43,7 @@ class SegmentMigrationTest {
         val db = AppDatabase.build(context)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
-            assertEquals(8, db.openHelper.readableDatabase.version)
+            assertEquals(9, db.openHelper.readableDatabase.version)
             assertEquals("Kept through the upgrade", db.sessions().observe(1).first()!!.session.notes)
             assertEquals(22, db.tracks().observe(1).first().size)
             assertTrue(db.segments().all().isEmpty())

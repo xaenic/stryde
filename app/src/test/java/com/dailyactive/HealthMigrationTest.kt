@@ -75,6 +75,7 @@ class HealthMigrationTest {
         .addMigrations(com.dailyactive.data.RecoveryMigration)
         .addMigrations(com.dailyactive.data.SegmentMigration)
         .addMigrations(com.dailyactive.data.PinMigration)
+        .addMigrations(com.dailyactive.data.CustomChallengeMigration)
         .allowMainThreadQueries().build().also { db = it }
 
     @Test fun version1DataSurvivesAllMigrations() = runBlocking {
