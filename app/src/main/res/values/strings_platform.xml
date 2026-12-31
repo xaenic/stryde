@@ -58,4 +58,8 @@
         <item quantity="one">%1$s session</item>
         <item quantity="other">%1$s sessions</item>
     </plurals>
+    <string name="rem_smart_timing">Smart timing</string>
+    <string name="rem_smart_learned">You usually start around %1$s, so the nudge comes at %2$s.</string>
+    <string name="rem_smart_learning">Learns when you usually move after a few sessions. Uses %1$s until then.</string>
+    <string name="rem_smart_skips">No nudge on days you’re already active.</string>
 </resources>

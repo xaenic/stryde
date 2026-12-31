@@ -58,4 +58,8 @@
         <item quantity="one">%1$s sesión</item>
         <item quantity="other">%1$s sesiones</item>
     </plurals>
+    <string name="rem_smart_timing">Hora inteligente</string>
+    <string name="rem_smart_learned">Sueles empezar hacia las %1$s, así que el aviso llega a las %2$s.</string>
+    <string name="rem_smart_learning">Aprende a qué hora sueles moverte tras unas cuantas sesiones. Hasta entonces usa las %1$s.</string>
+    <string name="rem_smart_skips">Sin aviso los días que ya estuviste activo.</string>
 </resources>

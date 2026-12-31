@@ -58,4 +58,8 @@
         <item quantity="one">%1$s session</item>
         <item quantity="other">%1$s na session</item>
     </plurals>
+    <string name="rem_smart_timing">Matalinong oras</string>
+    <string name="rem_smart_learned">Karaniwan kang nagsisimula bandang %1$s, kaya darating ang paalala nang %2$s.</string>
+    <string name="rem_smart_learning">Matututunan nito kung kailan ka karaniwang kumikilos pagkatapos ng ilang session. Gagamitin muna ang %1$s.</string>
+    <string name="rem_smart_skips">Walang paalala sa mga araw na aktibo ka na.</string>
 </resources>

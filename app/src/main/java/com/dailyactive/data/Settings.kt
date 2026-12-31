@@ -28,6 +28,8 @@ data class AppSettings(
     val goalYear: Int = 2027,
     val dailyReminderEnabled: Boolean = false,
     val dailyReminderMinute: Int = 9 * 60,
+    /** Daily reminder follows your usual workout time and skips days you were already active. */
+    val smartDailyReminder: Boolean = false,
     val streakReminderEnabled: Boolean = false,
     val streakReminderMinute: Int = 19 * 60 + 30,
     /** Sunday-evening recap of the week; off until the user turns it on. */
@@ -58,6 +60,7 @@ class SettingsRepository(private val context: Context) {
         val year = intPreferencesKey("goal_year")
         val dailyReminderEnabled = booleanPreferencesKey("daily_reminder_enabled")
         val dailyReminderMinute = intPreferencesKey("daily_reminder_minute")
+        val smartDailyReminder = booleanPreferencesKey("smart_daily_reminder")
         val streakReminderEnabled = booleanPreferencesKey("streak_reminder_enabled")
         val streakReminderMinute = intPreferencesKey("streak_reminder_minute")
         val weeklySummaryEnabled = booleanPreferencesKey("weekly_summary_enabled")
@@ -84,6 +87,7 @@ class SettingsRepository(private val context: Context) {
             goalYear = this[K.year] ?: d.goalYear,
             dailyReminderEnabled = this[K.dailyReminderEnabled] ?: d.dailyReminderEnabled,
             dailyReminderMinute = this[K.dailyReminderMinute] ?: d.dailyReminderMinute,
+            smartDailyReminder = this[K.smartDailyReminder] ?: d.smartDailyReminder,
             streakReminderEnabled = this[K.streakReminderEnabled] ?: d.streakReminderEnabled,
             streakReminderMinute = this[K.streakReminderMinute] ?: d.streakReminderMinute,
             weeklySummaryEnabled = this[K.weeklySummaryEnabled] ?: d.weeklySummaryEnabled,
@@ -110,6 +114,7 @@ class SettingsRepository(private val context: Context) {
             p[K.year] = s.goalYear
             p[K.dailyReminderEnabled] = s.dailyReminderEnabled
             p[K.dailyReminderMinute] = s.dailyReminderMinute
+            p[K.smartDailyReminder] = s.smartDailyReminder
             p[K.streakReminderEnabled] = s.streakReminderEnabled
             p[K.streakReminderMinute] = s.streakReminderMinute
             p[K.weeklySummaryEnabled] = s.weeklySummaryEnabled

@@ -82,6 +82,19 @@ class RouteBuilderLaunchTest {
         advance(1_500)
     }
 
+    /** Stats may not have its list yet, and other lists can come first, so try each until one holds the key. */
+    private fun scrollToKey(key: String) {
+        var done = false
+        compose.waitUntil(10_000) {
+            advance(32)
+            val lists = compose.onAllNodes(hasScrollToKeyAction())
+            done = (0 until lists.fetchSemanticsNodes().size).any { runCatching { lists[it].performScrollToKey(key) }.isSuccess }
+            done
+        }
+        assertTrue("no list holds $key", done)
+        advance(600)
+    }
+
     private fun dismissCelebrations() {
         repeat(20) {
             val label = listOf("Tap to continue", "Next (", "Continue").firstOrNull { has(it) } ?: return
@@ -111,8 +124,7 @@ class RouteBuilderLaunchTest {
             dismissCelebrations()
             click("Stats")
             dismissCelebrations()
-            compose.onAllNodes(hasScrollToKeyAction())[0].performScrollToKey("route-maps")
-            advance(600)
+            scrollToKey("route-maps")
             click("Favourite trails")
             awaitText(name)
 

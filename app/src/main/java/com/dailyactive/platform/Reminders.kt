@@ -26,6 +26,8 @@ import com.dailyactive.data.AppSettings
 import com.dailyactive.domain.activeDays
 import com.dailyactive.domain.activeMinutesByDay
 import com.dailyactive.domain.nextReminder
+import com.dailyactive.domain.nextSmartReminder
+import com.dailyactive.domain.smartReminderTime
 import com.dailyactive.domain.nextWeeklyReminder
 import com.dailyactive.domain.weeklySummary
 import com.dailyactive.domain.WeeklySummary
@@ -84,7 +86,9 @@ object Reminders {
     suspend fun schedule(context: Context, kind: ReminderKind, minute: Int?, policy: ExistingWorkPolicy) {
         scheduleLock.withLock {
             val graph = (context.applicationContext as DailyActiveApp).graph
-            if (kind.minute(graph.settings.settings.first()) != minute) return
+            val settings = graph.settings.settings.first()
+            if (kind.minute(settings) != minute) return
+            val smart = kind == ReminderKind.Daily && settings.smartDailyReminder
             withContext(Dispatchers.IO) {
                 val work = WorkManager.getInstance(context)
                 if (minute == null) {
@@ -92,7 +96,13 @@ object Reminders {
                     context.getSystemService(NotificationManager::class.java).cancel(kind.notificationId)
                 } else {
                     val now = ZonedDateTime.now()
-                    val target = kind.next(now, minute)
+                    val target = if (smart) {
+                        val types = graph.types.all.first().associateBy { it.id }
+                        val sessions = graph.sessions.all.first().map { it.session }
+                        nextSmartReminder(now, minute) { day -> smartReminderTime(sessions, types, day, now.zone)?.reminderMinute }
+                    } else {
+                        kind.next(now, minute)
+                    }
                     val request = OneTimeWorkRequestBuilder<ReminderWorker>()
                         .setInitialDelay(Duration.between(now, target).toMillis(), TimeUnit.MILLISECONDS)
                         .setInputData(workDataOf(KIND to kind.name, DAY to target.toLocalDate().toEpochDay(), MINUTE to minute))
@@ -123,7 +133,15 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val today = ZonedDateTime.now().toLocalDate()
         if (today.toEpochDay() == inputData.getLong(DAY, Long.MIN_VALUE) && canNotify(applicationContext)) {
             when (kind) {
-                ReminderKind.Daily -> post(kind, appString(R.string.rem_daily_title), appString(R.string.rem_daily_body))
+                ReminderKind.Daily -> {
+                    // Smart timing only nudges on days you haven't moved yet.
+                    val skip = settings.smartDailyReminder && run {
+                        val types = graph.types.all.first().associateBy { it.id }
+                        val sessions = graph.sessions.all.first().map { it.session }
+                        today in activeDays(activeMinutesByDay(sessions, types), settings.activeDayMinutes)
+                    }
+                    if (!skip) post(kind, appString(R.string.rem_daily_title), appString(R.string.rem_daily_body))
+                }
                 ReminderKind.Streak -> {
                     val types = graph.types.all.first().associateBy { it.id }
                     val sessions = graph.sessions.all.first().map { it.session }

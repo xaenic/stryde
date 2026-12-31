@@ -11,7 +11,6 @@ Logging with photos, templates and quick log; GPS tracking with auto-pause; stre
 Pick from here or add your own. Prefer small, complete, offline features that help someone stay active in 2027.
 
 - Home-screen widget for water and readiness
-- Smart reminders that learn your usual workout time
 - Weather on sessions (offline-safe: optional, cached)
 - Activity notes with templates and checklists (a gear checklist before a hike)
 
@@ -31,3 +30,4 @@ Pick from here or add your own. Prefer small, complete, offline features that he
 - 2026-12-28 · 1.4.0 · Strava/AllTrails pack 2 (coordinator) · Analysis screen with a scrubbable elevation profile, splits and pace chart; race your past self live (ahead/behind pill, ghost dot); safety contacts, share location by text, back-by check-in and an emergency card; map pins and photo spots on sessions, trails and GPX (DB 7→8).
 - 2026-12-29 · 1.4.1 · Weekly summary notification · Settings → Reminders has a Weekly summary (off by default, Sundays at 19:00, time adjustable): active days vs goal, active minutes, sessions, distance, the change from last week and your top activity; tapping it opens the app.
 - 2026-12-30 · 1.4.2 · Create your own challenge · Challenges has Create your own: pick active days, distance, sessions or minutes, a month and optionally one activity; the target starts from your last 90 days plus a little more; your challenges show first with a per-day pace to finish, can be deleted, and travel in backups (DB 8→9).
+- 2026-12-31 · 1.4.3 · Smart daily reminder · Settings → Reminders → Daily reminder has Smart timing (off by default): it learns your usual start from the last six weeks (weekdays and weekends apart), nudges you 30 minutes before, skips days you were already active, and keeps your chosen time until it has 4 sessions to learn from.

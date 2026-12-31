@@ -38,6 +38,10 @@ import com.dailyactive.data.AppSettings
 import com.dailyactive.platform.ReminderKind
 import com.dailyactive.platform.canNotify
 import com.dailyactive.ui.appGraph
+import com.dailyactive.ui.overviewViewModel
+import com.dailyactive.domain.smartReminderTime
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.ZoneId
 import com.dailyactive.ui.theme.DA
 import com.dailyactive.ui.theme.pop
 import com.dailyactive.ui.theme.scaleUp
@@ -90,6 +94,9 @@ fun RemindersSettings(settings: AppSettings) {
                 pending = kind
                 showRationale = true
             }
+        }
+        if (settings.dailyReminderEnabled) {
+            SmartTimingRow(settings) { on -> scope.launch { graph.settings.update { it.copy(smartDailyReminder = on) } } }
         }
         ReminderRow(ReminderKind.Streak, settings.streakReminderEnabled, settings.streakReminderMinute) { kind, on ->
             if (!on || allowed) setEnabled(kind, on)
@@ -146,7 +153,7 @@ private fun ReminderRow(
     val scope = rememberCoroutineScope()
     val format24h = DateFormat.is24HourFormat(context)
     val time = LocalTime.of(minute / 60, minute % 60)
-    val label = time.format(com.dailyactive.ui.i18n.localDate(if (format24h) "HH:mm" else "h:mm a"))
+    val label = minuteLabel(minute, format24h)
     var picking by rememberSaveable { mutableStateOf(false) }
 
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -187,6 +194,43 @@ private fun ReminderRow(
                 }) { Text(stringResource(R.string.rem_save_time)) }
             },
             dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
+
+private fun minuteLabel(minute: Int, format24h: Boolean): String =
+    LocalTime.of(minute / 60, minute % 60).format(com.dailyactive.ui.i18n.localDate(if (format24h) "HH:mm" else "h:mm a"))
+
+/** The daily reminder's smart timing switch, with what it has learned so far. */
+@Composable
+private fun SmartTimingRow(settings: AppSettings, onToggle: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val format24h = DateFormat.is24HourFormat(context)
+    val overview by overviewViewModel().state.collectAsStateWithLifecycle()
+    val learned = remember(overview.sessions, overview.types, overview.today) {
+        smartReminderTime(overview.sessions.map { it.session }, overview.typesById, overview.today, ZoneId.systemDefault())
+    }
+    val hint = if (learned != null) {
+        stringResource(R.string.rem_smart_learned, minuteLabel(learned.usualMinute, format24h), minuteLabel(learned.reminderMinute, format24h))
+    } else {
+        stringResource(R.string.rem_smart_learning, minuteLabel(settings.dailyReminderMinute, format24h))
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, bottom = 8.dp).scaleUp("smart-timing"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(stringResource(R.string.rem_smart_timing), style = MaterialTheme.typography.titleSmall)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = DA.muted)
+            if (settings.smartDailyReminder) {
+                Text(stringResource(R.string.rem_smart_skips), style = MaterialTheme.typography.bodySmall, color = DA.muted)
+            }
+        }
+        Switch(
+            checked = settings.smartDailyReminder,
+            onCheckedChange = onToggle,
+            modifier = Modifier.pop(settings.smartDailyReminder),
+            colors = com.dailyactive.ui.theme.daSwitchColors(),
         )
     }
 }
