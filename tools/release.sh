@@ -59,7 +59,7 @@ echo "Published $tag: https://github.com/$repo/releases/latest/download/Stryde.a
 # Zepp OS watch app (watch-zepp/): attach the .zab as well when Node.js is installed. Optional, so
 # a PC without Node still publishes the APK. Stable link: releases/latest/download/Stryde-zepp.zab
 if command -v npx >/dev/null 2>&1 && [ -f watch-zepp/package.json ]; then
-    if (cd watch-zepp && npm ci --silent && npm test --silent && rm -rf dist && npx zeus build >/dev/null); then
+    if (cd watch-zepp && npm ci --silent && npm test --silent && rm -rf dist && npm run build --silent >/dev/null); then
         cp watch-zepp/dist/*.zab "$out/Stryde-zepp.zab"
         gh release upload "$tag" --repo "$repo" "$out/Stryde-zepp.zab"
         echo "Attached the Zepp watch app: https://github.com/$repo/releases/latest/download/Stryde-zepp.zab"

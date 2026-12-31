@@ -46,18 +46,19 @@ Needs Node.js 14 or later (tested with 22).
 cd watch-zepp
 npm install          # zeus-cli, zml and the type definitions, all pinned in package.json
 npm test             # node --test: the pure logic in shared/
-npx zeus build       # writes dist/<appId>-Stryde-<version>-<time>.zab
+npm run build        # writes dist/<appId>-Stryde-<version>-<time>.zab
 ```
 
-`zeus build` makes one package per screen and chip. The .zab includes 390x450 square builds for
-the Bip 6. `python tools/make_assets.py` (Pillow) redraws the PNGs in `assets/`.
+The build makes one package per screen and chip. The .zab includes 390x450 square builds for
+the Bip 6. The npm build and preview scripts transpile ZML's class fields before Zeus compiles
+the watch scripts to bytecode. `python tools/make_assets.py` (Pillow) redraws the PNGs in `assets/`.
 
 ## Install on your own watch (Developer Mode)
 
 1. Turn on Developer Mode in the Zepp app: **Profile → Settings → About**, then tap the Zepp
    icon 7 times until a pop-up appears ([Zepp App docs](https://docs.zepp.com/docs/guides/tools/zepp-app/)).
-2. On the PC: `npx zeus login` (your Zepp account), then `npx zeus preview` in `watch-zepp/`.
-   Choose the Bip 6 when asked. It prints a QR code.
+2. On the PC, run `npx zeus login` with your Zepp account, then run
+   `npm run preview -- --target "Amazfit Bip 6"` in `watch-zepp/`. Zeus prints a QR code.
 3. In the Zepp app, open **Profile → Developer Mode** (the CLI docs give the path as Profile →
    your watch → scroll to the bottom → Developer Mode), tap **Scan** and scan the QR code. The app
    installs on the watch over Bluetooth.
@@ -75,7 +76,7 @@ watch UI without a watch.
 2. **Create App** (type: Mini Program). The console gives you an `appId`. Put it in `app.json`
    (`app.appId`; 1099917 is a placeholder) and rebuild. The `appId` in the package must match the
    one in the console.
-3. Upload the `.zab` from `zeus build`. Fill in the release info: 240 × 240 PNG icon, 3 or more
+3. Upload the `.zab` from `npm run build`. Fill in the release info: 240 × 240 PNG icon, 3 or more
    screenshots (360 × 360 PNG, transparent background), description, supported devices (tick Bip 6).
 4. **Submit for Approval**. Review usually takes 1–5 working days. If it's rejected, fix it and use
    *Edit*. Use *Version Upgrade* for later releases, with a higher `version.code` in `app.json`.
@@ -85,7 +86,7 @@ Source: [Zepp distribution docs](https://docs.zepp.com/docs/distribute/).
 ## What's verified, and what needs a real watch
 
 Verified here:
-- `zeus build` succeeds and the .zab contains 390x450 square packages (NXP, APOLLO, ZPS chips) next
+- `npm run build` succeeds and the .zab contains 390x450 square packages (NXP, APOLLO, ZPS chips) next
   to the round ones.
 - The pure logic (`shared/core.js`, `shared/bridge.js`) passes `npm test`: timer and pause maths,
   GPS jitter and glitch filtering, heart-rate averages, the queue, summary validation, and the sync

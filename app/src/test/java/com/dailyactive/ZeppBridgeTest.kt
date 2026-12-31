@@ -225,7 +225,7 @@ class ZeppBridgeTest {
     @Test fun listensOnLoopbackOnly() {
         val b = newBridge().also { bridge = it; it.start() }
         assertTrue(b.running)
-        assertTrue(b.boundAddress!!.isLoopbackAddress)
+        assertEquals("127.0.0.1", b.boundAddress?.hostAddress)
         // No other interface of this machine accepts the connection.
         val external = NetworkInterface.getNetworkInterfaces().toList()
             .filter { it.isUp && !it.isLoopback }

@@ -51,7 +51,8 @@ class LocalBridge(
         if (running) return
         val socket = ServerSocket()
         socket.reuseAddress = true
-        socket.bind(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 8)
+        // Zepp connects to 127.0.0.1. Android's default loopback is IPv6 (::1).
+        socket.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 8)
         check(socket.inetAddress.isLoopbackAddress) { "Bridge must only listen on loopback" }
         val pool = Executors.newFixedThreadPool(2) { r -> Thread(r, "stryde-bridge").apply { isDaemon = true } }
         server = socket

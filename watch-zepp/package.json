@@ -1,13 +1,13 @@
 {
   "name": "stryde-zepp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Stryde mini-app for Zepp OS watches (Amazfit Bip 6 and others)",
   "type": "module",
   "scripts": {
     "test": "node --test test/core.test.js test/bridge.test.js",
-    "build": "zeus build",
-    "preview": "zeus preview"
+    "build": "node --require ./tools/zeus-quickjs.cjs ./node_modules/@zeppos/zeus-cli/bin/main.js build",
+    "preview": "node --require ./tools/zeus-quickjs.cjs ./node_modules/@zeppos/zeus-cli/bin/main.js preview"
   },
   "devDependencies": {
     "@zeppos/device-types": "4.0.0",
